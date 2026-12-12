@@ -11,3 +11,11 @@ export function render(content: import("./logic.js").Content, strings: import(".
     lang: string;
     headingLevel?: number;
 }): string;
+/** @param {import('./logic.js').Content} content
+ * @param {import('./strings.js').Strings} strings
+ * @param {{ lang: string, headingLevel?: number }} options
+ */
+export function renderPrint(content: import("./logic.js").Content, strings: import("./strings.js").Strings, { lang, headingLevel }: {
+    lang: string;
+    headingLevel?: number;
+}): string;

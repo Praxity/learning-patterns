@@ -94,6 +94,16 @@ Copy `patterns/estimate-magnitude/` and `lib/`, keeping relative paths. Link `li
 
 The title is an `h2` by default. To fit it into your page's outline, pass `headingLevel`, an integer from 2 to 6. Your page keeps the `h1`. Any other value throws an error.
 
+### Print version
+
+`renderPrint(content, strings, { lang, headingLevel })` returns a static version for paper or PDF. It shows the title, the context and the numbered questions, then an "Answers" heading followed by each answer with its unit and source, in question order. The answers are always visible. It has no ids, controls, slider instructions, hidden content or status region, and no `data-lp-pattern` attribute, so `enhance` never runs on it. `headingLevel` works as it does in `render`. "Answers" is one heading level below the title, so an `h2` title gives an `h3`. With an `h6` title, "Answers" is also an `h6`. Link the same two stylesheets. Your page decides where the print version appears, such as in a print stylesheet or a PDF export.
+
+```js
+import { renderPrint } from './patterns/estimate-magnitude/render.js';
+
+const printable = renderPrint(content, strings.en, { lang: 'en', headingLevel: 3 });
+```
+
 ```js
 import { render } from './patterns/estimate-magnitude/render.js';
 import { enhance } from './patterns/estimate-magnitude/enhance.js';
