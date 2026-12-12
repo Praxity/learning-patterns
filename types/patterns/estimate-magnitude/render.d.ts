@@ -4,9 +4,10 @@ export function format(template: string, values: Record<string, string | number>
 export function numberText(value: number, lang: string): string;
 /** @param {import('./logic.js').Content} content
  * @param {import('./strings.js').Strings} strings
- * @param {{ id: string, lang: string }} options
+ * @param {{ id: string, lang: string, headingLevel?: number }} options
  */
-export function render(content: import("./logic.js").Content, strings: import("./strings.js").Strings, { id, lang }: {
+export function render(content: import("./logic.js").Content, strings: import("./strings.js").Strings, { id, lang, headingLevel }: {
     id: string;
     lang: string;
+    headingLevel?: number;
 }): string;

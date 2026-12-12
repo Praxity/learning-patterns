@@ -28,11 +28,18 @@ function axisLabelStyle(at) {
   return `left:${at}%;translate:${at === 0 ? 0 : -50}% 0`;
 }
 
+/** @param {unknown} level @returns {number} */
+function headingLevelOf(level = 2) {
+  if (typeof level !== 'number' || !Number.isInteger(level) || level < 2 || level > 6) throw new Error('Invalid headingLevel: expected an integer from 2 to 6');
+  return level;
+}
+
 /** @param {import('./logic.js').Content} content
  * @param {import('./strings.js').Strings} strings
- * @param {{ id: string, lang: string }} options
+ * @param {{ id: string, lang: string, headingLevel?: number }} options
  */
-export function render(content, strings, { id, lang }) {
+export function render(content, strings, { id, lang, headingLevel }) {
+  const level = headingLevelOf(headingLevel);
   const { stops, bands, start, ratio } = scaleFor(content);
   const powers = stops.filter(stop => Number.isInteger(Math.log10(stop)));
   const labelledPowers = powers.length <= 6 ? powers : powers.filter(stop => [1, 1e3, 1e6, 1e9, 1e12].includes(stop));
@@ -41,7 +48,7 @@ export function render(content, strings, { id, lang }) {
   const at = (positionOf(low, stops) + positionOf(high, stops)) / 2;
   const range = format(strings.range, { low: numberText(low, lang), high: numberText(high, lang) });
   return `<section class="lp lp-estimate-magnitude" data-lp-pattern="estimate-magnitude" lang="${html(lang)}">
-  <h2 class="lp-heading">${html(content.title, lang)}</h2>
+  <h${level} class="lp-heading">${html(content.title, lang)}</h${level}>
   <p class="lp-context">${html(content.context, lang)}</p>
   <div data-lp-interaction>
     <p class="lp-small" data-lp-instructions hidden>${html(format(strings.instructions, { ratio: ratio === 10 ? strings.ten : numberText(ratio, lang) }), lang)}</p>

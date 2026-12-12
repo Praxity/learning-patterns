@@ -59,10 +59,10 @@
 }
 .lp *, .lp *::before, .lp *::after { box-sizing: border-box; }
 .lp [hidden] { display: none !important; }
-.lp :where(p, ul, ol, fieldset, details, figure, h2, h3, h4) { margin: 0; }
+.lp :where(p, ul, ol, fieldset, details, figure, h2, h3, h4, h5, h6) { margin: 0; }
 .lp :where(p) { white-space: pre-line; }
 .lp :where(p, li, dd, figcaption, label, legend), .lp-stem { text-wrap: pretty; }
-.lp :where(h2, h3, h4), .lp-scene-title, .lp-run-in { text-wrap: balance; }
+.lp :where(h2, h3, h4, h5, h6), .lp-scene-title, .lp-run-in { text-wrap: balance; }
 .lp :where(h1, h2, h3, h4, h5, h6), .lp-scene-title, .lp-run-in { font-family: var(--lp-font-heading); }
 .lp em { font-synthesis-style: auto; }
 .lp > * + *, .lp :where(.lp-stack, .lp-section, .lp-box) > * + * { margin-block-start: var(--lp-gap-flow); }

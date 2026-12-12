@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { bandsFor, scaleFor, positionOf, score, validateContent, validateState } from './logic.js';
 import { format, numberText, render } from './render.js';
 import { strings } from './strings.js';
@@ -244,5 +245,34 @@ test('each band slider has its own short name, so screen readers do not repeat t
       assert.ok(slider.includes(`aria-label="${name} ${index + 1}"`));
       assert.ok(!slider.includes('aria-labelledby'));
     }
+  }
+});
+
+const sha256 = text => createHash('sha256').update(text).digest('hex');
+
+test('default render keeps its exact English and French markup', () => {
+  const defaults = {
+    en: [content, '058c1a292c7212db7344fe7cbb8951bdcf8229aa0ff6bd88bdc391b2aad50072'],
+    fr: [french, '2d9ad8b0d0501f9f77a05d82ee6cf231118b350670053d9ded53361081955c4d']
+  };
+  for (const [lang, [value, hash]] of Object.entries(defaults)) {
+    assert.equal(sha256(render(value, strings[lang], { id: 'base', lang })), hash);
+    assert.equal(sha256(render(value, strings[lang], { id: 'base', lang, headingLevel: 2 })), hash);
+  }
+});
+
+test('headingLevel sets the title heading from h2 to h6 and changes nothing else', () => {
+  const base = render(content, strings.en, { id: 'h', lang: 'en' });
+  for (const level of [2, 3, 4, 5, 6]) {
+    const output = render(content, strings.en, { id: 'h', lang: 'en', headingLevel: level });
+    assert.deepEqual([...output.matchAll(/<(h\d)\b/g)].map(match => match[1]), [`h${level}`]);
+    assert.ok(output.includes(`<h${level} class="lp-heading">${content.title.replace("'", '&#39;')}</h${level}>`));
+    assert.equal(output.replace(new RegExp(`h${level}( |>)`, 'g'), 'h2$1'), base);
+  }
+});
+
+test('render refuses a headingLevel that is not an integer from 2 to 6', () => {
+  for (const headingLevel of [0, 1, 7, 2.5, '3', null, NaN, Infinity, true]) {
+    assert.throws(() => render(content, strings.en, { id: 'h', lang: 'en', headingLevel }), /headingLevel/);
   }
 });

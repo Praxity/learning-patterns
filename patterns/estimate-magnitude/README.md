@@ -92,6 +92,8 @@ The title heading comes before the plain context and question legends.
 
 Copy `patterns/estimate-magnitude/` and `lib/`, keeping relative paths. Link `lib/base.css`, then `patterns/estimate-magnitude/pattern.css`. Give each instance a unique id prefix.
 
+The title is an `h2` by default. To fit it into your page's outline, pass `headingLevel`, an integer from 2 to 6. Your page keeps the `h1`. Any other value throws an error.
+
 ```js
 import { render } from './patterns/estimate-magnitude/render.js';
 import { enhance } from './patterns/estimate-magnitude/enhance.js';
