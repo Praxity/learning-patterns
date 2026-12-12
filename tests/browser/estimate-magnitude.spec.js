@@ -442,6 +442,7 @@ for (const lang of ['en', 'fr']) {
     await expect(root.getByRole('listitem')).toHaveCount(2 * examples[lang].questions.length);
     for (const question of examples[lang].questions) {
       await expect(root.getByText(frenchTypography(`${numberText(question.answer, lang)} ${question.unit}`, lang), { exact: true })).toBeVisible();
+      await expect(root.getByText(frenchTypography(`${strings[lang].source} ${question.source}`, lang), { exact: true })).toBeVisible();
     }
     expect(await root.locator('h5, h6').evaluateAll(headings => headings.map(heading => getComputedStyle(heading).marginBlockEnd))).toEqual(['0px', '0px']);
     expect(await root.evaluate(section => section.querySelectorAll('[hidden], button, details, [role], [id]').length)).toBe(0);
