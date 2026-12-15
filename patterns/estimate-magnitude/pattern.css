@@ -18,8 +18,8 @@
 .lp-estimate-magnitude-answer { position: absolute; inset-block-start: calc(50% - 6px); left: calc(var(--lp-estimate-magnitude-at) * 1%); translate: -50% 0; inline-size: 12px; block-size: 12px; background: currentColor; transform: rotate(45deg); pointer-events: none; }
 .lp-estimate-magnitude-feedback { display: flex; gap: var(--lp-gap-label); align-items: flex-start; font-weight: 600; }
 .lp-estimate-magnitude-feedback .lp-icon { flex: none; margin-block-start: 2px; }
-.lp-estimate-magnitude-answers { padding-inline-start: var(--lp-gap-group); }
-.lp-estimate-magnitude-answers > li + li { margin-block-start: var(--lp-gap-flow); }
+.lp-estimate-magnitude-answers, .lp-estimate-magnitude-questions { padding-inline-start: var(--lp-gap-group); }
+.lp-estimate-magnitude-answers > li + li, .lp-estimate-magnitude-questions > li + li { margin-block-start: var(--lp-gap-flow); }
 @media (forced-colors: active) {
   .lp-estimate-magnitude-tick, .lp-estimate-magnitude-line::before { border-color: CanvasText; }
   .lp-estimate-magnitude-band { border-color: Highlight; color: CanvasText; background: Canvas; }

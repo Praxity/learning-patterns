@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { bandsFor, scaleFor, positionOf, score, validateContent, validateState } from './logic.js';
-import { format, numberText, render } from './render.js';
+import { format, numberText, render, renderPrint } from './render.js';
 import { strings } from './strings.js';
 
 const content = JSON.parse(await readFile(new URL('./examples/en.json', import.meta.url)));
@@ -245,4 +246,112 @@ test('each band slider has its own short name, so screen readers do not repeat t
       assert.ok(!slider.includes('aria-labelledby'));
     }
   }
+});
+
+const sha256 = text => createHash('sha256').update(text).digest('hex');
+
+test('default render keeps its exact English and French markup', () => {
+  const defaults = {
+    en: [content, '058c1a292c7212db7344fe7cbb8951bdcf8229aa0ff6bd88bdc391b2aad50072'],
+    fr: [french, '2d9ad8b0d0501f9f77a05d82ee6cf231118b350670053d9ded53361081955c4d']
+  };
+  for (const [lang, [value, hash]] of Object.entries(defaults)) {
+    assert.equal(sha256(render(value, strings[lang], { id: 'base', lang })), hash);
+    assert.equal(sha256(render(value, strings[lang], { id: 'base', lang, headingLevel: 2 })), hash);
+  }
+});
+
+test('headingLevel sets the title heading from h2 to h6 and changes nothing else', () => {
+  const base = render(content, strings.en, { id: 'h', lang: 'en' });
+  for (const level of [2, 3, 4, 5, 6]) {
+    const output = render(content, strings.en, { id: 'h', lang: 'en', headingLevel: level });
+    assert.deepEqual([...output.matchAll(/<(h\d)\b/g)].map(match => match[1]), [`h${level}`]);
+    assert.ok(output.includes(`<h${level} class="lp-heading">${content.title.replace("'", '&#39;')}</h${level}>`));
+    assert.equal(output.replace(new RegExp(`h${level}( |>)`, 'g'), 'h2$1'), base);
+  }
+});
+
+test('render refuses a headingLevel that is not an integer from 2 to 6', () => {
+  for (const headingLevel of [0, 1, 7, 2.5, '3', null, NaN, Infinity, true]) {
+    assert.throws(() => render(content, strings.en, { id: 'h', lang: 'en', headingLevel }), /headingLevel/);
+  }
+});
+
+test('renderPrint gives the title, context, numbered questions and labelled answers with sources', () => {
+  const output = renderPrint(content, strings.en, { lang: 'en' });
+  const order = [content.title.replace("'", '&#39;'), content.context, ...content.questions.map(q => q.question), strings.en.answers, ...content.questions.flatMap(q => [`${q.answer.toLocaleString('en')} ${q.unit}`, `${strings.en.source} ${q.source}`])];
+  let at = -1;
+  for (const text of order) {
+    const next = output.indexOf(text, at + 1);
+    assert.ok(next > at, text);
+    at = next;
+  }
+  assert.match(output, /^<section class="lp lp-estimate-magnitude" lang="en">/);
+  assert.match(output, /<h2 class="lp-heading">/);
+  assert.match(output, /<h3 class="lp-run-in">Answers<\/h3>/);
+  assert.ok(output.includes('<p>26,000 cups</p>'));
+  assert.equal((output.match(/<ol\b/g) || []).length, 2);
+  const lists = [...output.matchAll(/<ol\b[^>]*>([\s\S]*?)<\/ol>/g)].map(match => (match[1].match(/<li\b/g) || []).length);
+  assert.deepEqual(lists, [3, 3]);
+});
+
+test('renderPrint has no ids, enhancement hooks, controls, disclosures, hidden content or live status', () => {
+  for (const [lang, value] of [['en', content], ['fr', french]]) {
+    const output = renderPrint(value, strings[lang], { lang });
+    for (const forbidden of [/\bid=/, /data-lp-/, /<(button|input|select|textarea|details|summary|fieldset|form)\b/, /\bhidden\b/, /role=/, /aria-/, /tabindex/, /<script/, /\bstyle=/]) {
+      assert.doesNotMatch(output, forbidden);
+    }
+    for (const key of ['check', 'tryAgain', 'instructions', 'cleared', 'missing', 'empty']) assert.ok(!output.includes(strings[lang][key]), key);
+  }
+});
+
+test('renderPrint refuses a headingLevel that is not an integer from 2 to 6', () => {
+  for (const headingLevel of [0, 1, 7, 2.5, '3', null, NaN, Infinity, true]) {
+    assert.throws(() => renderPrint(content, strings.en, { lang: 'en', headingLevel }), /headingLevel/);
+  }
+});
+
+test('renderPrint headings follow headingLevel, and Answers stays at most h6', () => {
+  for (const [level, answers] of [[2, 3], [3, 4], [4, 5], [5, 6], [6, 6]]) {
+    const output = renderPrint(content, strings.en, { lang: 'en', headingLevel: level });
+    assert.deepEqual([...output.matchAll(/<(h\d) class="([^"]+)"/g)].map(match => `${match[1]} ${match[2]}`), [`h${level} lp-heading`, `h${answers} lp-run-in`]);
+  }
+});
+
+test('renderPrint localizes French numbers, units, spacing and labels', () => {
+  const output = renderPrint(french, strings.fr, { lang: 'fr' });
+  assert.match(output, /^<section class="lp lp-estimate-magnitude" lang="fr">/);
+  assert.ok(output.includes('<h3 class="lp-run-in">Réponses</h3>'));
+  assert.match(output, /26[  ]000 /);
+  assert.ok(output.includes('Source :'));
+  const value = clone(); value.questions[0].answer = 1.5;
+  assert.ok(renderPrint(value, strings.fr, { lang: 'fr-CA' }).includes('<p>1,5 '));
+});
+
+test('renderPrint escapes authored text, strings and lang, and validates content', () => {
+  const hostile = '<script>"x" & \'y\'</script>';
+  const value = clone(); value.title = value.context = hostile;
+  value.questions.forEach(q => { q.question = q.unit = q.source = hostile; });
+  const ui = Object.fromEntries(Object.keys(strings.en).map(key => [key, hostile]));
+  const output = renderPrint(value, ui, { lang: 'en"' });
+  assert.ok(!output.includes('<script>'));
+  assert.ok(output.includes('&lt;script&gt;&quot;x&quot; &amp; &#39;y&#39;&lt;/script&gt;'));
+  assert.ok(output.includes('lang="en&quot;"'));
+  const bad = clone(); bad.questions[1].source = ' ';
+  assert.throws(() => renderPrint(bad, strings.en, { lang: 'en' }), /questions\[1\]\.source/);
+});
+
+test('renderPrint lists every question for three and five questions, and two copies share no ids', () => {
+  const five = clone(); five.questions.push(...structuredClone(five.questions.slice(0, 2)));
+  five.questions[3].question = 'Fourth question?';
+  five.questions[4].question = 'Fifth question?';
+  for (const value of [content, five]) {
+    const output = renderPrint(value, strings.en, { lang: 'en' });
+    const lists = [...output.matchAll(/<ol\b[^>]*>([\s\S]*?)<\/ol>/g)].map(match => (match[1].match(/<li\b/g) || []).length);
+    assert.deepEqual(lists, [value.questions.length, value.questions.length]);
+    for (const q of value.questions) assert.ok(output.includes(q.question.replace("'", '&#39;')));
+  }
+  const pair = render(content, strings.en, { id: 'a', lang: 'en' }) + renderPrint(content, strings.en, { lang: 'en' }) + renderPrint(content, strings.en, { lang: 'en' });
+  const ids = [...pair.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(ids.length, new Set(ids).size);
 });

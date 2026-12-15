@@ -1,6 +1,6 @@
 import { escapeHtml as html } from '../../lib/html.js';
 import { icons } from '../../lib/icons.js';
-import { positionOf, scaleFor } from './logic.js';
+import { positionOf, scaleFor, validateContent } from './logic.js';
 
 /** @param {string} template @param {Record<string, string | number>} values */
 export function format(template, values) {
@@ -28,11 +28,23 @@ function axisLabelStyle(at) {
   return `left:${at}%;translate:${at === 0 ? 0 : -50}% 0`;
 }
 
+/** @param {unknown} level @returns {number} */
+function headingLevelOf(level = 2) {
+  if (typeof level !== 'number' || !Number.isInteger(level) || level < 2 || level > 6) throw new Error('Invalid headingLevel: expected an integer from 2 to 6');
+  return level;
+}
+
+/** @param {import('./logic.js').Content} content @param {import('./strings.js').Strings} strings @param {string} lang */
+function answerList(content, strings, lang) {
+  return `<ol class="lp-estimate-magnitude-answers">${content.questions.map(question => `<li><p class="lp-run-in">${html(question.question, lang)}</p><p>${html(`${numberText(question.answer, lang)} ${question.unit}`, lang)}</p><p class="lp-small">${html(strings.source, lang)} ${html(question.source, lang)}</p></li>`).join('')}</ol>`;
+}
+
 /** @param {import('./logic.js').Content} content
  * @param {import('./strings.js').Strings} strings
- * @param {{ id: string, lang: string }} options
+ * @param {{ id: string, lang: string, headingLevel?: number }} options
  */
-export function render(content, strings, { id, lang }) {
+export function render(content, strings, { id, lang, headingLevel }) {
+  const level = headingLevelOf(headingLevel);
   const { stops, bands, start, ratio } = scaleFor(content);
   const powers = stops.filter(stop => Number.isInteger(Math.log10(stop)));
   const labelledPowers = powers.length <= 6 ? powers : powers.filter(stop => [1, 1e3, 1e6, 1e9, 1e12].includes(stop));
@@ -41,7 +53,7 @@ export function render(content, strings, { id, lang }) {
   const at = (positionOf(low, stops) + positionOf(high, stops)) / 2;
   const range = format(strings.range, { low: numberText(low, lang), high: numberText(high, lang) });
   return `<section class="lp lp-estimate-magnitude" data-lp-pattern="estimate-magnitude" lang="${html(lang)}">
-  <h2 class="lp-heading">${html(content.title, lang)}</h2>
+  <h${level} class="lp-heading">${html(content.title, lang)}</h${level}>
   <p class="lp-context">${html(content.context, lang)}</p>
   <div data-lp-interaction>
     <p class="lp-small" data-lp-instructions hidden>${html(format(strings.instructions, { ratio: ratio === 10 ? strings.ten : numberText(ratio, lang) }), lang)}</p>
@@ -60,10 +72,29 @@ export function render(content, strings, { id, lang }) {
   </div>
   <details class="lp-details lp-section" data-lp-fallback>
     <summary>${html(strings.answers, lang)}</summary>
-    <ol class="lp-estimate-magnitude-answers">${content.questions.map(question => `<li><p class="lp-run-in">${html(question.question, lang)}</p><p>${html(`${numberText(question.answer, lang)} ${question.unit}`, lang)}</p><p class="lp-small">${html(strings.source, lang)} ${html(question.source, lang)}</p></li>`).join('')}</ol>
+    ${answerList(content, strings, lang)}
   </details>
   <p class="lp-summary" data-lp-result hidden></p>
   <div class="lp-actions"><button class="lp-button" type="button" data-lp-check hidden>${html(strings.check, lang)}</button><button class="lp-button lp-button-quiet" type="button" data-lp-try-again hidden>${icons['arrow-back-up']}${html(strings.tryAgain, lang)}</button></div>
   <p class="lp-visually-hidden" role="status" aria-atomic="true"></p>
+</section>`;
+}
+
+/** @param {import('./logic.js').Content} content
+ * @param {import('./strings.js').Strings} strings
+ * @param {{ lang: string, headingLevel?: number }} options
+ */
+export function renderPrint(content, strings, { lang, headingLevel }) {
+  const level = headingLevelOf(headingLevel);
+  validateContent(content);
+  const answersLevel = Math.min(level + 1, 6);
+  return `<section class="lp lp-estimate-magnitude" lang="${html(lang)}">
+  <h${level} class="lp-heading">${html(content.title, lang)}</h${level}>
+  <p class="lp-context">${html(content.context, lang)}</p>
+  <ol class="lp-estimate-magnitude-questions">${content.questions.map(question => `<li class="lp-stem">${html(question.question, lang)}</li>`).join('')}</ol>
+  <div class="lp-section">
+    <h${answersLevel} class="lp-run-in">${html(strings.answers, lang)}</h${answersLevel}>
+    ${answerList(content, strings, lang)}
+  </div>
 </section>`;
 }

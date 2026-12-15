@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { strings } from '../../patterns/estimate-magnitude/strings.js';
-import { format, numberText, render } from '../../patterns/estimate-magnitude/render.js';
+import { format, numberText, render, renderPrint } from '../../patterns/estimate-magnitude/render.js';
 import { frenchTypography } from '../../lib/html.js';
 
 const examples = Object.fromEntries(await Promise.all(['en', 'fr'].map(async lang => [lang, JSON.parse(await readFile(new URL(`../../patterns/estimate-magnitude/examples/${lang}.json`, import.meta.url), 'utf8'))])));
@@ -427,3 +427,26 @@ test('invalid host state is ignored and setting a range writes partial state', a
   await page.getByRole('slider').first().press('Home');
   expect(await page.evaluate(() => window.lpSaved)).toEqual({ ranges: [0, 4, 4], touched: [true, false, false], shown: false });
 });
+
+for (const lang of ['en', 'fr']) {
+  test(`print version shows every answer in print media at heading level 5 (${lang})`, async ({ page }) => {
+    await page.route('**/estimate-magnitude/print.html', route => route.fulfill({
+      contentType: 'text/html; charset=utf-8',
+      body: `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>Estimate magnitude</title><link rel="stylesheet" href="/lib/base.css"><link rel="stylesheet" href="/patterns/estimate-magnitude/pattern.css"></head><body><main><h1>Print</h1><h2>Unit</h2><h3>Lesson</h3><h4>Activity</h4>${renderPrint(examples[lang], strings[lang], { lang, headingLevel: 5 })}</main></body></html>`
+    }));
+    await page.emulateMedia({ media: 'print' });
+    await page.goto('/estimate-magnitude/print.html');
+    const root = page.locator('section.lp-estimate-magnitude');
+    await expect(root.getByRole('heading', { level: 5, name: frenchTypography(examples[lang].title, lang) })).toBeVisible();
+    await expect(root.getByRole('heading', { level: 6, name: strings[lang].answers })).toBeVisible();
+    await expect(root.getByRole('listitem')).toHaveCount(2 * examples[lang].questions.length);
+    for (const question of examples[lang].questions) {
+      await expect(root.getByText(frenchTypography(`${numberText(question.answer, lang)} ${question.unit}`, lang), { exact: true })).toBeVisible();
+      await expect(root.getByText(frenchTypography(`${strings[lang].source} ${question.source}`, lang), { exact: true })).toBeVisible();
+    }
+    expect(await root.locator('h5, h6').evaluateAll(headings => headings.map(heading => getComputedStyle(heading).marginBlockEnd))).toEqual(['0px', '0px']);
+    expect(await root.evaluate(section => section.querySelectorAll('[hidden], button, details, [role], [id]').length)).toBe(0);
+    const axe = await new AxeBuilder({ page }).include('section.lp-estimate-magnitude').analyze();
+    expect(axe.violations).toEqual([]);
+  });
+}

@@ -52,7 +52,7 @@ Content is plain text. Rendering escapes HTML characters. Keep English and Québ
 
 | Field | Meaning |
 | --- | --- |
-| `title` | Up to 120 characters. Shown only when the card has more than one question. |
+| `title` | Heading above the context and questions, up to 120 characters. |
 | `context` | What learners know before estimating, up to 1,500 characters. |
 | `ratio` | Optional high-to-low ratio for every band: 10, 100 or 1,000. Defaults to 10. |
 | `questions` | Three to five questions in display order. |
@@ -92,6 +92,8 @@ The title heading comes before the plain context and question legends.
 
 Copy `patterns/estimate-magnitude/` and `lib/`, keeping relative paths. Link `lib/base.css`, then `patterns/estimate-magnitude/pattern.css`. Give each instance a unique id prefix.
 
+The title is an `h2` by default. To fit it into your page's outline, pass `headingLevel`, an integer from 2 to 6. Your page keeps the `h1`. Any other value throws an error.
+
 ```js
 import { render } from './patterns/estimate-magnitude/render.js';
 import { enhance } from './patterns/estimate-magnitude/enhance.js';
@@ -102,6 +104,22 @@ import content from './patterns/estimate-magnitude/examples/en.json' with { type
 const markup = render(content, strings.en, { id: 'office', lang: 'en' });
 const instance = enhance(document.querySelector('[data-lp-pattern="estimate-magnitude"]'), { content, strings: strings.en });
 ```
+
+### Print version
+
+`renderPrint` returns static HTML for a handout. The numbered questions come first. The answer key gives each quantity, unit and source in question order. All answers are visible, even if the learner hasn't tried the activity.
+
+```js
+import { renderPrint } from './patterns/estimate-magnitude/render.js';
+import { strings } from './patterns/estimate-magnitude/strings.js';
+import content from './patterns/estimate-magnitude/examples/en.json' with { type: 'json' };
+
+const printable = renderPrint(content, strings.en, { lang: 'en', headingLevel: 3 });
+```
+
+Insert `printable` into the body of a separate handout page and link the same two stylesheets. If you place the handout beside the interactive activity on the same page, hide the handout on screen and show only the handout when printing. The answer key is in the page source either way. Leave the handout unenhanced. It has no controls, element IDs or `data-lp-pattern` attribute.
+
+`headingLevel` sets the title level just as in `render`. The answer key sits one level below the title. When the title is an `h6`, the answer key also uses `h6`.
 
 ### Accessibility details
 
