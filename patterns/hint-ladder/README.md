@@ -111,7 +111,7 @@ The first question ends as `'solved'` when the last checked option is the correc
 
 Optional host `state: { read, write }` stores `{ tries, opened, followUp }`: the option ids checked on the first question in order, the number of help steps opened (the worked answer counts as one more than the hints), and the option id checked on the second question or `null`. Each check, each help step and "Start over" write it. A choice that has not been checked stays in memory. Invalid saved values are ignored. A valid value restores the card where the learner left it, without an announcement or a focus move. Without an adapter, progress lasts for the mounted instance.
 
-To record what learners do, wrap the state adapter. Nothing is recorded or sent unless you do. Do this in the page, not on your server: a server that compares saved work can miss an answer. Both counts, `try` and `help`, begin again after Start over, when the learner may have seen the answer.
+To record what learners answered, wrap the state adapter. Nothing is recorded or sent unless you do. Do this in the page, not on your server: a server that compares saved work can miss an answer.
 
 ```js
 import { recorded } from './lib/record.js';
@@ -120,6 +120,14 @@ import { events } from './patterns/hint-ladder/record.js';
 
 const state = recorded(savedState, { content, validateState, events, record: event => sendToYourServer(event) });
 ```
+
+Each checked answer sends one event:
+
+```js
+{ type: 'answered', item: 'first', response: 'wednesday', correct: true, try: 2, help: 1 }
+```
+
+`item` is `'first'` or `'second'`, and `response` is the option ID. `try` counts the learner's tries at that question and `help` counts the hints opened before the answer. Both begin again after Start over, when the learner may have seen the answer. Opening a hint sends nothing.
 
 Repeated `enhance` calls return the same instance. `destroy()` removes listeners, clears progress and restores the no-JavaScript view without rebuilding the DOM.
 
