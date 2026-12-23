@@ -24,3 +24,7 @@ textarea.lp-write-distractors-answer { min-block-size: 0; }
 @media (forced-colors: active) {
   .lp-write-distractors-toggles [aria-pressed="true"] { border: 2px solid Highlight; }
 }
+@container (max-width: 10rem) {
+  .lp-write-distractors-preview-row > .lp-write-distractors-option-content { grid-column: 1 / -1; grid-row: 1; }
+  .lp-write-distractors-option-content > span::before { content: ""; display: inline-block; inline-size: calc(1.625rem + 12px); }
+}

@@ -170,6 +170,26 @@ test('question previews replace result lists and preserve keyed row alignment at
   }
 });
 
+test('preview text is centred on its key, and uses the space under it on a small phone at 200% text', async ({ page }) => {
+  await open(page); await fill(page, true); await page.locator('[data-lp-compare]').click();
+  await page.setViewportSize({ width: 320, height: 900 });
+  const gaps = () => page.locator('[data-lp-preview] .lp-choice').evaluateAll(rows => rows.map(row => {
+    const key = row.querySelector('.lp-choice-key').getBoundingClientRect(), text = row.querySelector('.lp-write-distractors-option-content > span');
+    const range = document.createRange();
+    range.selectNodeContents(text);
+    const [line] = range.getClientRects();
+    return { below: line.top + line.height / 2 - key.top - key.height / 2, indent: text.getBoundingClientRect().left - key.left };
+  }));
+  const normal = await gaps();
+  expect(normal.length).toBeGreaterThan(0);
+  for (const { below, indent } of normal) {
+    expect(Math.abs(below)).toBeLessThanOrEqual(1.5);
+    expect(indent).toBeGreaterThan(26);
+  }
+  await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+  for (const { indent } of await gaps()) expect(Math.abs(indent)).toBeLessThanOrEqual(1);
+});
+
 test('Compare collapses builders to key, text and tag summaries; Start over restores fields', async ({ page }) => {
   await open(page); await fill(page, true);
   await page.locator('[data-lp-compare]').click();
