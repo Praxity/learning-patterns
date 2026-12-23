@@ -24,7 +24,7 @@ Answer questions between reading sections, compare with the answers and see when
 
 Give each reading section one focused question and a short answer. Choose the review gaps. The pattern sends no reminders, so arrange them through your course if needed.
 
-The demo loses the learner's ratings and review dates when the tab closes. In your course, have your developer save them through `state`, described under Logic. Otherwise a learner who comes back next week won't find them.
+On its own, the pattern loses the learner's ratings and review dates when the page is reloaded or closed. The demo on praxity.io keeps them until the tab closes. In your course, have your developer save them through `state`, described under Logic. Otherwise a learner who comes back next week won't find them.
 
 ## How it works
 
@@ -36,7 +36,7 @@ The demo loses the learner's ratings and review dates when the tab closes. In yo
 
 Trying to recall what you read helps you remember it later better than rereading ([Roediger and Karpicke, 2006](https://doi.org/10.1111/j.1467-9280.2006.01693.x)). Practice testing was one of only two techniques a major review rated highly useful ([Dunlosky et al., 2013](https://doi.org/10.1177/1529100612453266)). Spacing reviews helps too. The best gap grows with how long you need to remember ([Cepeda et al., 2006](https://doi.org/10.1037/0033-2909.132.3.354)).
 
-Questions inside a text help readers learn the material they ask about. They help less with related material, and can hurt learning of unrelated material when reading time is limited ([Hamaker, 1986](https://doi.org/10.3102/00346543056002212)). Quantum Country's essays with spaced review questions inspired the design ([Matuschak and Nielsen, 2019](https://numinous.productions/ttft/)).
+Questions inside a text help readers learn the material they ask about. They help less with related material. Factual questions can hurt learning of unrelated material when reading time is limited ([Hamaker, 1986](https://doi.org/10.3102/00346543056002212)). Quantum Country's essays with spaced review questions inspired the design ([Matuschak and Nielsen, 2019](https://numinous.productions/ttft/)).
 
 Students who overrate their recall stop studying too soon ([Dunlosky and Rawson, 2012](https://doi.org/10.1016/j.learninstruc.2011.08.003)), so learners see the answer before rating their recall. The review gaps are preset. This pattern has not been tested for recall after a delay.
 

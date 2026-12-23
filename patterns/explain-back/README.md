@@ -11,7 +11,7 @@ learners: not tried
 
 Explain a lesson in your own words and check which key ideas you included.
 
-The AI check only knows this sample's topic, taking a time-out instead of stonewalling. For another topic, leave the AI off (omit `ask`). Learners then compare their explanation with a checklist of three ideas and a model answer you write.
+The AI check only knows this sample's topic, taking a time-out instead of stonewalling. For another topic, leave the AI off or have a developer change and test its checks on the server. With the AI off, learners tick a checklist of three ideas, and the model answer is visible while they write. You write the ideas and the model answer. To turn the AI off, leave out the `ask` option described under Use it, and reword `fallback` in `strings.js`, which tells learners that the automatic feature is unavailable.
 
 ## Use it when
 

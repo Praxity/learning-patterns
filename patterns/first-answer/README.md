@@ -35,7 +35,7 @@ Ask your developer to save the first answer between visits. Without that, the an
 
 ## Evidence
 
-The improvement checklist asks learners to assess their work against named criteria. A meta-analysis of 175 studies of self-assessment and peer assessment found that each was linked to better academic performance ([Yan et al., 2022](https://doi.org/10.1016/j.edurev.2022.100484)). Self-assessment works best for improving work rather than grading it ([Andrade and Valtcheva, 2009](https://doi.org/10.1080/00405840802577544)).
+The improvement checklist asks learners to assess their work against named criteria. A meta-analysis of 175 studies found that self-assessment and peer assessment each improved academic performance on average. Some of the studies compared learners only with their own earlier results, and those found larger effects ([Yan et al., 2022](https://doi.org/10.1016/j.edurev.2022.100484)). Self-assessment works best for improving work rather than grading it ([Andrade and Valtcheva, 2009](https://doi.org/10.1080/00405840802577544)).
 
 Keeping the first answer as written avoids relying on memory. After a study skills course, students remembered their earlier skills as worse than they had originally rated them. This made the course seem more helpful than it was ([Conway and Ross, 1984](https://doi.org/10.1037/0022-3514.47.4.738)). In two experiments with fourth and fifth graders, a goal of learning a writing strategy, combined with feedback on progress, did most for writing achievement ([Schunk and Swartz, 1993](https://doi.org/10.1006/ceps.1993.1024)). Showing the old and new answers lets learners see changes directly.
 

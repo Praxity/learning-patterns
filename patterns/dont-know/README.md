@@ -91,7 +91,7 @@ See the [Studio grammar reference](https://github.com/Praxity/studio/blob/389ba9
 
 ## Evidence
 
-When learners can withhold an answer, the answers they give are more accurate. The gain depends on how well they judge their knowledge ([Koriat and Goldsmith, 1996](https://doi.org/10.1037/0033-295X.103.3.490)). Medical exams have also used certainty-based marking. It rewards learners for being honest about how sure they are ([Gardner-Medwin, 2006](https://static.physoc.org/app/uploads/2019/01/22204005/ucl06_teachwkshop2.pdf)).
+When learners can withhold an answer, the answers they give are more accurate. The gain depends on how well they judge their knowledge ([Koriat and Goldsmith, 1996](https://doi.org/10.1037/0033-295X.103.3.490)). University College London has used certainty-based marking in its exams. It rewards learners for being honest about how sure they are ([Gardner-Medwin and Curtin, 2006](https://static.physoc.org/app/uploads/2019/01/22204005/ucl06_teachwkshop2.pdf)).
 
 An "I don't know" option reduced guessing in a vocabulary test but also hid partial knowledge ([Zhang, 2013](https://eric.ed.gov/?id=EJ1027592)). In several studies, penalties led women to skip more questions than men. Removing penalties narrowed score gaps ([Baldiga, 2014](https://doi.org/10.1287/mnsc.2013.1776); [Coffman and Klinowski, 2020](https://doi.org/10.1073/pnas.1920945117)).
 

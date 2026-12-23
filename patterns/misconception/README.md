@@ -11,7 +11,7 @@ learners: not tried
 
 Answer a study question. Compare your reasoning with the feedback and model answer.
 
-The AI check only knows this sample's topic, study habits. For another topic, leave the AI off (omit `ask`). Learners then compare their answer with your model answer and a checklist of four misconceptions you write.
+The AI check only knows this sample's topic, study habits. For another topic, leave the AI off or have a developer change and test its checks on the server. With the AI off, learners write their answer, then compare it with a model answer and tick a checklist of four misconceptions. You write the model answer and the checklist. To turn the AI off, leave out the `ask` option described under Use it, and reword `fallback` in `strings.js`, which tells learners that the automatic feature is unavailable.
 
 ## Use it when
 

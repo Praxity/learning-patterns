@@ -11,7 +11,7 @@ learners: not tried
 
 Write three actions to become more assertive at work. A checklist updates when you pause. The decision model selects authored feedback to help you revise.
 
-The AI check only knows this sample's topic, becoming more assertive at work. For another topic, leave the AI off (omit `ask`). Learners then tick a checklist of four criteria you write.
+The AI check only knows this sample's topic, becoming more assertive at work. For another topic, leave the AI off or have a developer change and test its checks on the server. With the AI off, learners tick a checklist of four criteria themselves. You write the criteria. To turn the AI off, leave out the `ask` option described under Use it, and reword `fallback` in `strings.js`, which tells learners that the automatic feature is unavailable.
 
 ## Use it when
 
