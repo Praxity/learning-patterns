@@ -1,9 +1,14 @@
 .lp-sort-by-principle .lp-choice > span:not(.lp-choice-mark) { display: contents; }
-.lp-sort-by-principle-name { grid-column: 2; grid-row: 1; margin-block-start: .125em; font-weight: 600; }
+.lp-sort-by-principle-name { grid-column: 2; grid-row: 1; margin-block-start: 2px; font-weight: 600; }
 .lp-sort-by-principle-rule { grid-column: 2 / -1; grid-row: 2; margin-block-start: -4px; color: var(--lp-ink-2); font-size: var(--lp-type-small); }
 .lp-sort-by-principle .lp-choice > .lp-choice-mark { margin-block-end: -4px; }
 @container (max-width: 34rem) {
   .lp-sort-by-principle .lp-choice > .lp-choice-mark { grid-row: 3; margin-block-end: 0; }
+}
+@container (max-width: 10rem) {
+  .lp-sort-by-principle .lp-choice > span:not(.lp-choice-mark)::before { content: none; }
+  .lp-sort-by-principle-name, .lp-sort-by-principle-rule { grid-column: 1 / -1; }
+  .lp-sort-by-principle-name::before { content: ""; display: inline-block; inline-size: calc(1.625rem + 12px); }
 }
 .lp-sort-by-principle-feedback { margin-block-start: var(--lp-gap-stem); }
 .lp-sort-by-principle-pairs { display: grid; gap: var(--lp-gap-hint); margin-block-end: 0; padding-inline-start: 24px; }

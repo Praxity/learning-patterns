@@ -14,7 +14,7 @@ textarea.lp-write-distractors-answer { min-block-size: 0; }
 .lp-write-distractors-comparison { display: grid; gap: var(--lp-gap-group); }
 .lp-write-distractors-question { container-type: inline-size; min-inline-size: 0; }
 .lp-write-distractors-preview { display: grid; gap: var(--lp-gap-choice); padding: 0; list-style: none; }
-.lp-write-distractors-option-content > span { display: block; padding-block-start: 2px; }
+.lp-write-distractors-option-content > span { display: block; }
 .lp-write-distractors-option-content > p { margin-block-start: var(--lp-gap-hint); }
 .lp-write-distractors-preview-row { cursor: default; }
 .lp-write-distractors-preview-row:hover { background: var(--lp-paper); border-color: var(--lp-line-mid); }
@@ -30,4 +30,8 @@ textarea.lp-write-distractors-answer { min-block-size: 0; }
 }
 @media (forced-colors: active) {
   .lp-write-distractors-toggles [aria-pressed="true"] { border: 2px solid Highlight; }
+}
+@container (max-width: 10rem) {
+  .lp-write-distractors-preview-row > .lp-write-distractors-option-content { grid-column: 1 / -1; grid-row: 1; }
+  .lp-write-distractors-option-content > span::before { content: ""; display: inline-block; inline-size: calc(1.625rem + 12px); }
 }

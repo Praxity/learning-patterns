@@ -41,7 +41,7 @@
 .lp-which-is-better .lp-choice:focus-visible { outline: 3px solid var(--lp-focus); outline-offset: 2px; }
 .lp-which-is-better .lp-choice:focus:not(:focus-visible) { outline: none; }
 .lp-which-is-better .lp-choice[aria-pressed="true"]:not([data-lp-mark]) { border: 2px solid var(--lp-accent); padding: 9px 13px; background: var(--lp-accent-soft); }
-.lp-which-is-better-neither > .lp-choice-key > .lp-icon { display: none; inline-size: 18px; block-size: 18px; }
+.lp-which-is-better-neither > .lp-choice-key > .lp-icon { display: none; inline-size: 1.125rem; block-size: 1.125rem; }
 .lp-which-is-better-neither:is([aria-pressed="true"]:not([data-lp-mark]), [data-lp-mark="correct"]) > .lp-choice-key > .lp-icon:first-child,
 .lp-which-is-better-neither[data-lp-mark="wrong"] > .lp-choice-key > .lp-icon:last-child { display: block; }
 .lp-which-is-better .lp-choice[aria-pressed="true"]:not([data-lp-mark]) > .lp-choice-key { color: var(--lp-on-accent); background: var(--lp-accent); border-color: var(--lp-accent); }

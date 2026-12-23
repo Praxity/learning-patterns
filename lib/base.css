@@ -151,23 +151,23 @@ fieldset.lp-choices > .lp-choices { grid-template-columns: inherit; }
   display: grid;
   flex: none;
   place-items: center;
-  inline-size: 26px;
-  block-size: 26px;
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
   border: 1px solid var(--lp-line);
-  border-radius: 6px;
+  border-radius: .375rem;
   color: var(--lp-ink-2);
   background: var(--lp-paper);
-  font-size: 13px;
+  font-size: .8125rem;
   font-weight: 600;
 }
 .lp-choice:has(> input[type="radio"]:checked)::before { color: var(--lp-on-accent); background: var(--lp-accent); border-color: var(--lp-accent); }
-.lp-choice > input[type="radio"] { position: absolute; inset-inline-start: 14px; inline-size: 26px; block-size: 26px; margin: 0; opacity: 0; cursor: pointer; }
+.lp-choice > input[type="radio"] { position: absolute; inset-inline-start: 14px; inline-size: 1.625rem; block-size: 1.625rem; margin: 0; opacity: 0; cursor: pointer; }
 @supports not (content: counter(lp-key, upper-alpha) / "") {
   .lp-choice:has(> input[type="radio"])::before { display: none; }
-  .lp-choice > input[type="radio"] { position: static; opacity: 1; }
+  .lp-choice > input[type="radio"] { position: static; grid-column: 1; grid-row: 1; opacity: 1; }
 }
-.lp-choice > input[type="checkbox"] { appearance: none; position: relative; flex: none; inline-size: 22px; block-size: 22px; margin: 0; border: 1.5px solid var(--lp-line); border-radius: 6px; background: var(--lp-paper); cursor: pointer; }
-.lp-choice > input[type="checkbox"]::after { content: ""; position: absolute; inset-inline-start: 6.5px; inset-block-start: 2.5px; inline-size: 5px; block-size: 10px; border: solid var(--lp-on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0; }
+.lp-choice > input[type="checkbox"] { appearance: none; position: relative; flex: none; inline-size: 1.375rem; block-size: 1.375rem; margin: 0; border: 1.5px solid var(--lp-line); border-radius: .375rem; background: var(--lp-paper); cursor: pointer; }
+.lp-choice > input[type="checkbox"]::after { content: ""; position: absolute; inset-inline-start: calc(50% - .15625rem); inset-block-start: calc(50% - .375rem); inline-size: .3125rem; block-size: .625rem; border: solid var(--lp-on-accent); border-width: 0 .125rem .125rem 0; transform: rotate(45deg); opacity: 0; }
 .lp-choice > input[type="checkbox"]:checked { border-color: var(--lp-accent); background: var(--lp-accent); }
 .lp-choice > input[type="checkbox"]:checked::after { opacity: 1; }
 .lp-choice > span:not(.lp-choice-mark) { min-inline-size: 0; flex: 1; }
@@ -175,18 +175,27 @@ fieldset.lp-choices > .lp-choices { grid-template-columns: inherit; }
 
 .lp-choice { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; row-gap: 6px; align-items: start; }
 .lp-choice:has(> input[type="radio"])::before { grid-column: 1; grid-row: 1; }
-.lp-choice > input[type="checkbox"] { grid-column: 1; grid-row: 1; margin-block-start: 1px; }
+.lp-choice > input[type="checkbox"] { grid-column: 1; grid-row: 1; margin-block-start: .125rem; }
 .lp-choice > :not(input, .lp-choice-mark, .lp-choice-key) { grid-column: 2; min-inline-size: 0; }
 .lp-choice:has(> input[type="radio"])::before,
 .lp-choice > .lp-choice-key,
 .lp-choice > :not(input, .lp-choice-mark, .lp-choice-key) { align-self: start; }
-.lp-choice > :not(input, .lp-choice-mark, .lp-choice-key):nth-child(1 of :not(input, .lp-choice-mark, .lp-choice-key)) { margin-block-start: .125em; }
-.lp-choice > .lp-choice-key { display: grid; grid-column: 1; grid-row: 1; place-items: center; inline-size: 26px; block-size: 26px; border: 1px solid var(--lp-line); border-radius: 6px; color: var(--lp-ink-2); background: var(--lp-paper); font-size: 13px; font-weight: 600; }
+.lp-choice > :not(input, .lp-choice-mark, .lp-choice-key):nth-child(1 of :not(input, .lp-choice-mark, .lp-choice-key)) { margin-block-start: 2px; }
+.lp-choice > .lp-choice-key { display: grid; grid-column: 1; grid-row: 1; place-items: center; inline-size: 1.625rem; block-size: 1.625rem; border: 1px solid var(--lp-line); border-radius: .375rem; color: var(--lp-ink-2); background: var(--lp-paper); font-size: .8125rem; font-weight: 600; }
 .lp-choice[data-lp-mark="correct"] > .lp-choice-key { color: var(--lp-on-accent); background: var(--lp-success-ink); border-color: var(--lp-success-ink); }
 .lp-choice[data-lp-mark="wrong"] > .lp-choice-key { color: var(--lp-on-accent); background: var(--lp-error-ink); border-color: var(--lp-error-ink); }
 .lp-choice > .lp-choice-mark { grid-column: 3; grid-row: 1; align-self: start; margin-inline-start: 0; }
 @container (max-width: 34rem) {
+  .lp-choice { grid-template-columns: auto minmax(0, 1fr); }
   .lp-choice > .lp-choice-mark { grid-column: 2 / -1; grid-row: 2; justify-self: start; white-space: normal; }
+}
+@container (max-width: 12rem) {
+  .lp-choice { -webkit-hyphens: auto; hyphens: auto; }
+}
+@container (max-width: 10rem) {
+  .lp-choice > span:nth-child(1 of :not(input, .lp-choice-mark, .lp-choice-key)) { grid-column: 1 / -1; grid-row: 1; }
+  .lp-choice > span:nth-child(1 of :not(input, .lp-choice-mark, .lp-choice-key))::before { content: ""; display: inline-block; inline-size: calc(1.625rem + 12px); }
+  .lp-choice:has(> input[type="checkbox"]) > span:nth-child(1 of :not(input, .lp-choice-mark, .lp-choice-key))::before { inline-size: calc(1.375rem + 12px); }
 }
 
 .lp-choice[data-lp-mark] { flex-wrap: wrap; cursor: default; }
@@ -292,7 +301,7 @@ fieldset.lp-choices > .lp-choices { grid-template-columns: inherit; }
   .lp, .lp-box, .lp-input, .lp-choice, .lp-button { border-color: CanvasText; }
   .lp.lp-unboxed { border-color: transparent; }
   .lp-choice:has(input:checked) { border: 2px solid Highlight; }
-  .lp-choice > input[type="radio"] { position: static; opacity: 1; appearance: auto; inline-size: 20px; block-size: 20px; }
+  .lp-choice > input[type="radio"] { position: static; grid-column: 1; grid-row: 1; opacity: 1; appearance: auto; inline-size: 1.25rem; block-size: 1.25rem; margin-block-start: .1875rem; }
   .lp-choice:has(> input[type="radio"])::before { display: none; }
   .lp-choice > input[type="checkbox"] { appearance: auto; }
   .lp-choice > input[type="checkbox"]::after { display: none; }

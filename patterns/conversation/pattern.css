@@ -20,7 +20,7 @@
 .lp-conversation .lp-scene-title { display: flex; align-items: center; min-block-size: 36px; min-inline-size: 0; margin: 0; }
 .lp-conversation .lp-scene-sub { grid-column: 2; min-inline-size: 0; margin: 0; }
 .lp-conversation [data-lp-flow] > * + *, .lp-conversation [data-lp-composer] > * + * { margin-block-start: var(--lp-gap-stem); }
-.lp-conversation-choice { inline-size: 100%; font: inherit; text-align: start; color: inherit; }
+.lp-conversation-choice { inline-size: 100%; font: inherit; line-height: 1.4; text-align: start; color: inherit; }
 .lp-conversation-debrief { display: grid; gap: var(--lp-gap-flow); padding-inline-start: 24px; }
 .lp-conversation [data-lp-choices] > summary::before { transition: none; }
 @container (max-width: 25rem) {
