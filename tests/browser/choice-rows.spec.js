@@ -36,7 +36,7 @@ const measure = rows => rows.filter(row => row.getClientRects().length).map(row 
     top: rowBox.top + parseFloat(rowStyle.borderTopWidth) + parseFloat(rowStyle.paddingTop) + parseFloat(keyStyle.marginTop),
     width: parseFloat(keyStyle.width), height: parseFloat(keyStyle.height)
   };
-  return { offset: optical - (box.top + box.height / 2), width: box.width, height: box.height, spill: Math.max(row.scrollWidth - row.clientWidth, line.right - rowBox.right) };
+  return { offset: optical - (box.top + box.height / 2), width: box.width, height: box.height, spill: Math.max(row.scrollWidth - row.clientWidth, line.right - rowBox.right), unused: rowBox.right - parseFloat(rowStyle.borderRightWidth) - parseFloat(rowStyle.paddingRight) - text.getBoundingClientRect().right };
 });
 
 test('option text is hyphenated only where the card is narrow for its text', async ({ page }) => {
@@ -48,17 +48,18 @@ test('option text is hyphenated only where the card is narrow for its text', asy
   expect(await hyphens()).toBe('auto');
 });
 
-for (const { kind, name, size } of ROWS) for (const lang of ['en', 'fr']) for (const percent of [100, 150, 200]) {
-  test(`${kind}: centred on the first line and sized with the text at ${percent}% (${lang})`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 800 });
+for (const { kind, name, size } of ROWS) for (const lang of ['en', 'fr']) for (const [width, percent] of [[1280, 100], [320, 100], [320, 150], [320, 200]]) {
+  test(`${kind}: centred on the first line and sized with the text at ${percent}% on ${width}px (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
     await open(page, name, lang, percent);
     const rows = await page.locator('.lp-choice').evaluateAll(measure);
     expect(rows.length).toBeGreaterThan(0);
-    for (const { offset, width, height, spill } of rows) {
+    for (const { offset, width: boxWidth, height, spill, unused } of rows) {
       expect(Math.abs(offset), `text is ${offset.toFixed(2)}px below the centre of the box`).toBeLessThanOrEqual(1);
-      expect(width).toBeCloseTo(size * percent / 100, 0);
+      expect(boxWidth).toBeCloseTo(size * percent / 100, 0);
       expect(height).toBeCloseTo(size * percent / 100, 0);
       expect(spill).toBeLessThanOrEqual(0);
+      if (width === 320) expect(unused).toBeLessThanOrEqual(1);
     }
   });
 }

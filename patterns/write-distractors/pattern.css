@@ -8,7 +8,7 @@ textarea.lp-write-distractors-answer { min-block-size: 0; }
 .lp-write-distractors-comparison { display: grid; gap: var(--lp-gap-group); }
 .lp-write-distractors-question { container-type: inline-size; min-inline-size: 0; }
 .lp-write-distractors-preview { display: grid; gap: var(--lp-gap-choice); padding: 0; list-style: none; }
-.lp-write-distractors-option-content > span { display: block; padding-block-start: 2px; }
+.lp-write-distractors-option-content > span { display: block; }
 .lp-write-distractors-option-content > p { margin-block-start: var(--lp-gap-hint); }
 .lp-write-distractors-preview-row { cursor: default; }
 .lp-write-distractors-preview-row:hover { background: var(--lp-paper); border-color: var(--lp-line-mid); }
