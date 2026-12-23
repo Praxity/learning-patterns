@@ -1,0 +1,24 @@
+.lp {
+  color-scheme: dark;
+  --lp-paper: #1c1524;
+  --lp-paper-2: #1c1524;
+  --lp-ink: #e0ccfa;
+  --lp-ink-2: #ccd2d9;
+  --lp-line: #78828e;
+  --lp-line-mid: #3c3b49;
+  --lp-rule: #2d2937;
+  --lp-accent: #d64f86;
+  --lp-accent-ink: #de568c;
+  --lp-accent-soft: #2b1a2c;
+  --lp-on-accent: #121417;
+  --lp-success-ink: #9ee1ab;
+  --lp-success-soft: #292932;
+  --lp-error-ink: #ffbddb;
+  --lp-error-soft: #332636;
+  --lp-warning-ink: #f0dfb9;
+  --lp-warning-soft: #312933;
+  --lp-focus: #d64f86;
+  --lp-shadow: none;
+  --lp-font-body: Georgia, serif;
+  --lp-radius-control: 2px;
+}
