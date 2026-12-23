@@ -11,6 +11,8 @@ learners: not tried
 
 Reflect on practising assertiveness this week. Save your entry in your tab or ask for one optional question.
 
+The AI only knows this sample's topic, practising assertiveness. For another topic, leave the AI off or have a developer change and test its checks on the server. With the AI off, learners see all four reflection questions, with a support message below them. You write the questions and the message. To turn the AI off, leave out the `ask` option described under Use it.
+
 ## Use it when
 
 - Learners reflect on what they tried, and their entries stay too vague to learn from.

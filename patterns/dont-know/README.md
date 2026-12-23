@@ -91,11 +91,11 @@ See the [Studio grammar reference](https://github.com/Praxity/studio/blob/389ba9
 
 ## Evidence
 
-When learners can withhold an answer, the answers they give are more accurate. The gain depends on how well they judge their knowledge ([Koriat and Goldsmith, 1996](https://doi.org/10.1037/0033-295X.103.3.490)). Medical exams have also used certainty-based marking. It rewards learners for being honest about how sure they are ([Gardner-Medwin, 1995](https://doi.org/10.1080/0968776950030113)).
+When learners can withhold an answer, the answers they give are more accurate. The gain depends on how well they judge their knowledge ([Koriat and Goldsmith, 1996](https://doi.org/10.1037/0033-295X.103.3.490)). University College London has used certainty-based marking in its exams. It rewards learners for being honest about how sure they are ([Gardner-Medwin and Curtin, 2006](https://static.physoc.org/app/uploads/2019/01/22204005/ucl06_teachwkshop2.pdf)).
 
 An "I don't know" option reduced guessing in a vocabulary test but also hid partial knowledge ([Zhang, 2013](https://eric.ed.gov/?id=EJ1027592)). In several studies, penalties led women to skip more questions than men. Removing penalties narrowed score gaps ([Baldiga, 2014](https://doi.org/10.1287/mnsc.2013.1776); [Coffman and Klinowski, 2020](https://doi.org/10.1073/pnas.1920945117)).
 
-The pattern follows Freire's and hooks's critique of teaching that treats teachers as knowing everything and learners as knowing nothing. See Freire, *Pedagogy of the Oppressed*, 1970, and hooks, *Teaching to Transgress*, 1994. Recognising the limits of one's knowledge predicted more effort to learn in five studies ([Porter et al., 2020](https://doi.org/10.1016/j.lindif.2020.101888)).
+The pattern follows Freire's and hooks's critique of teaching that treats teachers as knowing everything and learners as knowing nothing. See Freire, *Pedagogy of the Oppressed*, 1970, and hooks, *Teaching to Transgress*, 1994. In five studies, people who recognised the limits of their knowledge were slightly more likely to seek challenges, persist or put in effort when learning ([Porter et al., 2020](https://doi.org/10.1016/j.lindif.2020.101888)).
 
 This scoring rule and its effect on test anxiety have not been tested. Keep wrong-answer penalties low-stakes.
 

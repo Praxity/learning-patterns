@@ -35,6 +35,8 @@ Write a setup of two short sentences: the situation, then the goal. Then write t
 
 The calendar file is made in the learner's browser, and the pattern sends nothing anywhere.
 
+On its own, the pattern loses the plan when the page is reloaded or closed. The demo on praxity.io keeps it until the tab closes. A learner who downloaded the calendar file still has the plan there. In your course, have your developer save the plan through `state`, described under Logic.
+
 ## How it works
 
 1. The learner reads the situation and the goal, then chooses a moment from a list that completes "When…".
