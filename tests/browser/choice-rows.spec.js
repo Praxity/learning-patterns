@@ -41,6 +41,21 @@ const measure = rows => rows.filter(row => row.getClientRects().length).map(row 
   return { offset: optical - (box.top + box.height / 2), below: line.top + line.height / 2 > box.top + box.height, width: box.width, height: box.height, spill: Math.max(row.scrollWidth - row.clientWidth, line.right - rowBox.right), unused: rowBox.right - parseFloat(rowStyle.borderRightWidth) - parseFloat(rowStyle.paddingRight) - text.getBoundingClientRect().right };
 });
 
+test('forced colours: the native radio stays on the first line of its option on a small phone at 200% text', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.setViewportSize({ width: 320, height: 800 });
+  await open(page, 'dont-know', 'en', 200);
+  const gaps = await page.locator('.lp-choice').evaluateAll(rows => rows.map(row => {
+    const radio = row.querySelector('input').getBoundingClientRect(), range = document.createRange();
+    range.selectNodeContents(row.querySelector(':scope > span'));
+    const [line] = range.getClientRects();
+    return Math.abs(line.top + line.height / 2 - radio.top - radio.height / 2);
+  }));
+  expect(gaps.length).toBeGreaterThan(0);
+  expect(Math.max(...gaps)).toBeLessThanOrEqual(4);
+});
+
 test('on a small phone at 200% text, option text uses the space under the box and no word is cut', async ({ page }) => {
   const lines = () => page.locator('.lp-choice').evaluateAll(rows => rows.map(row => {
     const text = row.querySelector(':scope > span:not(.lp-choice-mark)');
@@ -64,7 +79,7 @@ for (const { kind, name, size } of ROWS) for (const lang of ['en', 'fr']) for (c
     await page.setViewportSize({ width, height: 800 });
     await open(page, name, lang, percent);
     const rows = await page.locator('.lp-choice').evaluateAll(measure);
-    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.some(({ below }) => !below)).toBe(true);
     for (const { offset, below, width: boxWidth, height, spill, unused } of rows) {
       expect(boxWidth).toBeCloseTo(size * percent / 100, 0);
       expect(height).toBeCloseTo(size * percent / 100, 0);

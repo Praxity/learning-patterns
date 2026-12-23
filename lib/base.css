@@ -164,7 +164,7 @@ fieldset.lp-choices > .lp-choices { grid-template-columns: inherit; }
 .lp-choice > input[type="radio"] { position: absolute; inset-inline-start: 14px; inline-size: 1.625rem; block-size: 1.625rem; margin: 0; opacity: 0; cursor: pointer; }
 @supports not (content: counter(lp-key, upper-alpha) / "") {
   .lp-choice:has(> input[type="radio"])::before { display: none; }
-  .lp-choice > input[type="radio"] { position: static; opacity: 1; }
+  .lp-choice > input[type="radio"] { position: static; grid-column: 1; grid-row: 1; opacity: 1; }
 }
 .lp-choice > input[type="checkbox"] { appearance: none; position: relative; flex: none; inline-size: 1.375rem; block-size: 1.375rem; margin: 0; border: 1.5px solid var(--lp-line); border-radius: .375rem; background: var(--lp-paper); cursor: pointer; }
 .lp-choice > input[type="checkbox"]::after { content: ""; position: absolute; inset-inline-start: calc(50% - .15625rem); inset-block-start: calc(50% - .375rem); inline-size: .3125rem; block-size: .625rem; border: solid var(--lp-on-accent); border-width: 0 .125rem .125rem 0; transform: rotate(45deg); opacity: 0; }
@@ -189,8 +189,10 @@ fieldset.lp-choices > .lp-choices { grid-template-columns: inherit; }
   .lp-choice { grid-template-columns: auto minmax(0, 1fr); }
   .lp-choice > .lp-choice-mark { grid-column: 2 / -1; grid-row: 2; justify-self: start; white-space: normal; }
 }
-@container (max-width: 10rem) {
+@container (max-width: 12rem) {
   .lp-choice { -webkit-hyphens: auto; hyphens: auto; }
+}
+@container (max-width: 10rem) {
   .lp-choice > span:nth-child(1 of :not(input, .lp-choice-mark, .lp-choice-key)) { grid-column: 1 / -1; grid-row: 1; }
   .lp-choice > span:nth-child(1 of :not(input, .lp-choice-mark, .lp-choice-key))::before { content: ""; display: inline-block; inline-size: calc(1.625rem + 12px); }
   .lp-choice:has(> input[type="checkbox"]) > span:nth-child(1 of :not(input, .lp-choice-mark, .lp-choice-key))::before { inline-size: calc(1.375rem + 12px); }
@@ -299,7 +301,7 @@ fieldset.lp-choices > .lp-choices { grid-template-columns: inherit; }
   .lp, .lp-box, .lp-input, .lp-choice, .lp-button { border-color: CanvasText; }
   .lp.lp-unboxed { border-color: transparent; }
   .lp-choice:has(input:checked) { border: 2px solid Highlight; }
-  .lp-choice > input[type="radio"] { position: static; opacity: 1; appearance: auto; inline-size: 1.25rem; block-size: 1.25rem; margin-block-start: .1875rem; }
+  .lp-choice > input[type="radio"] { position: static; grid-column: 1; grid-row: 1; opacity: 1; appearance: auto; inline-size: 1.25rem; block-size: 1.25rem; margin-block-start: .1875rem; }
   .lp-choice:has(> input[type="radio"])::before { display: none; }
   .lp-choice > input[type="checkbox"] { appearance: auto; }
   .lp-choice > input[type="checkbox"]::after { display: none; }

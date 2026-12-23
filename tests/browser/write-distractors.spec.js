@@ -173,7 +173,7 @@ test('question previews replace result lists and preserve keyed row alignment at
 test('preview text is centred on its key, and uses the space under it on a small phone at 200% text', async ({ page }) => {
   await open(page); await fill(page, true); await page.locator('[data-lp-compare]').click();
   await page.setViewportSize({ width: 320, height: 900 });
-  const gaps = () => page.locator('[data-lp-preview] .lp-choice').evaluateAll(rows => rows.map(row => {
+  const gaps = () => page.locator('[data-lp-result] [data-lp-preview] .lp-choice').evaluateAll(rows => rows.map(row => {
     const key = row.querySelector('.lp-choice-key').getBoundingClientRect(), text = row.querySelector('.lp-write-distractors-option-content > span');
     const range = document.createRange();
     range.selectNodeContents(text);
