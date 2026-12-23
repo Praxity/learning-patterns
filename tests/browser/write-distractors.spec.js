@@ -492,7 +492,7 @@ for (const lang of ['en', 'fr']) {
   }
 }
 
-test('keyboard-only error, custom tag, comparison, repeated announcement and clear', async ({ page }) => {
+test('keyboard-only error, custom tag, comparison announced once, and clear', async ({ page }) => {
   await open(page); await observe(page);
   const texts = page.locator('[data-lp-text]'), selects = page.locator('select');
   await page.keyboard.press('Tab'); await expect(texts.nth(0)).toBeFocused();
@@ -514,12 +514,15 @@ test('keyboard-only error, custom tag, comparison, repeated announcement and cle
   const coverage = await page.locator('[data-lp-coverage]').innerText();
   await expect(page.locator('[role="status"]')).toHaveText(coverage);
   await expect(page.locator('[data-lp-coverage]')).toHaveText("You named 1 of the author's 3 mistaken ideas and 1 of your own.");
+  await expect(page.locator('[data-lp-compare]')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('[data-lp-compare]')).toHaveCSS('background-color', await page.locator('[data-lp-check]').evaluate(el => getComputedStyle(el).backgroundColor));
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab'); await expect(page.locator('[data-lp-clear]')).toBeFocused();
   await page.keyboard.press('Enter'); await expect(page.locator('[data-lp-answer]')).toBeFocused();
   for (const field of await page.locator('textarea, select, input').all()) await expect(field).toHaveValue('');
   await expect(page.locator('[data-lp-result]')).toBeHidden(); await expect(page.locator('[data-lp-clear]')).toBeHidden();
-  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['4 fields need attention.', '1 field needs attention.', coverage, coverage, 'Answer and options cleared.']);
+  await expect(page.locator('[data-lp-compare]')).not.toHaveAttribute('aria-disabled');
+  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['4 fields need attention.', '1 field needs attention.', coverage, 'Answer and options cleared.']);
   expect(await page.evaluate(() => window.lpSaved)).toEqual({ answer: '', hadIt: null, options: [draft('', ''), draft('', '')], shown: false });
 });
 
@@ -777,8 +780,6 @@ test('forced colours keeps focus rings and quiet Start over', async ({ page, bro
     const style = await field.evaluate(el => { const css = getComputedStyle(el); return [css.outlineWidth, css.outlineStyle, css.outlineOffset, css.outlineColor]; });
     expect(style.slice(0, 3)).toEqual(['3px', 'solid', '2px']); expect(style[3]).not.toBe('rgba(0, 0, 0, 0)');
   }
-  await page.locator('[data-lp-compare]').click();
-  await expect(page.locator('[data-lp-preview="yours"] li').nth(2)).toContainText('Breaks disrupt focus');
   const colors = await page.evaluate(() => {
     const probe = document.createElement('span'); document.body.append(probe);
     probe.style.color = 'ButtonText'; const text = getComputedStyle(probe).color;
@@ -799,4 +800,6 @@ test('forced colours keeps focus rings and quiet Start over', async ({ page, bro
     { color: colors.text, background: colors.face, border: colors.text, style: 'solid', underline: 'none' },
     { color: colors.link, background: colors.face, border: colors.quietBorder, style: 'solid', underline: 'none' }
   ]);
+  await page.locator('[data-lp-compare]').click();
+  await expect(page.locator('[data-lp-preview="yours"] li').nth(2)).toContainText('Breaks disrupt focus');
 });

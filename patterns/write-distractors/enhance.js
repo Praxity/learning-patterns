@@ -102,7 +102,7 @@ export function enhance(root, { content, strings, state }) {
   function hideResult() {
     shown = false;
     result.replaceChildren(); result.hidden = true;
-    writeHeading.hidden = false; editors.hidden = false;
+    writeHeading.hidden = false; editors.hidden = false; compare.removeAttribute('aria-disabled');
   }
   /** @param {import('./logic.js').LearnerOption[]} values @param {boolean} announce */
   function show(values, announce) {
@@ -112,7 +112,7 @@ export function enhance(root, { content, strings, state }) {
       .replaceAll('{authorTargeted}', String(counts.authorTargeted))
       .replaceAll('{authorTotal}', String(counts.authorTotal))
       .replaceAll('{ownExtra}', String(counts.ownExtra));
-    writeHeading.hidden = true; editors.hidden = true;
+    writeHeading.hidden = true; editors.hidden = true; compare.setAttribute('aria-disabled', 'true');
     result.innerHTML = `<p class="lp-run-in" data-lp-summary data-lp-coverage>${html(message, root.lang)}</p>
       <p class="lp-small" data-lp-wording>${html(strings.wording, root.lang)}</p>
       <div class="lp-write-distractors-comparison">
@@ -168,7 +168,7 @@ export function enhance(root, { content, strings, state }) {
     }
   });
   listen(compare, 'click', () => {
-    if (hadIt === null) return;
+    if (hadIt === null || shown) return;
     clearErrors();
     const checked = validateOptions(content, options());
     if (!checked.ok) {

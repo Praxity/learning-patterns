@@ -174,7 +174,7 @@ Wrong-option and custom-label fields also keep oversized drafts. Compare shows l
 
 - Each wrong option has a fieldset. Its legend names the option's letter and labels its answer field. Error messages name options by that letter. Other fields have visible labels. Errors link to their fields.
 - Checking announces the right answer and keeps focus on Check my answer. Choosing Yes or Not quite focuses the next heading.
-- An invalid comparison focuses the first error and announces how many fields need fixing. A valid comparison keeps focus on the submit button and announces the matching-label count.
+- An invalid comparison focuses the first error and announces how many fields need fixing. A valid comparison keeps focus on the submit button, marks it as used and announces the matching-label count once.
 - After comparison, the fields and their heading are hidden. Each wrong option appears once, under Your options, as text with its full misconception label. Start over focuses Your answer.
 
 ## Adapt it with your agent
