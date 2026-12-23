@@ -85,6 +85,24 @@ Without JavaScript, the task, context and question legends remain readable while
 
 Optional `state: { read, write }` stores `{ ranges, touched, shown }`. Range indexes and touched flags follow question order. Keep the content unchanged while reusing state. Invalid saved values are ignored. Saved results restore silently without moving focus. Setting a range, checking and resetting write state. Host state errors propagate.
 
+To record what learners answered, wrap the state adapter. Nothing is recorded or sent unless you do. Do this in the page, not on your server: a server that compares saved work can miss an answer.
+
+```js
+import { recorded } from './lib/record.js';
+import { validateState } from './patterns/estimate-magnitude/logic.js';
+import { events } from './patterns/estimate-magnitude/record.js';
+
+const state = recorded(savedState, { content, validateState, events, record: event => sendToYourServer(event) });
+```
+
+Checking sends one event for each question:
+
+```js
+{ type: 'answered', item: 'question-1', response: '1-10', correct: true, try: 1, help: 0 }
+```
+
+`item` numbers the questions in order, and `response` is the range from low to high. `try` is always 1 and `help` is always 0. A second event for the same question means the learner started over, and may have seen the answer, or the saved work was lost.
+
 Repeated enhancement returns the same instance. `destroy()` removes listeners, cancels pending focus, unlocks controls, clears results and restores the native answer disclosure.
 
 ## Use it
