@@ -28,7 +28,7 @@ Split a short passage into meaningful pieces. Mark the key ideas or evidence for
 
 1. The learner reads a passage, and a question if there is one.
 2. They mark the key ideas, or the text that answers the question, up to a set number of marks. Selecting a mark again removes it. When only one mark is allowed, selecting another chunk moves the mark there.
-3. "Check" puts feedback beside each mark, shows key text they missed, and says how many they found.
+3. "Check" asks for a highlight if there is none. Otherwise it puts feedback beside each mark, shows key text they missed, and says how many they found.
 4. "Start over" clears the marks.
 
 ## Write this in .prax

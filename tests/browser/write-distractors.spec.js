@@ -149,7 +149,7 @@ test('question previews replace result lists and preserve keyed row alignment at
   for (const preview of await result.locator('[data-lp-preview]').all()) await expect(preview).not.toContainText(english.question);
   await expect(result.locator('[data-lp-untargeted], [data-lp-yours], .lp-write-distractors-list')).toHaveCount(0);
   expect(await result.evaluate(el => el.firstElementChild.matches('[data-lp-summary]'))).toBe(true);
-  await expect(result.locator('[data-lp-preview="yours"] .lp-choice-mark')).toHaveText(['Correct answer', 'Same mistaken idea as the author']);
+  await expect(result.locator('[data-lp-preview="yours"] .lp-choice-mark')).toHaveText(['Correct answer']);
   for (const width of [1280, 730, 729, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.locator('.lp-write-distractors-comparison')).toHaveCSS('grid-template-columns', width >= 730 ? /\S+px \S+px/ : /^\S+px$/);
@@ -347,13 +347,11 @@ test('shared course design keeps one frame and local icon feedback', async ({ pa
   await expect(root.locator('[data-lp-result]')).toHaveClass('lp-section lp-reveal');
   await expect(root.locator('[data-lp-summary]')).toHaveClass('lp-run-in');
   const yours = root.locator('[data-lp-preview="yours"] li').filter({ has: page.locator('.lp-small') });
-  await expect(yours.nth(0).locator('.lp-met')).toHaveText('Same mistaken idea as the author');
-  await expect(yours.nth(0).locator('.lp-met path[d="M5 12l5 5l10 -10"]')).toHaveCount(1);
-  await expect(yours.nth(1).locator('.lp-choice-mark')).toHaveCount(0);
-  expect(await yours.nth(0).locator('.lp-met').evaluate(el => getComputedStyle(el).color)).toBe('rgb(18, 112, 79)');
+  await expect(yours.locator('.lp-choice-mark, .lp-met')).toHaveCount(0);
+  await expect(yours.nth(0).locator('.lp-small').last()).toHaveText('The author used this idea too.');
   expect(await yours.nth(1).locator('.lp-small').evaluate(el => getComputedStyle(el).color)).toBe('rgb(85, 92, 103)');
   for (const item of await yours.all()) {
-    await expect(item.locator('p')).toHaveClass('lp-small');
+    for (const line of await item.locator('p').all()) await expect(line).toHaveClass('lp-small');
   }
   const restart = root.getByRole('button', { name: 'Start over', exact: true });
   await expect(restart).toHaveClass('lp-button lp-button-quiet');
@@ -421,7 +419,7 @@ for (const lang of ['en', 'fr']) {
     await expect(page.locator('[data-lp-result]')).not.toContainText(lang === 'en' ? 'Compared' : 'comparées');
     await expect(page.locator('[data-lp-result] [data-lp-preview] h3')).toHaveText(lang === 'en' ? ['Your options', "The author's options"] : ['Vos choix de réponse', 'Les choix de réponse de l’auteur']);
     await expect(page.locator('[data-lp-result] [data-lp-preview="author"] .lp-small')).toHaveText(content.misconceptions.map(item => `${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} ${item.label}`));
-    await expect(page.locator('[data-lp-result] [data-lp-preview="yours"] .lp-small')).toHaveText([`${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} ${content.misconceptions[1].label}`, `${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} Breaks disrupt focus`]);
+    await expect(page.locator('[data-lp-result] [data-lp-preview="yours"] .lp-small')).toHaveText([`${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} ${content.misconceptions[1].label}`, lang === 'en' ? 'The author used this idea too.' : 'L’auteur a aussi utilisé cette idée.', `${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} Breaks disrupt focus`]);
     await expect(page.locator('[data-lp-result] [data-lp-untargeted], [data-lp-result] [data-lp-yours]')).toHaveCount(0);
   });
 
@@ -459,8 +457,9 @@ for (const lang of ['en', 'fr']) {
       const rows = page.locator('[data-lp-result] [data-lp-preview="yours"] li').filter({ has: page.locator('.lp-small') });
       const matches = fixture.author === 0 ? [] : [0, 1];
       for (const index of [0, 1]) {
-        await expect(rows.nth(index).locator('.lp-choice-mark')).toHaveCount(matches.includes(index) ? 1 : 0);
-        if (matches.includes(index)) await expect(rows.nth(index)).toHaveAttribute('data-lp-mark', 'correct');
+        await expect(rows.nth(index).locator('.lp-choice-mark')).toHaveCount(0);
+        await expect(rows.nth(index)).not.toHaveAttribute('data-lp-mark');
+        await expect(rows.nth(index).getByText(lang === 'en' ? 'The author used this idea too.' : 'L’auteur a aussi utilisé cette idée.')).toHaveCount(matches.includes(index) ? 1 : 0);
       }
     });
   }
@@ -532,11 +531,12 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
       await expect(author.nth(index + 1)).toContainText(content.misconceptions.find(target => target.id === item.misconception).label);
     }
     const yours = page.locator('[data-lp-preview="yours"] li');
-    await expect(yours.nth(1)).toContainText(lang === 'en' ? 'Same mistaken idea as the author' : "Même idée fausse que l’auteur");
+    await expect(yours.nth(1)).toContainText(lang === 'en' ? 'The author used this idea too.' : 'L’auteur a aussi utilisé cette idée.');
     await expect(yours.nth(2)).not.toHaveAttribute('data-lp-mark');
     await expect(yours.nth(2).locator('.lp-small')).toHaveText(lang === 'en' ? 'Mistaken idea: Breaks disrupt focus' : 'Idée fausse : Breaks disrupt focus');
     await expect(page.locator('[data-lp-clear]')).toHaveAccessibleName(lang === 'en' ? 'Start over' : 'Recommencer');
-    await expect(yours.locator('svg[aria-hidden="true"]')).toHaveCount(2);
+    await expect(yours.locator('svg[aria-hidden="true"]')).toHaveCount(1);
+    await expect(page.locator('[data-lp-wording]')).toHaveText(lang === 'en' ? 'This compares your ideas with the author\'s, not your wording. Check that each option is wrong but believable.' : 'Cette comparaison porte sur les idées, pas sur vos formulations. Vérifiez que chaque réponse est fausse, mais plausible.');
     await expect(yours.locator('.lp-choice-key[aria-hidden="true"]')).toHaveCount(3);
     await expect(page.locator('[data-lp-summary]')).toHaveText(lang === 'en'
       ? "You named 1 of the author's 3 mistaken ideas and 1 of your own."

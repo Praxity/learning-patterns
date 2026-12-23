@@ -203,6 +203,32 @@ test('passage buttons support Tab through every chunk, arrow shortcuts and silen
   expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([]);
 });
 
+for (const [lang, message] of [['en', 'Highlight a passage first.'], ['fr', 'Surlignez d’abord un passage.']]) {
+  test(`Check with nothing highlighted asks for a highlight and keeps the attempt open (${lang})`, async ({ page }) => {
+    await open(page, `/highlight/${lang}.html`); await observeStatus(page);
+    const check = page.locator('[data-lp-check]'), limit = page.locator('[data-lp-limit]');
+    await check.focus(); await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
+    await expect(limit).toBeVisible(); await expect(limit).toHaveText(message);
+    await expect(page.locator('[data-lp-outcome]')).toHaveCount(0);
+    await expect(page.locator('[data-lp-summary]')).toBeHidden();
+    await expect(check).toBeFocused();
+    expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([message]);
+    expect(await page.evaluate(() => window.lpSaved)).toBeFalsy();
+    await page.locator('[data-lp-chunk]').first().click();
+    await expect(limit).toBeHidden();
+    await expect(page.getByRole('status')).toHaveText('');
+    await check.click();
+    await expect(page.locator('[data-lp-summary]')).toBeVisible();
+  });
+}
+
+test('an empty check saved by an earlier version still shows its result', async ({ page }) => {
+  await page.addInitScript(() => { window.lpSeed = { marked: [], shown: true }; });
+  await open(page);
+  await expect(page.locator('[data-lp-summary]')).toHaveText('Passages found: 0 of 1.');
+  await expect(page.locator('[data-lp-restart]')).toBeVisible();
+});
+
 test('evidence check puts authored and default feedback in place, locks marks, announces once without focus movement', async ({ page }) => {
   await open(page); await mount(page, { ...english, maxMarks: 2 }); await observeStatus(page);
   await chunk(page, 'actions').click(); await chunk(page, 'withdraw').click();
@@ -425,7 +451,7 @@ test('invalid saved marks are ignored and repeated enhance returns the same inst
   await expect(page.locator('[data-lp-chunk][aria-pressed="true"]')).toHaveCount(0);
   expect(await page.evaluate(() => window.lpEnhance() === window.lpEnhance())).toBe(true);
   await observeStatus(page); await page.locator('[data-lp-check]').click();
-  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['Passages found: 0 of 1.']);
+  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['Highlight a passage first.']);
 });
 
 test('destroy restores fallback and removes listeners; re-enhance survives repeated old destroy', async ({ page }) => {
@@ -441,7 +467,7 @@ test('destroy restores fallback and removes listeners; re-enhance survives repea
   await page.evaluate(() => { window.lpEnhance(); window.lpOldInstance.destroy(); });
   await expect(page.locator('[data-lp-flow]')).toBeVisible(); await observeStatus(page);
   await page.locator('[data-lp-restart]').click(); await page.locator('[data-lp-check]').click();
-  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['Passages found: 0 of 1.']);
+  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['Highlight a passage first.']);
 });
 
 test('two instances have unique IDs and independent marks and status', async ({ page }) => {
