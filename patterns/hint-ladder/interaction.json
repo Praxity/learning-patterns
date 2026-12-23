@@ -99,13 +99,7 @@
               "shows": [
                 "hintLabel"
               ],
-              "records": [
-                {
-                  "type": "helped",
-                  "item": "first",
-                  "help": "hint"
-                }
-              ]
+              "helps": "first"
             },
             {
               "when": "every hint is open and no option has been checked",
@@ -120,13 +114,6 @@
               "shows": [
                 "markAnswer",
                 "workedLabel"
-              ],
-              "records": [
-                {
-                  "type": "helped",
-                  "item": "first",
-                  "help": "worked"
-                }
               ]
             }
           ]
@@ -182,9 +169,6 @@
                   "type": "answered",
                   "item": "second",
                   "correct": true
-                },
-                {
-                  "type": "finished"
                 }
               ]
             },
@@ -199,9 +183,6 @@
                   "type": "answered",
                   "item": "second",
                   "correct": false
-                },
-                {
-                  "type": "finished"
                 }
               ]
             }
@@ -230,12 +211,7 @@
           "outcomes": [
             {
               "when": "always",
-              "to": "first",
-              "records": [
-                {
-                  "type": "started-over"
-                }
-              ]
+              "to": "first"
             }
           ]
         }

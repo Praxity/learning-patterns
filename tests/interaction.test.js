@@ -46,22 +46,18 @@ test('hint ladder: a right answer after hints says how many were open', async ()
   state.write({ tries: ['monday', 'wednesday'], opened: 2, followUp: 'tuesday' });
   state.write({ tries: [], opened: 0, followUp: null });
   assert.deepEqual(seen, [
-    { type: 'helped', item: 'first', help: 'hint', number: 1 },
     { type: 'answered', item: 'first', response: 'monday', correct: false, try: 1, help: 1 },
-    { type: 'helped', item: 'first', help: 'hint', number: 2 },
     { type: 'answered', item: 'first', response: 'wednesday', correct: true, try: 2, help: 2 },
-    { type: 'answered', item: 'second', response: 'tuesday', correct: true, try: 1, help: 0 },
-    { type: 'finished' },
-    { type: 'started-over' }
+    { type: 'answered', item: 'second', response: 'tuesday', correct: true, try: 1, help: 0 }
   ]);
 });
 
-test('hint ladder: opening the worked answer is help, not an answer', async () => {
+test('hint ladder: opening the worked answer is not an answer', async () => {
   const { state, seen } = await host('hint-ladder', { tries: ['friday'], opened: 2, followUp: null });
   state.write({ tries: ['monday'], opened: 2, followUp: null });
   seen.length = 0;
   state.write({ tries: ['monday'], opened: 3, followUp: null });
-  assert.deepEqual(seen, [{ type: 'helped', item: 'first', help: 'worked', number: 3 }]);
+  assert.deepEqual(seen, []);
 });
 
 test('estimate magnitude: records at the check, not while a range moves', async () => {
@@ -73,8 +69,7 @@ test('estimate magnitude: records at the check, not while a range moves', async 
   assert.deepEqual(seen, [
     { type: 'answered', item: 'question-1', response: '1-10', correct: true, try: 1, help: 0 },
     { type: 'answered', item: 'question-2', response: '50-500', correct: true, try: 1, help: 0 },
-    { type: 'answered', item: 'question-3', response: '100-1000', correct: false, try: 1, help: 0 },
-    { type: 'finished' }
+    { type: 'answered', item: 'question-3', response: '100-1000', correct: false, try: 1, help: 0 }
   ]);
 });
 
@@ -87,7 +82,7 @@ test('a restored activity does not report its old answers again', async () => {
 
 test('an answer is reported even when saving fails', async () => {
   const seen = [];
-  const state = recorded({ read: () => null, write: () => { throw new Error('full'); } }, { content: null, validateState: () => null, events: () => [{ type: 'finished' }], record: event => seen.push(event) });
+  const state = recorded({ read: () => null, write: () => { throw new Error('full'); } }, { content: null, validateState: () => null, events: () => ['answer'], record: event => seen.push(event) });
   assert.throws(() => state.write({}), /full/);
-  assert.deepEqual(seen, [{ type: 'finished' }]);
+  assert.deepEqual(seen, ['answer']);
 });

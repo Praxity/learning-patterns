@@ -95,7 +95,7 @@ import { events } from './patterns/estimate-magnitude/record.js';
 const state = recorded(savedState, { content, validateState, events, record: event => sendToYourServer(event) });
 ```
 
-`interaction.json` lists every state, what a learner can do in it and which events follow. Run `node scripts/describe.mjs estimate-magnitude en` for one document an agent can use alone.
+`interaction.json` lists every state, what a learner can do in it and which answers are reported. Run `node scripts/describe.mjs estimate-magnitude en` for one document an agent can use alone.
 
 Repeated enhancement returns the same instance. `destroy()` removes listeners, cancels pending focus, unlocks controls, clears results and restores the native answer disclosure.
 

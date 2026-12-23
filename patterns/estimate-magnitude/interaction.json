@@ -58,9 +58,6 @@
               "records": [
                 {
                   "type": "answered"
-                },
-                {
-                  "type": "finished"
                 }
               ]
             }
@@ -94,12 +91,7 @@
           "outcomes": [
             {
               "when": "always",
-              "to": "estimating",
-              "records": [
-                {
-                  "type": "started-over"
-                }
-              ]
+              "to": "estimating"
             }
           ]
         }
