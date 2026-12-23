@@ -176,6 +176,7 @@ test('Compare shows each written option once, in the comparison; Start over rest
   await page.locator('[data-lp-compare]').click();
   const builders = page.locator('[data-lp-options]');
   await expect(builders).toBeHidden();
+  await expect(page.locator('[data-lp-write-heading]')).toBeHidden();
   await expect(page.locator('[data-lp-compare]')).toBeFocused();
   for (const key of await page.locator('.lp-choice-key').all()) await expect(key).toHaveAttribute('aria-hidden', 'true');
   for (const text of ['Yes, breaks slow you down.', 'Yes, breaks make you lose your place.']) await expect(page.getByText(text).filter({ visible: true })).toHaveCount(1);
@@ -185,6 +186,7 @@ test('Compare shows each written option once, in the comparison; Start over rest
   await expect(yours.nth(2)).toContainText('Yes, breaks make you lose your place.');
   await expect(yours.nth(2)).toContainText('Breaks disrupt focus');
   await page.locator('[data-lp-clear]').click(); await retrieve(page);
+  await expect(page.locator('[data-lp-write-heading]')).toBeVisible();
   await expect(builders.locator('fieldset:visible')).toHaveCount(2);
   await expect(builders.locator('textarea:visible, select:visible')).toHaveCount(4);
   for (const field of await builders.locator('textarea, select, input').all()) await expect(field).toHaveValue('');
@@ -250,14 +252,30 @@ for (const lang of ['en', 'fr']) {
   });
 }
 
-test('at 390px a writing box starts two lines high and grows to show a 300-character option', async ({ page }) => {
+test('at 390px a writing box fits its text where the browser can size it, and otherwise shows four lines', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page);
   const box = page.locator('[data-lp-text]').first();
   const sizes = () => box.evaluate(el => ({ lines: (el.clientHeight - 22) / parseFloat(getComputedStyle(el).lineHeight), hidden: el.scrollHeight - el.clientHeight }));
-  expect((await sizes()).lines).toBeCloseTo(2, 1);
+  const grows = await page.evaluate(() => CSS.supports('field-sizing', 'content'));
+  expect((await sizes()).lines).toBeCloseTo(grows ? 2 : 4, 1);
   await box.fill('a wrong but believable option '.repeat(10));
-  if (await page.evaluate(() => CSS.supports('field-sizing', 'content'))) expect((await sizes()).hidden).toBeLessThanOrEqual(1);
+  if (grows) expect((await sizes()).hidden).toBeLessThanOrEqual(1);
+});
+
+test('Compare stays in view at 390px when the fields above it close and the browser does not hold the scroll position', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page); await fill(page);
+  await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+  const compare = page.locator('[data-lp-compare]');
+  await compare.evaluate(el => {
+    const after = document.createElement('div'); after.style.blockSize = '1500px'; document.querySelector('main').after(after);
+    window.scrollBy({ top: el.getBoundingClientRect().top - 60, behavior: 'instant' });
+  });
+  await compare.focus(); await page.keyboard.press('Enter');
+  await expect(page.locator('[data-lp-result]')).toBeVisible();
+  await expect(compare).toBeInViewport({ ratio: 1 });
+  await expect(compare).toBeFocused();
 });
 
 test('old saved results restore as hidden drafts until retrieval is done', async ({ page }) => {

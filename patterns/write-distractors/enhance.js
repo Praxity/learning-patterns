@@ -2,6 +2,7 @@ import { validateContent, validateAnswer, validateOptions, validateState, covera
 import { escapeHtml as html, frenchTypography } from '../../lib/html.js';
 import { icons } from '../../lib/write-distractors-icons.js';
 import { renderQuestionPreview } from './render.js';
+import { reveal } from '../../lib/reveal.js';
 
 /** @type {WeakMap<HTMLElement, { destroy(): void }>} */
 const instances = new WeakMap();
@@ -101,7 +102,7 @@ export function enhance(root, { content, strings, state }) {
   function hideResult() {
     shown = false;
     result.replaceChildren(); result.hidden = true;
-    editors.hidden = false;
+    writeHeading.hidden = false; editors.hidden = false;
   }
   /** @param {import('./logic.js').LearnerOption[]} values @param {boolean} announce */
   function show(values, announce) {
@@ -111,7 +112,7 @@ export function enhance(root, { content, strings, state }) {
       .replaceAll('{authorTargeted}', String(counts.authorTargeted))
       .replaceAll('{authorTotal}', String(counts.authorTotal))
       .replaceAll('{ownExtra}', String(counts.ownExtra));
-    editors.hidden = true;
+    writeHeading.hidden = true; editors.hidden = true;
     result.innerHTML = `<p class="lp-run-in" data-lp-summary data-lp-coverage>${html(message, root.lang)}</p>
       <p class="lp-small" data-lp-wording>${html(strings.wording, root.lang)}</p>
       <div class="lp-write-distractors-comparison">
@@ -189,7 +190,7 @@ export function enhance(root, { content, strings, state }) {
     checked.options.forEach((option, index) => {
       for (const name of /** @type {const} */ (['text', 'misconception', 'custom'])) fields[index].inputs[name].value = option[name];
     });
-    compare.focus(); show(checked.options, true); save();
+    compare.focus(); show(checked.options, true); reveal(compare); save();
   });
   listen(clear, 'click', () => {
     answer.value = ''; answer.readOnly = false;
