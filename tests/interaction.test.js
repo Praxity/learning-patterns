@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { describe, described, EVENTS, KEYS } from '../scripts/describe.mjs';
 import { recorded } from '../lib/record.js';
+import { PATHS } from './browser/interaction-paths.js';
 
 const load = async path => JSON.parse(await readFile(new URL(`../patterns/${path}`, import.meta.url), 'utf8'));
 
@@ -34,6 +35,21 @@ test('every description names real states, strings and events, and its samples r
     }
     assert.deepEqual([...reached].sort(), Object.keys(states).sort(), name);
     for (const lang of ['en', 'fr']) assert.equal((await describe(name, lang)).lang, lang);
+  }
+});
+
+test('the browser path of every described pattern follows its states and reaches every outcome', async () => {
+  for (const name of await described()) {
+    const { start, states } = await load(`${name}/interaction.json`);
+    const unseen = new Set(Object.entries(states).flatMap(([id, { actions }]) => Object.entries(actions).flatMap(([action, { outcomes }]) => outcomes.map(({ when }) => `${id}, ${action}: ${when}`))));
+    let state = start;
+    for (const [action, when] of PATHS[name]) {
+      const outcome = states[state].actions[action]?.outcomes.find(one => one.when === when);
+      assert.ok(outcome, `${name}: "${action}" in "${state}" when ${when}`);
+      unseen.delete(`${state}, ${action}: ${when}`);
+      state = outcome.to;
+    }
+    assert.deepEqual([...unseen], [], name);
   }
 });
 

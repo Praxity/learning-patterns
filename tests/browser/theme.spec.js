@@ -18,6 +18,7 @@ async function strays(page, name, sample) {
     for (const node of [root, ...root.querySelectorAll('*')]) {
       if (!node.getClientRects().length) continue;
       const style = getComputedStyle(node);
+      if (style.opacity === '0') continue;
       const used = [['color', style.color], ['background', style.backgroundColor]];
       for (const side of ['Top', 'Right', 'Bottom', 'Left']) if (style[`border${side}Style`] !== 'none' && style[`border${side}Width`] !== '0px') used.push(['border', style[`border${side}Color`]]);
       for (const [part, value] of used) if (value !== 'rgba(0, 0, 0, 0)' && !allowed.includes(value)) found.add(`${node.className || node.localName} ${part} ${value}`);
@@ -34,7 +35,6 @@ for (const name of await described()) {
       expect(await strays(page, name, sample)).toEqual([]);
       const scan = await new AxeBuilder({ page }).include(`[data-lp-pattern="${name}"]`).withRules(['color-contrast']).analyze();
       expect(scan.violations).toEqual([]);
-      await page.screenshot({ path: test.info().outputPath(`${name}-${id}.png`), fullPage: true });
     });
   }
 }

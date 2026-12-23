@@ -85,7 +85,7 @@ Without JavaScript, the task, context and question legends remain readable while
 
 Optional `state: { read, write }` stores `{ ranges, touched, shown }`. Range indexes and touched flags follow question order. Keep the content unchanged while reusing state. Invalid saved values are ignored. Saved results restore silently without moving focus. Setting a range, checking and resetting write state. Host state errors propagate.
 
-To record what learners do, wrap the state adapter. Nothing is recorded or sent unless you do.
+To record what learners do, wrap the state adapter. Nothing is recorded or sent unless you do. Do this in the page, not on your server: a server that compares saved work can miss an answer. Both counts, `try` and `help`, begin again after Start over, when the learner may have seen the answer.
 
 ```js
 import { recorded } from './lib/record.js';

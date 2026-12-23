@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { described } from '../../scripts/describe.mjs';
 import { interactionWalker } from './walk-interaction.js';
+import { PATHS } from './interaction-paths.js';
 
 async function open(page, name, lang) {
   await page.goto(`/${name}/${lang}.html`);
@@ -8,9 +9,9 @@ async function open(page, name, lang) {
 }
 
 for (const name of await described()) for (const lang of ['en', 'fr']) {
-  test(`${name}: every outcome in the description happens, and nothing else does (${lang})`, async ({ page }) => {
+  test(`${name}: every outcome in the description happens when it says (${lang})`, async ({ page }) => {
     await open(page, name, lang);
-    await (await interactionWalker(page, name, lang)).walk();
+    await (await interactionWalker(page, name, lang)).walk(PATHS[name]);
   });
   test(`${name}: each sample opens its state and reports nothing (${lang})`, async ({ page }) => {
     const { states, stateNow } = await interactionWalker(page, name, lang);
@@ -37,6 +38,6 @@ for (const { name, file, from, to, error, what } of planted) {
       await route.fulfill({ response, body: body.replace(from, to) });
     });
     await open(page, name, 'en');
-    await expect((await interactionWalker(page, name, 'en')).walk()).rejects.toThrow(error);
+    await expect((await interactionWalker(page, name, 'en')).walk(PATHS[name])).rejects.toThrow(error);
   });
 }

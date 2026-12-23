@@ -12,7 +12,7 @@ export const KEYS = {
 };
 
 export const EVENTS = {
-  answered: 'The learner checked an answer. item names the question, response is the option id or range, and correct is true, false, or null when nothing marks it, as with a rating. Changing a rating is another answer. try counts from 1 since the learner last started over. help is the number of hints opened on this question before this answer. A right answer with help above 0 does not show what the learner can do alone.'
+  answered: 'The learner checked an answer. item names the question, response is the option id or range, and correct is true, false, or null when nothing marks it, as with a rating. Changing a rating is another answer. try counts from 1 and goes back to 1 when the learner starts over. help is the number of hints opened on this question before this answer, since the learner last started over. A right answer with help above 0 does not show what the learner can do alone.'
 };
 
 export async function described() {
