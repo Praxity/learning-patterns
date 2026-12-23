@@ -32,7 +32,7 @@ It needs a server running a model. Without JavaScript, or when lookup fails, the
 2. An FAQ lookup shows the closest authored answer. A section lookup links the closest course section. When two match about equally well, both appear.
 3. When nothing matches, the learner can select "Ask the instructor". The question joins the list "Questions from learners", where it shows as "Waiting for an answer".
 
-Without JavaScript, or when lookup fails, the page shows that lookup's full FAQ or outline. Learners can still ask the instructor when lookup fails.
+Without JavaScript, or when lookup fails, the page shows that lookup's full FAQ or outline. Learners can't use "Ask the instructor" then, or when the AI is off.
 
 ## Evidence
 
