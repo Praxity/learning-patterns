@@ -64,6 +64,8 @@ Patterns must preserve authored meaning, host state and reading order across enh
 - `patterns/misconception/enhance.js`, `enhance`: Choice gates are model-specific; older host clients may provide only the provider.
 - `patterns/misconception/logic.js`, `validateState`: Drafts have no send limit; the host owns its total storage budget, as documented by `patterns/write-distractors/README.md`.
 - `lib/base.css`, `fieldset.lp-choices`: Keep choice fieldsets as blocks with an inner `div.lp-choices` grid. WebKit can retain a grid fieldset legend’s wide layout after the viewport narrows. The inner grid inherits the fieldset’s column definition, preserving multi-column choices and retrieval-sheet controls. Shared grid tracks and legend width also constrain long words. The choice component uses the same rule.
+- `patterns/highlight/enhance.js`, `submit`: Check with nothing marked asks for a mark and leaves the attempt open. A result saved by an earlier version with nothing marked still shows.
+- `patterns/mistake-recover/logic.js`, `progress`: A recovery that missed the stopping step gets one more check with its ticks kept, because the pattern practises recovering. The first check marks only the chosen steps, so it doesn't give the missing one away. The last check shows them all.
 - `patterns/mistake-recover/logic.js`, `validateState`: Every saved value must have been replayed; anything left over could not have been reached.
 - `patterns/mistake-recover/pattern.css`, `.lp-mistake-recover-record dt`: A long unbroken name breaks inside its column; otherwise its min-content width widens the track past the card.
 - `patterns/mistake-recover/strings.js`, `strings`: A no-break hyphen keeps « prenez‑vous » on one line on a phone.
@@ -73,6 +75,7 @@ Patterns must preserve authored meaning, host state and reading order across enh
 - `patterns/retrieval-sheet/enhance.js`, `checkInput`: The status region speaks the error once in every browser. Firefox with NVDA ignores a new description on the focused field and Chrome speaks it as well, so the description is added only once focus leaves.
 - `patterns/retrieval-sheet/enhance.js`, `checkInput`: Native date controls may emit more than one change for the same value; leaving the error always speaks the date.
 - `patterns/retrieval-sheet/enhance.js`, `enhance`: While a year is being typed, nothing changes; leaving the field with a partial year shows the error.
+- `patterns/retrieval-sheet/enhance.js`, `checkInput`: A new date can't be past. A past date that was already saved stays, because the learner planned that sheet earlier.
 - `patterns/retrieval-sheet/logic.js`, `isPartialYear`: Whether a date field value is a year still being typed. Chrome reports each partial year as a valid date while the learner types it digit by digit (0002, 0020, 0202), so those aren't dates yet.
 - `patterns/retrieval-sheet/logic.js`, `formatDate`: Format a civil date without shifting its day when the learner changes time zones.
 - `patterns/retrieval-sheet/logic.js`, `formatShortDate`: Short weekday and date, preserving the civil day across time zones.
@@ -80,6 +83,7 @@ Patterns must preserve authored meaning, host state and reading order across enh
 - `patterns/review-prompts/enhance.js`, `enhance`: Formatting the stored civil date in UTC avoids changing its day in another time zone.
 - `patterns/review-prompts/enhance.js`, `enhance`: A host receives its own copy so it cannot mutate the current interaction.
 - `patterns/review-prompts/logic.js`, `scheduleReview`: Set midnight on the target day: the source day may have a DST gap at midnight.
+- `patterns/self-check/enhance.js`, `enhance`: Ticking a part after feedback rebuilds the result without announcing it, so the count and the list never disagree.
 - `patterns/self-check/enhance.js`, `show`: Typography changes only horizontal spaces; align them without changing evidence ownership.
 - `patterns/self-check/logic.js`, `annotate`: Segment validated model text in reading order. Whole-answer parts stay in the legend. When evidence overlaps, the first span in model order owns that text.
 - `patterns/sort-by-principle/enhance.js`, `enhance`: Focus reads the feedback once, then the controls freeze. Only the final result uses the status region. Before the last case, Next case comes into view with the feedback just above it; on a narrow screen, revealing the feedback alone left the button below the fold.
@@ -107,6 +111,7 @@ Patterns must preserve authored meaning, host state and reading order across enh
 - `patterns/which-is-better/render.js`, `render`: The hidden comma gives screen readers a pause between the progress and the question. It belongs to the progress label, which is a block.
 - `patterns/write-distractors/enhance.js`, `enhance`: A throwing host read must not leave partially registered listeners.
 - `patterns/write-distractors/enhance.js`, `enhance`: WebKit pointer clicks can leave focus in a builder that is about to hide.
+- `patterns/write-distractors/render.js`, `renderQuestionPreview`: The pattern compares the ideas learners pick with the author's. It can't judge their wording, so only the author's correct answer gets the correct mark.
 - `patterns/write-distractors/logic.js`, `validateOptions`: Field errors use codes so every learner-facing message lives in strings.js. Length is checked before normalization so whitespace consumes the option limit.
 - `patterns/write-distractors/logic.js`, `validateState`: Accept incomplete drafts; shown results must pass submission validation. Drafts have no storage ceiling; the host owns its total storage budget. Oversized options lose comparison results. Oversized answers keep their full text and options but return to the answer step.
 - `patterns/write-distractors/pattern.css`, `.lp-write-distractors-body [data-lp-check]`: Swap disabled ink and background together; reset must retain contrast on every frame.

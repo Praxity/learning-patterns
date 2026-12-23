@@ -150,7 +150,7 @@ Authored text is capped at 120 characters for titles and labels, 400 for questio
 
 Without JavaScript, open "Check for these parts." to read all hints and the model answer.
 
-Pass `state: { read, write }` to save `{ answer, ticked, shown }`. Invalid saved values are ignored. A nonempty draft opens the checklist. Saved results rebuild from ticks without an announcement. Editing keeps the old result visible until you submit again. `instance.destroy()` removes listeners and restores the native fallback.
+Pass `state: { read, write }` to save `{ answer, ticked, shown }`. Invalid saved values are ignored. A nonempty draft opens the checklist. Saved results rebuild from ticks without an announcement. After feedback, ticking or unticking a part updates the result at once, so the count and the list agree. Editing the answer keeps the old result visible until you submit again or change a tick. `instance.destroy()` removes listeners and restores the native fallback.
 
 ## Use it
 

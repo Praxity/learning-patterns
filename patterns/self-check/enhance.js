@@ -112,7 +112,7 @@ export function enhance(root, { content, strings, state }) {
   paintMeter();
   restart.hidden = fieldset.hidden;
   listen(answer, 'input', () => { clearError(); save(); });
-  for (const box of boxes) listen(box, 'change', () => { paintMeter(); save(); });
+  for (const box of boxes) listen(box, 'change', () => { paintMeter(); if (shown) show(false); save(); });
   listen(check, 'click', () => {
     if (!hasAnswer()) return;
     fieldset.hidden = false;

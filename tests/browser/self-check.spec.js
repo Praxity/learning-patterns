@@ -328,6 +328,23 @@ test('keyboard-only journey, error association, focus and one mutation per annou
   expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['You ticked 1 of 4 parts.', 'You ticked 1 of 4 parts.', 'Answer cleared.']);
 });
 
+test('ticking a part after feedback updates its row, so the count and the list agree', async ({ page }) => {
+  await open(page);
+  await page.getByRole('textbox').fill('Draft'); await page.locator('[data-lp-check]').click();
+  await page.locator('[data-lp-show]').click();
+  const included = page.locator('[data-lp-result] li[data-lp-included="true"]');
+  await expect(included).toHaveCount(0);
+  await page.evaluate(() => { window.lpSpoken = 0; new MutationObserver(() => { window.lpSpoken++; }).observe(document.querySelector('.lp-visually-hidden[role="status"]'), { childList: true }); });
+  for (const box of await page.getByRole('checkbox').all()) await box.check();
+  await expect(page.locator('[data-lp-meter]')).toHaveText('4 of 4');
+  await expect(included).toHaveCount(4);
+  await expect(page.locator('[data-lp-result] .lp-self-check-legend-hint')).toHaveCount(0);
+  await expect(page.locator('[data-lp-result] h3')).toHaveText('Compare your wording with the model answer.');
+  await page.getByRole('checkbox').first().uncheck();
+  await expect(included).toHaveCount(3);
+  expect(await page.evaluate(() => window.lpSpoken)).toBe(0);
+});
+
 for (const [lang, content, included, notIncluded] of [
   ['en', english, 'Included', 'To add'],
   ['fr', french, 'Inclus', 'À ajouter']

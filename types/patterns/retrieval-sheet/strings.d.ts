@@ -10,6 +10,7 @@ export namespace strings {
         let anotherDate: string;
         let customDateLabel: string;
         let dateError: string;
+        let pastDate: string;
         let dateChanged: string;
         let sides: string;
         let front: string;
@@ -42,6 +43,8 @@ export namespace strings {
         export { customDateLabel_1 as customDateLabel };
         let dateError_1: string;
         export { dateError_1 as dateError };
+        let pastDate_1: string;
+        export { pastDate_1 as pastDate };
         let dateChanged_1: string;
         export { dateChanged_1 as dateChanged };
         let sides_1: string;

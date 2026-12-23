@@ -211,3 +211,12 @@ test('a duplex sheet accepts eight questions and rejects a ninth in schema and l
   assert.doesNotThrow(() => logic.validateContent({ ...content, questions }));
   assert.throws(() => logic.validateContent({ ...content, questions: [...questions, { ...questions[0], id: 'ninth' }] }), /questions/);
 });
+
+test('a date before the learner\'s own day is past; that day and later are not', () => {
+  const lateEvening = new Date(2026, 9, 6, 23, 45);
+  assert.equal(logic.isPastDate('2026-10-05', lateEvening), true);
+  assert.equal(logic.isPastDate('2025-01-01', lateEvening), true);
+  assert.equal(logic.isPastDate('2026-10-06', lateEvening), false);
+  assert.equal(logic.isPastDate('2026-10-07', lateEvening), false);
+  assert.throws(() => logic.isPastDate('2026-02-30', lateEvening), /Invalid date/);
+});

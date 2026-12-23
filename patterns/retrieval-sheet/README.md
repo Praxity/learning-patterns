@@ -104,7 +104,7 @@ Authors write plain text. Rendering escapes HTML characters.
 
 `validateContent` rejects empty strings, unknown fields, invalid ids and duplicates. Whitespace is allowed. The schema's `x-uniqueBy` annotation needs the validator's uniqueness check.
 
-English and Québec French strings share `instruction`, `dateLabel`, `dateError`, `dateChanged`, `sides`, `front`, `back`, `questions`, `answers`, `backInstruction`, `print`, `printHint` and `printing`. The spacing choices use `spacingLegend`, `in2Days`, `in1Week`, `in2Weeks`, `in1Month` and `anotherDate`. The custom field uses `customDateLabel`; `dateLabel` stays on the printed sheet. Only `dateChanged` uses `{date}`. Authors write every learner-facing message.
+English and Québec French strings share `instruction`, `dateLabel`, `dateError`, `pastDate`, `dateChanged`, `sides`, `front`, `back`, `questions`, `answers`, `backInstruction`, `print`, `printHint` and `printing`. The spacing choices use `spacingLegend`, `in2Days`, `in1Week`, `in2Weeks`, `in1Month` and `anotherDate`. The custom field uses `customDateLabel`; `dateLabel` stays on the printed sheet. Only `dateChanged` uses `{date}`. Authors write every learner-facing message.
 
 ## Logic
 
@@ -122,6 +122,7 @@ Authored text is capped at 120 characters for titles and labels, 400 for questio
 | `defaultDate(today)` | Seven local calendar days ahead as `YYYY-MM-DD`. Leaves `today` unchanged. Invalid dates and unsupported years throw. |
 | `isDate(value)` | Whether the value is a real `YYYY-MM-DD` civil date in years 0001 to 9999. |
 | `isPartialYear(value)` | Whether a date field value has a year under 1000, which a browser can report while the year is still being typed. |
+| `isPastDate(date, today)` | Whether a civil date is before the learner's own day. Invalid dates throw. |
 | `formatDate(date, lang)` | Readable date using `en-CA` or `fr-CA`. UTC formatting preserves the civil day across time zones. Invalid dates throw. |
 | `formatShortDate(date, lang)` | Short weekday and date using `en-CA` or `fr-CA`, such as "Thu, Oct 15" or "jeu. 15 oct.". UTC formatting preserves the civil day. Invalid dates throw. |
 | `validateState(value)` | Copied `{ date, side }`, or `null` for invalid state. |
@@ -138,7 +139,7 @@ The examples print as two black-on-white pages on A4 or Letter, without controls
 
 Optional `state: { read, write }` stores `{ date, side }`. `date` is a valid `YYYY-MM-DD` civil date; `side` is `front` or `back`. Invalid state is ignored as a whole. Valid dates restore exactly and silently, including past dates. A date matching a spacing choice from today selects that row. Other dates select "Another date" and fill its field. Each change writes a fresh copy; host mutation cannot change the live sheet. Host errors propagate.
 
-Invalid or empty edits in "Another date" show a local error and disable Print. Choosing a preset clears the error and enables Print. The sheet and state keep the last valid date until a valid edit. Past dates are allowed.
+Invalid or empty edits in "Another date" show a local error and disable Print. Choosing a preset clears the error and enables Print. The sheet and state keep the last valid date until a valid edit. A date before the learner's own day is an error too. A past date already saved still opens and prints.
 
 Repeated enhancement preserves server elements and returns the same instance. `destroy()` removes listeners, hides controls and restores server dates and both visible sides. Repeated destruction is safe; the root can then be enhanced again.
 

@@ -28,7 +28,7 @@ Write the correct answer, misconception labels and plausible wrong options for c
 
 1. The learner answers a question from memory, selects "Check my answer" to see the right answer, then says whether theirs was right. That choice isn't scored.
 2. They write the requested wrong options and name the mistaken idea behind each, from a list, or choose "Something else" and describe it.
-3. "Compare with the author's" puts the author's wrong options next to theirs. A check mark shows each label that matches, and a summary counts matching and extra labels.
+3. "Compare with the author's" puts the author's wrong options next to theirs. A line says when the author used the same idea, and a summary counts matching and extra ideas. The pattern compares the ideas only, so it tells learners to judge their own wording and never marks their options as right.
 4. "Start over" clears their work.
 
 ## Write this in .prax

@@ -112,13 +112,28 @@ test('approving the request opens its recovery; holding it opens the payment the
   assert.deepEqual(fixed.steps, [['call', 'cancel'], null]);
   assert.deepEqual(progress(content, fixed), { stage: 'done', item: null, statuses: ['stopped', null] });
   assert.throws(() => recover(content, fixed, 0, ['call']), /not open/);
-  assert.deepEqual(progress(content, play('approve', ['call', 'update'])).statuses, ['notStopped', null]);
+  assert.deepEqual(progress(content, play('approve', ['call', 'update'])), { stage: 'recover', item: 0, statuses: ['notStopped', null] });
   const held = play('hold');
   assert.deepEqual(progress(content, held), { stage: 'recover', item: 1, statuses: ['held', 'approved'] });
   assert.throws(() => recover(content, held, 0, ['cancel']), /not open/);
   assert.deepEqual(progress(content, recover(content, held, 1, ['cancel', 'leave'])), { stage: 'done', item: null, statuses: ['held', 'stopped'] });
-  assert.deepEqual(progress(content, play('hold', ['tell'])).statuses, ['held', 'notStopped']);
+  assert.deepEqual(progress(content, play('hold', ['tell'])), { stage: 'recover', item: 1, statuses: ['held', 'notStopped'] });
   assert.deepEqual(approved, { decision: 'approve', steps: [null, null] });
+});
+
+test('a recovery that missed the stopping step can be checked once more, and no further', () => {
+  const missed = play('approve', ['call']);
+  const fixed = recover(content, missed, 0, ['call', 'cancel']);
+  assert.deepEqual(fixed, { decision: 'approve', steps: [['call'], null], again: ['call', 'cancel'] });
+  assert.deepEqual(progress(content, fixed), { stage: 'done', item: null, statuses: ['stopped', null] });
+  assert.equal(summarize(content, fixed, strings.en), 'You approved the request, then stopped it before it went through.');
+  const twice = recover(content, missed, 0, ['call', 'update']);
+  assert.deepEqual(progress(content, twice), { stage: 'done', item: null, statuses: ['notStopped', null] });
+  assert.throws(() => recover(content, twice, 0, ['cancel']), /not open/);
+  assert.throws(() => recover(content, missed, 0, []), /Invalid steps/);
+  const held = recover(content, play('hold', ['tell']), 1, ['tell', 'cancel']);
+  assert.deepEqual(progress(content, held), { stage: 'done', item: null, statuses: ['held', 'stopped'] });
+  assert.deepEqual(missed, { decision: 'approve', steps: [['call'], null] });
 });
 
 test('decisions and recovery steps are checked', () => {
@@ -130,16 +145,17 @@ test('decisions and recovery steps are checked', () => {
 });
 
 test('the closing sentence names the decision and whether the payment at risk was stopped', () => {
-  const end = (...moves) => summarize(content, play(...moves), strings.en);
+  const twice = (decision, ids) => { const item = decision === 'approve' ? 0 : 1; const once = play(decision, ids); return ids.includes('cancel') ? once : recover(content, once, item, ids); };
+  const end = (...moves) => summarize(content, twice(...moves), strings.en);
   assert.equal(end('approve', ['call', 'cancel']), 'You approved the request, then stopped it before it went through.');
   assert.equal(end('approve', ['update']), 'You approved the request, and it still goes through.');
   assert.equal(end('hold', ['cancel']), 'You held the request, then stopped the one Dana approved before it went through.');
   assert.equal(end('hold', ['leave', 'tell']), 'You held the request, and the one Dana approved still goes through.');
-  const fin = (...moves) => summarize(french, play(...moves), strings.fr).replace(nbsp, ' ');
+  const fin = (...moves) => summarize(french, twice(...moves), strings.fr).replace(nbsp, ' ');
   assert.equal(fin('approve', ['cancel']), 'Vous avez approuvé la demande, puis vous l’avez arrêtée avant qu’elle soit exécutée.');
-  assert.equal(fin('approve', ['call']), 'Vous avez approuvé la demande, mais elle sera quand même exécutée.');
+  assert.equal(fin('approve', ['call']), 'Vous avez approuvé la demande, et elle sera quand même exécutée.');
   assert.equal(fin('hold', ['cancel']), 'Vous avez mis la demande en attente, puis vous avez arrêté celle que Dana avait approuvée avant qu’elle soit exécutée.');
-  assert.equal(fin('hold', ['tell']), 'Vous avez mis la demande en attente, mais celle que Dana avait approuvée sera quand même exécutée.');
+  assert.equal(fin('hold', ['tell']), 'Vous avez mis la demande en attente, et celle que Dana avait approuvée sera quand même exécutée.');
   assert.throws(() => summarize(content, play('hold'), strings.en), /No summary/);
 });
 
@@ -154,11 +170,12 @@ test('every finished path has a complete sentence in both languages', () => {
     const ids = (item === 1 ? content.colleague : content.request).steps.map(step => step.id);
     return walk(recover(content, state, item, ids)) + walk(recover(content, state, item, ids.filter(id => id !== 'cancel')));
   };
-  assert.equal(walk(start()), 4);
+  assert.equal(walk(start()), 6);
 });
 
 test('saved state is copied when the learner could have reached it, and ignored otherwise', () => {
-  const valid = [start(), play('approve'), play('approve', ['cancel']), play('hold'), play('hold', ['tell', 'cancel']), play('approve', ['call', 'update'])];
+  const valid = [start(), play('approve'), play('approve', ['cancel']), play('hold'), play('hold', ['tell', 'cancel']), play('approve', ['call', 'update']),
+    { ...play('approve', ['call']), again: ['call', 'cancel'] }, { ...play('hold', ['tell']), again: ['leave'] }];
   for (const value of valid) {
     const copy = validateState(content, value);
     assert.deepEqual(copy, value);
@@ -169,6 +186,7 @@ test('saved state is copied when the learner could have reached it, and ignored 
     { decision: null, steps: [null] }, { decision: null, steps: [null, null, null] }, { decision: 'maybe', steps: [null, null] },
     { decisions: [null, null], steps: [null, null, null] }, { decisions: ['hold', 'hold'], steps: [null, null] },
     { decision: null, steps: [['cancel'], null] }, { decision: 'hold', steps: [['cancel'], null] }, { decision: 'approve', steps: [null, ['cancel']] },
+    { ...play('approve', ['cancel']), again: ['call'] }, { ...play('approve'), again: ['cancel'] }, { ...play('approve', ['call']), again: null }, { ...play('approve', ['call']), again: ['nope'] },
     { decision: 'approve', steps: [[], null] }, { decision: 'approve', steps: [['nope'], null] }, { decision: 'approve', steps: [['cancel', 'cancel'], null] }
   ];
   for (const value of invalid) assert.equal(validateState(content, value), null, JSON.stringify(value));

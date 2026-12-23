@@ -5,7 +5,7 @@ import { validateTextLengths } from '../../lib/text-limits.js';
 /** @typedef {{ name: string, title: string, summary: string, checks: Check[], approved: string, stopped: string, notStopped: string, steps: Step[] }} Colleague */
 /** @typedef {{ title: string, context: string, request: Request, colleague: Colleague }} Content */
 /** @typedef {'approve' | 'hold'} Decision */
-/** @typedef {{ decision: Decision | null, steps: (string[] | null)[] }} LearnerState */
+/** @typedef {{ decision: Decision | null, steps: (string[] | null)[], again?: string[] }} LearnerState */
 /** @typedef {'pending' | 'held' | 'approved' | 'stopped' | 'notStopped' | null} Status */
 /** @typedef {{ stage: 'decide' | 'recover' | 'done', item: 0 | 1 | null, statuses: Status[] }} Progress */
 /** @typedef {{ approvedStopped: string, approvedGoes: string, heldStopped: string, heldGoes: string }} SummaryStrings */
@@ -82,7 +82,8 @@ export function progress(content, state) {
   const checked = state.steps[item];
   if (checked === null) { statuses[item] = 'approved'; return { stage: 'recover', item, statuses }; }
   const stop = (item ? content.colleague : content.request).steps.find(step => step.stops)?.id;
-  statuses[item] = checked.includes(stop ?? '') ? 'stopped' : 'notStopped';
+  statuses[item] = (state.again ?? checked).includes(stop ?? '') ? 'stopped' : 'notStopped';
+  if (statuses[item] === 'notStopped' && !state.again) return { stage: 'recover', item, statuses };
   return { stage: 'done', item: null, statuses };
 }
 
@@ -99,6 +100,7 @@ export function recover(content, state, item, ids) {
   if (now.stage !== 'recover' || now.item !== item) throw new Error('This recovery is not open');
   const known = (item ? content.colleague : content.request).steps.map(step => step.id);
   if (!Array.isArray(ids) || ids.length === 0 || new Set(ids).size !== ids.length || ids.some(id => !known.includes(id))) throw new Error('Invalid steps');
+  if (state.steps[item] !== null) return { decision: state.decision, steps: [...state.steps], again: [...ids] };
   const steps = [...state.steps];
   steps[item] = [...ids];
   return { decision: state.decision, steps };
@@ -106,17 +108,18 @@ export function recover(content, state, item, ids) {
 
 /** @param {Content} content @param {unknown} value @returns {LearnerState | null} */
 export function validateState(content, value) {
-  if (!object(value) || Object.keys(value).length !== 2 || !Array.isArray(value.steps) || value.steps.length !== 2) return null;
-  const { decision, steps } = value;
+  if (!object(value) || Object.keys(value).some(key => !['decision', 'steps', 'again'].includes(key)) || !Array.isArray(value.steps) || value.steps.length !== 2) return null;
+  const { decision, steps, again } = value;
   try {
     let state = start();
     for (;;) {
       const { stage, item } = progress(content, state);
       if (stage === 'decide' && decision !== null) state = decide(content, state, /** @type {Decision} */ (decision));
-      else if (stage === 'recover' && item !== null && steps[item] !== null) state = recover(content, state, item, steps[item]);
+      else if (stage === 'recover' && item !== null && state.steps[item] === null && steps[item] !== null) state = recover(content, state, item, steps[item]);
+      else if (stage === 'recover' && item !== null && state.steps[item] !== null && again !== undefined) state = recover(content, state, item, /** @type {string[]} */ (again));
       else break;
     }
-    return JSON.stringify(state) === JSON.stringify({ decision, steps }) ? state : null;
+    return JSON.stringify(state) === JSON.stringify({ decision, steps, again }) ? state : null;
   } catch { return null; }
 }
 
