@@ -55,8 +55,8 @@ All text is plain text. Rendering escapes HTML characters. Keep English and Cana
 | `known[].label`, `future[].label` | Short axis label. |
 | `known[].name`, `future[].name` | Full accessible name and fallback row label. |
 | `known[].value`, `future[].value` | Finite real value between zero and `top`. Real values need not be multiples of `step`. |
-| `top` | Positive safe integer at the top of the scale. The bottom is zero. |
-| `step` | Positive safe integer that divides `top`. Guesses use this increment. |
+| `top` | Positive safe integer at the top of the scale. The bottom is zero. A guess 15% of `top` or more from the real value counts as far off. |
+| `step` | Positive safe integer that divides `top`. Guesses use this increment. Keep it well under 15% of `top`, or the closest possible guess can count as far off. |
 | `changeLabel` | Label over the shaded region where guessing starts. |
 | `realLabel` | Real-series legend and fallback caption. |
 | `resultTitle` | Heading above the revealed explanation. |

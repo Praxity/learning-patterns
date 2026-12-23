@@ -3,7 +3,7 @@
   "question": "Quelle part de ces 400 demandes porte sur chaque sujet ?",
   "resultTitle": "Les sujets des 400 demandes du mois dernier",
   "optionHeading": "Sujet",
-  "explanation": "La plupart des gens n’ouvrent une application de paie qu’une fois par mois, pour voir leur paie. Ils oublient donc leur mot de passe ou l’endroit où se trouve l’information. C’est pourquoi les problèmes de connexion et les questions d’utilisation représentent 65 % des demandes.",
+  "explanation": "Les personnes qui utilisent cette application sont payées une fois par mois et ne l’ouvrent que pour voir leur paie. Entre-temps, elles oublient leur mot de passe ou l’endroit où se trouve l’information. C’est pourquoi les problèmes de connexion et les questions d’utilisation représentent 65 % des demandes.",
   "source": "Registre des demandes de soutien du mois dernier.",
   "total": 100,
   "unit": "%",
