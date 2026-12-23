@@ -60,7 +60,7 @@ Components are the small parts patterns are built from. Use one to build your ow
 
 ## Look and theme tokens
 
-`lib/base.css` gives every pattern the same look: one card per activity, quiet sections inside it, keyed choice rows, and status shown by an icon and a word as well as colour. Link it before a pattern's own CSS. To restyle, override these custom properties on `.lp` or any ancestor.
+`lib/base.css` gives every pattern the same look: one card per activity, quiet sections inside it, keyed choice rows, and status shown by an icon and a word as well as colour. Link it before a pattern's own CSS. To restyle, override these custom properties on `.lp` or any ancestor. Sizes in `rem` follow the browser's text size, so they assume the page doesn't set its own root font size.
 
 | Token | Default | Use |
 | --- | --- | --- |

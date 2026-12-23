@@ -13,6 +13,7 @@
 .lp-prolific-questions-fact .lp-choice > * { align-self: auto; }
 .lp-prolific-questions-fact .lp-choice:has(input:checked), .lp-prolific-questions-fact .lp-choice[data-lp-mark] { padding: 9px 11px; }
 .lp-prolific-questions-fact .lp-choice > span:not(.lp-choice-mark) { flex: none; max-inline-size: 100%; }
+.lp-prolific-questions-fact .lp-choice > span:not(.lp-choice-mark)::before { content: none; }
 .lp-prolific-questions-fact .lp-choice > input { inset: 0; inline-size: 100%; block-size: 100%; }
 .lp-prolific-questions-fact .lp-choice-mark { margin: 0; max-inline-size: 100%; white-space: normal; }
 @container (max-width: 34rem) {
@@ -26,7 +27,7 @@
 }
 @media (forced-colors: active) {
   .lp-prolific-questions-fact .lp-choice { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--lp-gap-hint) var(--lp-gap-label); }
-  .lp-prolific-questions-fact .lp-choice > input { position: static; inset: auto; inline-size: auto; block-size: auto; }
+  .lp-prolific-questions-fact .lp-choice > input { position: static; inset: auto; margin: 0; inline-size: auto; block-size: auto; }
   .lp-prolific-questions-fact .lp-choice > span:not(.lp-choice-mark) { flex: 1; }
   .lp-prolific-questions-fact .lp-choice-mark { flex-basis: 100%; }
 }
