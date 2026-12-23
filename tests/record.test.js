@@ -1,9 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { describe, described, EVENTS, KEYS } from '../scripts/describe.mjs';
 import { recorded } from '../lib/record.js';
-import { PATHS } from './browser/interaction-paths.js';
 
 const load = async path => JSON.parse(await readFile(new URL(`../patterns/${path}`, import.meta.url), 'utf8'));
 
@@ -15,43 +13,6 @@ async function host(name, saved) {
   const state = recorded({ read: () => saved, write: value => { saved = value; } }, { content, validateState, events, record: event => seen.push(event) });
   return { state, seen };
 }
-
-test('every description names real states, strings and events, and its samples restore', async () => {
-  const names = await described();
-  assert.ok(names.length >= 2);
-  for (const name of names) {
-    const { start, states } = await load(`${name}/interaction.json`);
-    const { validateState } = await import(`../patterns/${name}/logic.js`);
-    const reached = new Set([start]);
-    for (const [id, { sample, actions }] of Object.entries(states)) {
-      for (const lang of ['en', 'fr']) assert.deepEqual(validateState(await load(`${name}/examples/${lang}.json`), sample), sample, `${name} ${id} ${lang}`);
-      for (const { control, outcomes } of Object.values(actions)) {
-        assert.ok(control.role in KEYS, control.role);
-        for (const { to, records = [] } of outcomes) {
-          reached.add(to);
-          for (const { type } of records) assert.ok(type in EVENTS, type);
-        }
-      }
-    }
-    assert.deepEqual([...reached].sort(), Object.keys(states).sort(), name);
-    for (const lang of ['en', 'fr']) assert.equal((await describe(name, lang)).lang, lang);
-  }
-});
-
-test('the browser path of every described pattern follows its states and reaches every outcome', async () => {
-  for (const name of await described()) {
-    const { start, states } = await load(`${name}/interaction.json`);
-    const unseen = new Set(Object.entries(states).flatMap(([id, { actions }]) => Object.entries(actions).flatMap(([action, { outcomes }]) => outcomes.map(({ when }) => `${id}, ${action}: ${when}`))));
-    let state = start;
-    for (const [action, when] of PATHS[name]) {
-      const outcome = states[state].actions[action]?.outcomes.find(one => one.when === when);
-      assert.ok(outcome, `${name}: "${action}" in "${state}" when ${when}`);
-      unseen.delete(`${state}, ${action}: ${when}`);
-      state = outcome.to;
-    }
-    assert.deepEqual([...unseen], [], name);
-  }
-});
 
 test('hint ladder: a right answer after hints says how many were open', async () => {
   const { state, seen } = await host('hint-ladder', null);

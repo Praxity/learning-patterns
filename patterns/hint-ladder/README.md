@@ -121,8 +121,6 @@ import { events } from './patterns/hint-ladder/record.js';
 const state = recorded(savedState, { content, validateState, events, record: event => sendToYourServer(event) });
 ```
 
-`interaction.json` lists every state, what a learner can do in it and which answers are reported. Run `node scripts/describe.mjs hint-ladder en` for one document an agent can use alone.
-
 Repeated `enhance` calls return the same instance. `destroy()` removes listeners, clears progress and restores the no-JavaScript view without rebuilding the DOM.
 
 ## Use it

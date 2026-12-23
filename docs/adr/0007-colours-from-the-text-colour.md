@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed. The rule is the owner's, 2026-12-22.
+Accepted. The rule is the owner's, 2026-12-22.
 
 ## Context
 

@@ -1,14 +1,25 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
-import { described } from '../../scripts/describe.mjs';
 
 const theme = await readFile(new URL('../fixtures/theme.css', import.meta.url), 'utf8');
 const rgb = hex => `rgb(${[1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16)).join(', ')})`;
 const allowed = [...theme.matchAll(/#[0-9a-f]{6}/g)].map(([hex]) => rgb(hex));
 
-async function strays(page, name, sample) {
-  await page.addInitScript(value => { window.lpSeed = value; }, sample);
+const SAVED = {
+  'hint-ladder': {
+    first: { tries: ['monday'], opened: 1, followUp: null },
+    second: { tries: ['monday', 'wednesday'], opened: 1, followUp: null },
+    done: { tries: ['monday', 'wednesday'], opened: 1, followUp: 'tuesday' }
+  },
+  'estimate-magnitude': {
+    estimating: { ranges: [0, 4, 4], touched: [true, false, false], shown: false },
+    checked: { ranges: [0, 4, 8], touched: [true, true, true], shown: true }
+  }
+};
+
+async function strays(page, name, saved) {
+  await page.addInitScript(value => { window.lpSeed = value; }, saved);
   await page.goto(`/${name}/en.html`);
   await page.waitForFunction(() => window.lpReady);
   await page.addStyleTag({ content: theme });
@@ -28,11 +39,10 @@ async function strays(page, name, sample) {
   }, allowed);
 }
 
-for (const name of await described()) {
-  const { states } = JSON.parse(await readFile(new URL(`../../patterns/${name}/interaction.json`, import.meta.url), 'utf8'));
-  for (const [id, { sample }] of Object.entries(states)) {
+for (const [name, states] of Object.entries(SAVED)) {
+  for (const [id, saved] of Object.entries(states)) {
     test(`${name}: one theme file sets every colour and font in "${id}"`, async ({ page }) => {
-      expect(await strays(page, name, sample)).toEqual([]);
+      expect(await strays(page, name, saved)).toEqual([]);
       const scan = await new AxeBuilder({ page }).include(`[data-lp-pattern="${name}"]`).withRules(['color-contrast']).analyze();
       expect(scan.violations).toEqual([]);
     });

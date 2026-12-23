@@ -1,9 +1,9 @@
+import { existsSync } from 'node:fs';
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { escapeHtml } from '../lib/html.js';
 import { readMeta } from './pattern-meta.mjs';
-import { described } from './describe.mjs';
 import { DEFAULT_MODEL } from '../proxy/src/prices.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -54,12 +54,12 @@ const FONT_FACES = FONTS.map(font => {
 }).join('');
 
 const patterns = [];
-const recording = await described();
+const records = name => existsSync(join(root, 'patterns', name, 'record.js'));
 for (const entry of await readdir(join(root, 'patterns'), { withFileTypes: true })) {
   if (!entry.isDirectory()) continue;
   const name = entry.name;
   const meta = readMeta(name, await readFile(join(root, 'patterns', name, 'README.md'), 'utf8'));
-  for (const file of recording.includes(name) ? [...COPIED, 'record.js'] : COPIED) await copyInto(`patterns/${name}/${file}`);
+  for (const file of records(name) ? [...COPIED, 'record.js'] : COPIED) await copyInto(`patterns/${name}/${file}`);
   await copyFile(join(root, 'patterns', name, 'README.md'), join(output, `${name}.md`));
   const { render } = await import(pathToFileURL(join(root, 'patterns', name, 'render.js')).href);
   const { strings } = await import(pathToFileURL(join(root, 'patterns', name, 'strings.js')).href);
@@ -106,12 +106,12 @@ const content = ${JSON.stringify(content).replaceAll('<', '\\u003c')};
 ${name === 'course-lookup' ? `const sections = ${JSON.stringify(sections).replaceAll('<', '\\u003c')};` : ''}
 const contentFor = root => ${name === 'course-lookup' ? `root.dataset.lpKind === 'sections' ? sections : content` : 'content'};
 let saved = window.lpSeed;
-${recording.includes(name) ? `import { validateState } from '../patterns/${name}/logic.js';
+${records(name) ? `import { validateState } from '../patterns/${name}/logic.js';
 import { events } from '../patterns/${name}/record.js';
 import { recorded } from '../lib/record.js';
 window.lpEvents = [];` : ''}
 const kept = { read: () => saved, write: value => { saved = value; window.lpSaved = value; } };
-const state = ${recording.includes(name) ? `recorded(kept, { content, validateState, events, record: event => window.lpEvents.push(event) })` : 'kept'};
+const state = ${records(name) ? `recorded(kept, { content, validateState, events, record: event => window.lpEvents.push(event) })` : 'kept'};
 ${AI_PATTERNS.includes(name) ? liveAsk ? `import { createAsk } from '../lib/ask.js';
 const injectedAsk = createAsk();` : `const mockConfig = {
   model: ${JSON.stringify(DEFAULT_MODEL)},
