@@ -101,7 +101,7 @@ Checking sends one event for each question:
 { type: 'answered', item: 'question-1', response: '1-10', correct: true, try: 1, help: 0 }
 ```
 
-`item` numbers the questions in order, and `response` is the range from low to high. `try` is always 1 and `help` is always 0. A second event for the same question means the learner started over and may have seen the answer.
+`item` numbers the questions in order, and `response` is the range from low to high. `try` is always 1 and `help` is always 0. A second event for the same question means the learner started over, and may have seen the answer, or the saved work was lost.
 
 Repeated enhancement returns the same instance. `destroy()` removes listeners, cancels pending focus, unlocks controls, clears results and restores the native answer disclosure.
 

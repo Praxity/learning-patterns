@@ -127,7 +127,7 @@ Each checked answer sends one event:
 { type: 'answered', item: 'first', response: 'wednesday', correct: true, try: 2, help: 1 }
 ```
 
-`item` is `'first'` or `'second'`, and `response` is the option ID. `try` counts the learner's tries at that question and `help` counts the hints opened before the answer. Both begin again after Start over, when the learner may have seen the answer. Opening a hint sends nothing.
+`item` is `'first'` or `'second'`, and `response` is the option ID. `try` counts the learner's tries at that question and `help` counts the hints opened before the answer. Both begin again after Start over, when the learner may have seen the answer, and when saved work is lost. The second question has one try and no hints, so its `try` is always 1 and its `help` is always 0. Opening a hint sends nothing.
 
 Repeated `enhance` calls return the same instance. `destroy()` removes listeners, clears progress and restores the no-JavaScript view without rebuilding the DOM.
 
