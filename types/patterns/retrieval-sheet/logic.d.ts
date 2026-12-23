@@ -8,6 +8,8 @@ export function isPartialYear(value: unknown): boolean;
 export function defaultDate(today: Date): string;
 /** @param {Date} today @param {number} days @returns {string} YYYY-MM-DD. */
 export function dateAfterDays(today: Date, days: number): string;
+/** @param {string} date @param {Date} today @returns {boolean} */
+export function isPastDate(date: string, today: Date): boolean;
 /** @param {string} date @param {string} lang @returns {string} */
 export function formatDate(date: string, lang: string): string;
 /** @param {string} date @param {string} lang @returns {string} */

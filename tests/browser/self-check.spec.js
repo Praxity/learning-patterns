@@ -328,6 +328,28 @@ test('keyboard-only journey, error association, focus and one mutation per annou
   expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['You ticked 1 of 4 parts.', 'You ticked 1 of 4 parts.', 'Answer cleared.']);
 });
 
+test('ticking a part after feedback updates its row, so the count and the list agree', async ({ page }) => {
+  await open(page);
+  await page.getByRole('textbox').fill('Draft'); await page.locator('[data-lp-check]').click();
+  await page.locator('[data-lp-show]').click();
+  const included = page.locator('[data-lp-result] li[data-lp-included="true"]');
+  await expect(included).toHaveCount(0);
+  const status = page.locator('.lp-visually-hidden[role="status"]'), mine = page.locator('[data-lp-result] .lp-self-check-pane-body').first();
+  await expect(status).toHaveText('You ticked 0 of 4 parts.');
+  await page.evaluate(() => { window.lpSpoken = []; new MutationObserver(records => { for (const record of records) window.lpSpoken.push(record.target.textContent); }).observe(document.querySelector('.lp-visually-hidden[role="status"]'), { childList: true }); });
+  await page.getByRole('textbox').fill('');
+  for (const box of await page.getByRole('checkbox').all()) await box.check();
+  await expect(page.locator('[data-lp-meter]')).toHaveText('4 of 4');
+  await expect(included).toHaveCount(4);
+  await expect(page.locator('[data-lp-result] .lp-self-check-legend-hint')).toHaveCount(0);
+  await expect(page.locator('[data-lp-result] h3')).toHaveText('Compare your wording with the model answer.');
+  await page.getByRole('checkbox').first().uncheck();
+  await expect(included).toHaveCount(3);
+  await expect(mine).toHaveText('Draft');
+  await expect(status).toHaveText('');
+  expect(await page.evaluate(() => window.lpSpoken.filter(Boolean))).toEqual([]);
+});
+
 for (const [lang, content, included, notIncluded] of [
   ['en', english, 'Included', 'To add'],
   ['fr', french, 'Inclus', 'À ajouter']
@@ -409,16 +431,19 @@ for (const path of ['/self-check/en.html', '/self-check/fr.html', '/self-check/t
   });
 }
 
-test('editing answers or ticks preserves feedback, next submit replaces it and saves each change', async ({ page }) => {
+test('editing the answer keeps the submitted one in the feedback, a tick updates its part, and the next submit replaces both', async ({ page }) => {
   await open(page); await ticks(page);
   await page.getByRole('checkbox').first().check();
   await page.getByRole('button', { name: 'Show feedback' }).click();
-  const before = await page.locator('[data-lp-result]').innerHTML();
+  const mine = page.locator('[data-lp-result] .lp-self-check-pane-body').first(), included = page.locator('[data-lp-result] li[data-lp-included="true"]');
+  await expect(included).toHaveCount(1);
   await page.getByRole('textbox').fill('Edited draft');
   await page.getByRole('checkbox').nth(1).check();
-  expect(await page.locator('[data-lp-result]').innerHTML()).toBe(before);
+  await expect(mine).toHaveText('My draft');
+  await expect(included).toHaveCount(2);
   expect(await page.evaluate(() => window.lpSaved)).toEqual({ answer: 'Edited draft', ticked: ['reason', 'new_date'], shown: true });
   await page.getByRole('button', { name: 'Show feedback' }).click();
+  await expect(mine).toHaveText('Edited draft');
   await expect(page.locator('.lp-self-check-result-head h3')).toHaveText('Use the hints to add missing parts.');
   await expect(page.locator('.lp-visually-hidden[role="status"]')).toHaveText('You ticked 2 of 4 parts.');
   await expect(page.locator('[data-lp-result] > ol')).toHaveCount(1);

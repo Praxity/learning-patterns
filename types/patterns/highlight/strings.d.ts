@@ -5,6 +5,7 @@ export namespace strings {
         let controls: string;
         let count: string;
         let limitMany: string;
+        let empty: string;
         let check: string;
         let restart: string;
         let answer: string;
@@ -30,6 +31,8 @@ export namespace strings {
         export { count_1 as count };
         let limitMany_1: string;
         export { limitMany_1 as limitMany };
+        let empty_1: string;
+        export { empty_1 as empty };
         let check_1: string;
         export { check_1 as check };
         let restart_1: string;

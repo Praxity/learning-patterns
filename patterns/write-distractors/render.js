@@ -13,14 +13,15 @@ export function renderQuestionPreview(content, strings, options, { author = fals
     ${heading ? `<h3 class="lp-label">${html(author ? strings.authorQuestion : strings.yourQuestion, lang)}</h3>` : ''}
     <ol class="lp-write-distractors-preview">
       ${[{ text: content.rightAnswer }, ...options].map((item, index) => {
-        const mark = index === 0 ? strings.correctAnswer : matches[index - 1] ? strings.match : '';
-        return `<li class="lp-choice lp-write-distractors-preview-row"${mark ? ' data-lp-mark="correct"' : ''}>
+        const right = index === 0;
+        return `<li class="lp-choice lp-write-distractors-preview-row"${right ? ' data-lp-mark="correct"' : ''}>
           <span class="lp-choice-key" aria-hidden="true" data-lp-preview-key>${html(optionKey(index), lang)}</span>
           <div class="lp-write-distractors-option-content">
             <span data-lp-option-text>${html(item.text, lang)}</span>
-            ${'misconception' in item ? `<p class="lp-small">${html(strings.targets.replaceAll('{target}', targetOf(content, item)), lang)}</p>` : ''}
+            ${'misconception' in item ? `<p class="lp-small">${html(strings.targets.replaceAll('{target}', targetOf(content, item)), lang)}</p>` : ''}${matches[index - 1] ? `
+            <p class="lp-small">${html(strings.match, lang)}</p>` : ''}
           </div>
-          ${mark ? renderChoiceMark('correct', mark, lang) : ''}
+          ${right ? renderChoiceMark('correct', strings.correctAnswer, lang) : ''}
         </li>`;
       }).join('')}
     </ol>
