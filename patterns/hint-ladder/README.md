@@ -111,6 +111,18 @@ The first question ends as `'solved'` when the last checked option is the correc
 
 Optional host `state: { read, write }` stores `{ tries, opened, followUp }`: the option ids checked on the first question in order, the number of help steps opened (the worked answer counts as one more than the hints), and the option id checked on the second question or `null`. Each check, each help step and "Start over" write it. A choice that has not been checked stays in memory. Invalid saved values are ignored. A valid value restores the card where the learner left it, without an announcement or a focus move. Without an adapter, progress lasts for the mounted instance.
 
+To record what learners do, wrap the state adapter. Nothing is recorded or sent unless you do.
+
+```js
+import { recorded } from './lib/record.js';
+import { validateState } from './patterns/hint-ladder/logic.js';
+import { events } from './patterns/hint-ladder/record.js';
+
+const state = recorded(savedState, { content, validateState, events, record: event => sendToYourServer(event) });
+```
+
+`interaction.json` lists every state, what a learner can do in it and which events follow. Run `node scripts/describe.mjs hint-ladder en` for one document an agent can use alone.
+
 Repeated `enhance` calls return the same instance. `destroy()` removes listeners, clears progress and restores the no-JavaScript view without rebuilding the DOM.
 
 ## Use it

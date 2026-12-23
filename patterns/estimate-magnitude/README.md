@@ -85,6 +85,18 @@ Without JavaScript, the task, context and question legends remain readable while
 
 Optional `state: { read, write }` stores `{ ranges, touched, shown }`. Range indexes and touched flags follow question order. Keep the content unchanged while reusing state. Invalid saved values are ignored. Saved results restore silently without moving focus. Setting a range, checking and resetting write state. Host state errors propagate.
 
+To record what learners do, wrap the state adapter. Nothing is recorded or sent unless you do.
+
+```js
+import { recorded } from './lib/record.js';
+import { validateState } from './patterns/estimate-magnitude/logic.js';
+import { events } from './patterns/estimate-magnitude/record.js';
+
+const state = recorded(savedState, { content, validateState, events, record: event => sendToYourServer(event) });
+```
+
+`interaction.json` lists every state, what a learner can do in it and which events follow. Run `node scripts/describe.mjs estimate-magnitude en` for one document an agent can use alone.
+
 Repeated enhancement returns the same instance. `destroy()` removes listeners, cancels pending focus, unlocks controls, clears results and restores the native answer disclosure.
 
 ## Use it

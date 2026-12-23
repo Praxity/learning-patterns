@@ -1,0 +1,245 @@
+{
+  "start": "first",
+  "states": {
+    "first": {
+      "means": "The first question is open. The learner can try options and open hints.",
+      "sample": {
+        "tries": [
+          "monday"
+        ],
+        "opened": 1,
+        "followUp": null
+      },
+      "actions": {
+        "choose": {
+          "control": {
+            "role": "radio",
+            "options": "options"
+          },
+          "outcomes": [
+            {
+              "when": "always",
+              "to": "first"
+            }
+          ]
+        },
+        "check": {
+          "control": {
+            "role": "button",
+            "name": [
+              "check"
+            ]
+          },
+          "outcomes": [
+            {
+              "when": "no option is chosen",
+              "to": "first",
+              "shows": [
+                "choose"
+              ]
+            },
+            {
+              "when": "the option is wrong and another wrong option is untried",
+              "to": "first",
+              "shows": [
+                "markWrong"
+              ],
+              "records": [
+                {
+                  "type": "answered",
+                  "item": "first",
+                  "correct": false
+                }
+              ]
+            },
+            {
+              "when": "the option is right",
+              "to": "second",
+              "shows": [
+                "markCorrect",
+                "workedLabel"
+              ],
+              "records": [
+                {
+                  "type": "answered",
+                  "item": "first",
+                  "correct": true
+                }
+              ]
+            },
+            {
+              "when": "the option is the last wrong one",
+              "to": "second",
+              "shows": [
+                "markAnswer",
+                "workedLabel"
+              ],
+              "records": [
+                {
+                  "type": "answered",
+                  "item": "first",
+                  "correct": false
+                }
+              ]
+            }
+          ]
+        },
+        "ask for help": {
+          "control": {
+            "role": "button",
+            "name": [
+              "showHint",
+              "showWorked"
+            ]
+          },
+          "outcomes": [
+            {
+              "when": "a hint is still closed",
+              "to": "first",
+              "shows": [
+                "hintLabel"
+              ],
+              "records": [
+                {
+                  "type": "helped",
+                  "item": "first",
+                  "help": "hint"
+                }
+              ]
+            },
+            {
+              "when": "every hint is open and no option has been checked",
+              "to": "first",
+              "shows": [
+                "gate"
+              ]
+            },
+            {
+              "when": "every hint is open and an option has been checked",
+              "to": "second",
+              "shows": [
+                "markAnswer",
+                "workedLabel"
+              ],
+              "records": [
+                {
+                  "type": "helped",
+                  "item": "first",
+                  "help": "worked"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "second": {
+      "means": "The first question has ended and its worked answer shows. The learner gets one try at a second question, with no hints.",
+      "sample": {
+        "tries": [
+          "monday",
+          "wednesday"
+        ],
+        "opened": 1,
+        "followUp": null
+      },
+      "actions": {
+        "choose": {
+          "control": {
+            "role": "radio",
+            "options": "followUp.options"
+          },
+          "outcomes": [
+            {
+              "when": "always",
+              "to": "second"
+            }
+          ]
+        },
+        "check": {
+          "control": {
+            "role": "button",
+            "name": [
+              "check"
+            ]
+          },
+          "outcomes": [
+            {
+              "when": "no option is chosen",
+              "to": "second",
+              "shows": [
+                "choose"
+              ]
+            },
+            {
+              "when": "the option is right",
+              "to": "done",
+              "shows": [
+                "followUpRight"
+              ],
+              "records": [
+                {
+                  "type": "answered",
+                  "item": "second",
+                  "correct": true
+                },
+                {
+                  "type": "finished"
+                }
+              ]
+            },
+            {
+              "when": "the option is wrong",
+              "to": "done",
+              "shows": [
+                "followUpWrong"
+              ],
+              "records": [
+                {
+                  "type": "answered",
+                  "item": "second",
+                  "correct": false
+                },
+                {
+                  "type": "finished"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "done": {
+      "means": "Both questions have ended. A sentence says how each one went.",
+      "sample": {
+        "tries": [
+          "monday",
+          "wednesday"
+        ],
+        "opened": 1,
+        "followUp": "tuesday"
+      },
+      "actions": {
+        "start over": {
+          "control": {
+            "role": "button",
+            "name": [
+              "restart"
+            ]
+          },
+          "outcomes": [
+            {
+              "when": "always",
+              "to": "first",
+              "records": [
+                {
+                  "type": "started-over"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
