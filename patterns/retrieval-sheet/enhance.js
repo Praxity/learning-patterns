@@ -127,7 +127,7 @@ export function enhance(root, { content, strings, state }) {
       if (target) { select(target.side); target.tab.focus(); }
     });
   }
-  function pastInput() { return input.value !== current.date && isPastDate(input.value, new Date()); }
+  function pastInput() { return isDate(input.value) && input.value !== current.date && isPastDate(input.value, new Date()); }
   function checkInput() {
     if (customField.hidden) return;
     const problem = !isDate(input.value) || isPartialYear(input.value) ? strings.dateError

@@ -348,7 +348,7 @@ test('shared course design keeps one frame and local icon feedback', async ({ pa
   await expect(root.locator('[data-lp-summary]')).toHaveClass('lp-run-in');
   const yours = root.locator('[data-lp-preview="yours"] li').filter({ has: page.locator('.lp-small') });
   await expect(yours.locator('.lp-choice-mark, .lp-met')).toHaveCount(0);
-  await expect(yours.nth(0).locator('.lp-small')).toContainText('The author used this idea too.');
+  await expect(yours.nth(0).locator('.lp-small').last()).toHaveText('The author used this idea too.');
   expect(await yours.nth(1).locator('.lp-small').evaluate(el => getComputedStyle(el).color)).toBe('rgb(85, 92, 103)');
   for (const item of await yours.all()) {
     await expect(item.locator('p')).toHaveClass('lp-small');
@@ -419,7 +419,7 @@ for (const lang of ['en', 'fr']) {
     await expect(page.locator('[data-lp-result]')).not.toContainText(lang === 'en' ? 'Compared' : 'comparées');
     await expect(page.locator('[data-lp-result] [data-lp-preview] h3')).toHaveText(lang === 'en' ? ['Your options', "The author's options"] : ['Vos choix de réponse', 'Les choix de réponse de l’auteur']);
     await expect(page.locator('[data-lp-result] [data-lp-preview="author"] .lp-small')).toHaveText(content.misconceptions.map(item => `${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} ${item.label}`));
-    await expect(page.locator('[data-lp-result] [data-lp-preview="yours"] .lp-small')).toHaveText([`${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} ${content.misconceptions[1].label}`, `${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} Breaks disrupt focus`]);
+    await expect(page.locator('[data-lp-result] [data-lp-preview="yours"] .lp-small')).toHaveText([`${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} ${content.misconceptions[1].label}`, lang === 'en' ? 'The author used this idea too.' : 'L’auteur a aussi utilisé cette idée.', `${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} Breaks disrupt focus`]);
     await expect(page.locator('[data-lp-result] [data-lp-untargeted], [data-lp-result] [data-lp-yours]')).toHaveCount(0);
   });
 

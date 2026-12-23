@@ -170,7 +170,7 @@ test('leaving out Cancel keeps the ticks for one more check, by keyboard, and ad
   await expectChoiceMarks(page);
   const sentence = 'You approved the request, then stopped it before it went through.';
   await expect(page.locator('[data-lp-summary]')).toHaveText(sentence);
-  expect(await announcements(page)).toEqual([RETRY, sentence]);
+  expect(await announcements(page)).toEqual([RETRY, RETRY, sentence]);
   expect(await saved(page)).toEqual({ decision: 'approve', steps: [['call'], null], again: ['call', 'cancel'] });
 });
 
@@ -228,10 +228,11 @@ for (const [lang, content, labels] of [
   test(`320 CSS pixels with text spacing has no scroll or clipping at every stage (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 }); await open(page, `/mistake-recover/${lang}.html`);
     await page.addStyleTag({ content: TEXT_SPACING });
-    for (const stage of ['initial', 'approved', 'error', 'result', 'held', 'colleague result']) {
+    for (const stage of ['initial', 'approved', 'error', 'first check', 'result', 'held', 'colleague result']) {
       if (stage === 'approved') await approve(item(page, 0));
       if (stage === 'error') await item(page, 0).locator('[data-lp-check]').click();
-      if (stage === 'result') await recover(item(page, 0), ['update', 'call']);
+      if (stage === 'first check') await recover(item(page, 0), ['update']);
+      if (stage === 'result') await recover(item(page, 0), ['call']);
       if (stage === 'held') { await page.locator('[data-lp-restart]').click(); await hold(item(page, 0)); }
       if (stage === 'colleague result') await recover(item(page, 1), ['cancel', 'leave']);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), stage).toBe(true);
@@ -487,7 +488,7 @@ test('shared look: one card with no panel inside it, equal decision buttons and 
 test('forced colours keep the marks, the reset and focus distinct', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Forced colours emulation checked in Chromium.');
   await page.emulateMedia({ forcedColors: 'active' }); await open(page);
-  await approve(item(page, 0)); await recover(item(page, 0), ['update']);
+  await approve(item(page, 0)); await recover(item(page, 0), ['update']); await recover(item(page, 0), ['call']);
   await expect(item(page, 0).locator('[data-lp-mark="wrong"]')).toHaveCSS('border-style', 'double');
   await expect(item(page, 0).locator('[data-lp-mark="missed"]').first()).toHaveCSS('border-top-style', 'dashed');
   await expect(page.locator('[data-lp-restart]')).toHaveCSS('text-decoration-line', 'underline');

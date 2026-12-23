@@ -451,7 +451,7 @@ test('invalid saved marks are ignored and repeated enhance returns the same inst
   await expect(page.locator('[data-lp-chunk][aria-pressed="true"]')).toHaveCount(0);
   expect(await page.evaluate(() => window.lpEnhance() === window.lpEnhance())).toBe(true);
   await observeStatus(page); await page.locator('[data-lp-check]').click();
-  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['Passages found: 0 of 1.']);
+  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['Highlight a passage first.']);
 });
 
 test('destroy restores fallback and removes listeners; re-enhance survives repeated old destroy', async ({ page }) => {
@@ -467,7 +467,7 @@ test('destroy restores fallback and removes listeners; re-enhance survives repea
   await page.evaluate(() => { window.lpEnhance(); window.lpOldInstance.destroy(); });
   await expect(page.locator('[data-lp-flow]')).toBeVisible(); await observeStatus(page);
   await page.locator('[data-lp-restart]').click(); await page.locator('[data-lp-check]').click();
-  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['Passages found: 0 of 1.']);
+  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['Highlight a passage first.']);
 });
 
 test('two instances have unique IDs and independent marks and status', async ({ page }) => {
