@@ -131,7 +131,7 @@ for (const lang of ['en', 'fr']) {
     1000: /^Faites glisser chaque plage là où se trouve la réponse, selon vous\. Le haut d’une plage vaut toujours 1[\u00a0\u202f]000 fois le bas\.$/
   };
 
-  test(`keyboard, validation, checked ranges, one announcement and Try again (${lang})`, async ({ page }) => {
+  test(`keyboard, validation, checked ranges, one announcement and Start over (${lang})`, async ({ page }) => {
     await open(page, lang);
     await expect(page.locator('[data-lp-instructions]')).toHaveText(instructions[10]);
     const bands = page.getByRole('slider');
@@ -167,6 +167,7 @@ for (const lang of ['en', 'fr']) {
     for (let index = 0; index < 3; index++) {
       await expect(bands.nth(index)).toBeDisabled();
       await expect(bands.nth(index)).toHaveAttribute('aria-valuetext', new RegExp(lang === 'fr' ? ' à .*Dans votre plage' : ' to .*In your range'));
+      await expect(page.locator('[data-lp-feedback]').nth(index)).toContainText(frenchTypography(examples[lang].questions[index].explanation, lang));
       await expect(page.locator('[data-lp-feedback]').nth(index)).toContainText(examples[lang].questions[index].source);
     }
     const original = await bands.first().getAttribute('aria-valuenow');

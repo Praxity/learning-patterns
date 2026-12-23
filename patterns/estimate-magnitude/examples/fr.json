@@ -6,18 +6,21 @@
       "question": "Combien de personnes sont absentes pour maladie lors d’une journée typique?",
       "unit": "personnes",
       "answer": 4,
+      "explanation": "Environ 3 personnes sur 100 sont absentes pour maladie lors d’une journée typique. Pour 120 personnes, cela fait environ 4 absences.",
       "source": "Registre des absences du bureau."
     },
     {
       "question": "Combien de demandes de soutien informatique le personnel a-t-il soumises le mois dernier?",
       "unit": "demandes",
       "answer": 140,
+      "explanation": "Chaque personne soumet environ une demande par mois, ce qui donne environ 120 demandes pour 120 personnes. Le mois dernier, il y en a eu un peu plus.",
       "source": "Registre mensuel du soutien informatique."
     },
     {
       "question": "Combien de tasses de café les machines du bureau ont-elles préparées l’an dernier?",
       "unit": "tasses",
       "answer": 26000,
+      "explanation": "Chaque personne boit environ une tasse par jour de travail. À 120 tasses par jour pendant environ 220 jours de travail, on arrive à environ 26 000 tasses par an.",
       "source": "Relevé annuel des compteurs des machines à café."
     }
   ]

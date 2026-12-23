@@ -28,12 +28,12 @@ Write the question, unit, three to six known points and three to six points to g
 
 1. The learner reads a short context and sees the known points on the chart.
 2. They guess a point for each remaining month by tapping its column or dragging across the columns. On a keyboard, they tab to each month and use the arrow keys, Home and End.
-3. Once every month has a point, "Show the actual line" draws the actual data over their guess, with an explanation and a summary.
-4. "Try again" clears the guesses.
+3. Once every month has a point, "Show the actual line" draws the actual data over their guess, with an explanation and a summary. When a guess is far from the actual line, the summary says so and names the point that was furthest off.
+4. "Start over" clears the guesses.
 
 ## Evidence
 
-This sequence has not been tested with learners. The example's figures are made up. A similar line shape does not establish an accurate numeric prediction.
+This sequence has not been tested with learners. The example's figures are made up. A line with the right shape can still be far from the real values, so the summary judges both.
 
 ## Accessibility
 
@@ -75,7 +75,7 @@ Titles and labels allow 120 characters, the question 400, and context, explanati
 | `validateContent(content)` | Nothing. Throws an Error naming the invalid field. |
 | `snap(content, value)` | Guess rounded to the nearest step and clamped to zero through `top`. Half steps round up. Non-finite input throws. Pass validated content. |
 | `x(i, count)`, `y(value, top)` | Horizontal point centre and vertical position, as fractions of plot width and height. Vertical positions are measured from the top. |
-| `compare(content, guesses)` | `{ trend, summary, differences }`. Summary is the authored message for the trend. Differences are guess minus real value, in future-point order. Incomplete or off-step guesses throw. |
+| `compare(content, guesses)` | `{ trend, summary, differences, farOff }`. Summary is the authored message for the trend. Differences are guess minus real value, in future-point order. `farOff` is the index of the point furthest from its real value when that gap is at least 15% of `top`, and `null` otherwise. Incomplete or off-step guesses throw. |
 | `validateState(content, value)` | Copied `{ guesses, shown }` or `null`. Unset guesses are `null`; shown state requires every point. Pass validated content. |
 | `format(template, values)` | String with known placeholders replaced once; inserted text stays literal. |
 | `trends` | The six supported comparison keys in the order listed above. |
@@ -86,7 +86,7 @@ The guess line stops at the first unset point, while each set point remains visi
 
 Without JavaScript, learners see the context and known line. Open "Show the actual values" for all known and future values, the explanation and source. JavaScript-dependent controls stay hidden.
 
-Optional `state: { read, write }` stores `{ guesses: (number | null)[], shown: boolean }`. Invalid saved values are ignored. Input, check and Try again write state; host errors propagate. Repeated enhancement returns the same instance. `destroy()` removes listeners, cancels focus moves, unlocks controls and restores the native answer disclosure. Try again resets the existing DOM.
+Optional `state: { read, write }` stores `{ guesses: (number | null)[], shown: boolean }`. Invalid saved values are ignored. Input, check and Start over write state; host errors propagate. Repeated enhancement returns the same instance. `destroy()` removes listeners, cancels focus moves, unlocks controls and restores the native answer disclosure. Start over resets the existing DOM.
 
 ## Use it
 
@@ -111,7 +111,7 @@ const instance = enhance(document.querySelector('[data-lp-pattern]'), { content,
 - The focused month has a 3 px ring around its column. Tapping offers an alternative to dragging.
 - Known points and the final comparison also have visually hidden text. Squares and a solid line distinguish real values from circles and a dashed guess line, including in forced colours.
 - One status region announces validation errors, the final summary and reset. Native sliders announce their own changes; the status region does not repeat them.
-- Checking locks the response and moves focus to Try again. Try again restores focus to the first month after layout. Saved state restores silently.
+- Checking locks the response and moves focus to Start over. Start over restores focus to the first month after layout. Saved state restores silently.
 - The chart scales with the available width. Reveals are immediate; the shared reveal helper respects reduced motion when scrolling.
 
 ## Adapt it with your agent

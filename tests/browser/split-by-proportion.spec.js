@@ -160,6 +160,7 @@ for (const lang of ['en', 'fr']) {
     await exactByKeyboard(page);
     await expect(page.locator('[data-lp-try-again]')).toBeFocused();
     await expect(page.locator('[data-lp-result]')).toBeVisible();
+    await expect(page.locator('[data-lp-result]')).toContainText(frenchTypography(examples[lang].explanation, lang));
     await expect(page.locator('[data-lp-summary]')).toHaveText(strings[lang].exact);
     await expect(page.getByRole('status')).toHaveText(strings[lang].exact);
     await expect(page.locator('[data-lp-check]')).toBeHidden();

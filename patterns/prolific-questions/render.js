@@ -1,6 +1,6 @@
 import { escapeHtml as html } from '../../lib/html.js';
 import { icons } from '../../lib/icons.js';
-import { validateContent } from './logic.js';
+import { factOf, validateContent } from './logic.js';
 
 /** @param {import('./logic.js').Content} content
  * @param {import('./strings.js').Strings} strings
@@ -24,10 +24,11 @@ export function render(content, strings, { id, lang }) {
       <legend class="lp-stem">${html(content.question, lang)}</legend>
       <div data-lp-facts>${content.parts.map((_, i) => `
         <fieldset class="lp-choices lp-prolific-questions-fact" id="${html(`${id}-fact-${i}`)}" style="--lp-prolific-questions-parts: ${content.parts.length}" data-lp-fact>
-          <legend data-lp-fact-text>${html(content.cases[0][i], lang)}</legend>
+          <legend data-lp-fact-text>${html(factOf(content.cases[0][i]).text, lang)}</legend>
           <div class="lp-choices">
             ${content.parts.map((part, slot) => `<label class="lp-choice" for="${html(`${id}-fact-${i}-${slot}`)}"><input type="radio" id="${html(`${id}-fact-${i}-${slot}`)}" name="${html(`${id}-fact-${i}`)}" value="${slot}"><span>${html(part.label, lang)}</span></label>`).join('')}
             <p class="lp-error-text" id="${html(`${id}-fact-${i}-error`)}" data-lp-question-error hidden>${icons['alert-circle']}<span>${html(strings.choose, lang)}</span></p>
+            <p data-lp-explanation hidden></p>
           </div>
         </fieldset>`).join('')}
       </div>
@@ -41,7 +42,7 @@ export function render(content, strings, { id, lang }) {
   </div>
   <details class="lp-details lp-section" data-lp-fallback>
     <summary>${html(strings.answers, lang)}</summary>
-    ${content.cases.map((facts, i) => `<section class="lp-section"><h3 class="lp-run-in">${html(strings.case.replace('{number}', String(i + 1)), lang)}</h3><ul>${facts.map((fact, slot) => `<li><strong>${html(`${content.parts[slot].label}:`, lang)}</strong> ${html(fact, lang)}</li>`).join('')}</ul></section>`).join('')}
+    ${content.cases.map((facts, i) => `<section class="lp-section"><h3 class="lp-run-in">${html(strings.case.replace('{number}', String(i + 1)), lang)}</h3><ul>${facts.map(factOf).map((fact, slot) => `<li><strong>${html(`${content.parts[slot].label}:`, lang)}</strong> ${html(fact.text, lang)}${fact.explanation ? `<p class="lp-small">${html(fact.explanation, lang)}</p>` : ''}</li>`).join('')}</ul></section>`).join('')}
   </details>
   <p class="lp-visually-hidden" role="status" aria-atomic="true"></p>
 </section>`;

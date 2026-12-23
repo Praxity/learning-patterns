@@ -8,6 +8,7 @@ export namespace strings {
         let notSet: string;
         let value: string;
         let compared: string;
+        let farOff: string;
         let missing: string;
         let and: string;
         let answers: string;
@@ -31,6 +32,8 @@ export namespace strings {
         export { value_1 as value };
         let compared_1: string;
         export { compared_1 as compared };
+        let farOff_1: string;
+        export { farOff_1 as farOff };
         let missing_1: string;
         export { missing_1 as missing };
         let and_1: string;

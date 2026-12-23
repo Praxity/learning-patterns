@@ -118,7 +118,7 @@ export function enhance(root, { content, strings, state }) {
       const inside = item.relation === 'inside';
       const message = format(inside ? strings.caught : item.relation === 'below' ? strings.below : strings.above, { answer: numberText(item.answer, root.lang), unit: question.unit });
       const kind = inside ? 'lp-met' : 'lp-missed';
-      row.feedback.innerHTML = `<p class="lp-estimate-magnitude-feedback ${kind}">${inside ? icons.check : icons.x}<span>${html(message, root.lang)}</span></p><p class="lp-small">${html(strings.source, root.lang)} ${html(question.source, root.lang)}</p>`;
+      row.feedback.innerHTML = `<p class="lp-estimate-magnitude-feedback ${kind}">${inside ? icons.check : icons.x}<span>${html(message, root.lang)}</span></p>${question.explanation ? `<p>${html(question.explanation, root.lang)}</p>` : ''}<p class="lp-small">${html(strings.source, root.lang)} ${html(question.source, root.lang)}</p>`;
       row.feedback.hidden = false;
       row.answer.className = `lp-estimate-magnitude-answer ${kind}`;
       row.answer.style.setProperty('--lp-estimate-magnitude-at', String(positionOf(item.answer, stops)));

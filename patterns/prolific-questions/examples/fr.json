@@ -23,54 +23,144 @@
   ],
   "cases": [
     [
-      "Ana a une basse vision causée par le glaucome.",
-      "Ana ne peut pas lire les caractères de taille standard.",
-      "Ana ne peut pas passer l’examen d’agrément exigé pour son emploi, car il n’existe qu’en version papier."
+      {
+        "text": "Ana a une basse vision causée par le glaucome.",
+        "explanation": "Le glaucome endommage le nerf optique. Ce fait décrit donc le fonctionnement d’une partie du corps d’Ana."
+      },
+      {
+        "text": "Ana ne peut pas lire les caractères de taille standard.",
+        "explanation": "Lire un texte imprimé est une tâche, et ce fait indique ce qu’Ana ne peut pas faire."
+      },
+      {
+        "text": "Ana ne peut pas passer l’examen d’agrément exigé pour son emploi, car il n’existe qu’en version papier.",
+        "explanation": "Ana a besoin de l’examen pour son emploi. Le format papier l’exclut d’une partie de la vie professionnelle."
+      }
     ],
     [
-      "Ben a une perte auditive profonde aux deux oreilles.",
-      "Ben ne peut pas suivre une conversation téléphonique.",
-      "Ben est exclu des réunions téléphoniques hebdomadaires de son équipe."
+      {
+        "text": "Ben a une perte auditive profonde aux deux oreilles.",
+        "explanation": "L’audition est une fonction du corps, et celle de Ben est très réduite."
+      },
+      {
+        "text": "Ben ne peut pas suivre une conversation téléphonique.",
+        "explanation": "Suivre une conversation au téléphone est une tâche, et Ben ne peut pas l’accomplir."
+      },
+      {
+        "text": "Ben est exclu des réunions téléphoniques hebdomadaires de son équipe.",
+        "explanation": "Les réunions d’équipe font partie de la vie professionnelle, et Ben en est exclu."
+      }
     ],
     [
-      "Les articulations des doigts de Chloe sont raides et douloureuses à cause de la polyarthrite rhumatoïde.",
-      "Chloe ne peut pas saisir et soulever des boîtes lourdes.",
-      "Chloe a cessé de faire du bénévolat à la banque alimentaire, où le travail consiste à remplir des boîtes."
+      {
+        "text": "Les articulations des doigts de Chloe sont raides et douloureuses à cause de la polyarthrite rhumatoïde.",
+        "explanation": "Des articulations raides et douloureuses sont un problème dans une partie du corps."
+      },
+      {
+        "text": "Chloe ne peut pas saisir et soulever des boîtes lourdes.",
+        "explanation": "Saisir et soulever sont des actions, et ce fait indique ce que Chloe ne peut pas faire avec ses mains."
+      },
+      {
+        "text": "Chloe a cessé de faire du bénévolat à la banque alimentaire, où le travail consiste à remplir des boîtes.",
+        "explanation": "Le bénévolat est une façon de prendre part à la vie de la communauté, et Chloe a dû y renoncer."
+      }
     ],
     [
-      "Emi a une dyslexie, qui touche la façon dont son cerveau traite les mots écrits.",
-      "Emi lit les longs documents beaucoup plus lentement que la plupart des gens.",
-      "Emi n’obtient pas de promotion parce que l’évaluation est un test écrit chronométré."
+      {
+        "text": "Emi a une dyslexie, qui touche la façon dont son cerveau traite les mots écrits.",
+        "explanation": "Le traitement des mots écrits est une fonction de l’esprit, et la dyslexie la touche."
+      },
+      {
+        "text": "Emi lit les longs documents beaucoup plus lentement que la plupart des gens.",
+        "explanation": "Lire un long document est une tâche, et Emi y met beaucoup plus de temps."
+      },
+      {
+        "text": "Emi n’obtient pas de promotion parce que l’évaluation est un test écrit chronométré.",
+        "explanation": "La promotion fait partie de la vie professionnelle, et le format du test en prive Emi."
+      }
     ],
     [
-      "Farid a des crises d’épilepsie que les médicaments ne maîtrisent pas entièrement.",
-      "Farid ne peut pas conduire en toute sécurité, car une crise peut survenir sans avertissement.",
-      "Farid ne peut pas accepter le poste de représentant sur la route qu’on lui a offert, car il exige un permis de conduire."
+      {
+        "text": "Farid a des crises d’épilepsie que les médicaments ne maîtrisent pas entièrement.",
+        "explanation": "Les crises sont un problème dans le fonctionnement du cerveau."
+      },
+      {
+        "text": "Farid ne peut pas conduire en toute sécurité, car une crise peut survenir sans avertissement.",
+        "explanation": "Conduire est une tâche, et Farid ne peut pas l’accomplir en toute sécurité."
+      },
+      {
+        "text": "Farid ne peut pas accepter le poste de représentant sur la route qu’on lui a offert, car il exige un permis de conduire.",
+        "explanation": "Accepter un poste fait partie de la vie professionnelle, et Farid est exclu de celui-ci."
+      }
     ],
     [
-      "Grace a des pertes de mémoire à la suite d’une lésion cérébrale.",
-      "Grace ne peut pas accomplir une tâche en plusieurs étapes si les étapes ne sont pas écrites.",
-      "Grace a dû quitter son poste de responsable de quart au café où elle travaille."
+      {
+        "text": "Grace a des pertes de mémoire à la suite d’une lésion cérébrale.",
+        "explanation": "La mémoire est une fonction de l’esprit, et la lésion l’a touchée."
+      },
+      {
+        "text": "Grace ne peut pas accomplir une tâche en plusieurs étapes si les étapes ne sont pas écrites.",
+        "explanation": "Accomplir une tâche en plusieurs étapes est une activité, et Grace a besoin d’étapes écrites pour y arriver."
+      },
+      {
+        "text": "Grace a dû quitter son poste de responsable de quart au café où elle travaille.",
+        "explanation": "Diriger le quart était le rôle de Grace au travail, et elle l’a perdu."
+      }
     ],
     [
-      "Hugo a des tremblements aux deux mains causés par la maladie de Parkinson.",
-      "Hugo ne peut pas toucher avec précision de petites cibles sur un écran tactile.",
-      "Hugo ne peut pas acheter de billets à sa gare, qui n’a que des distributeurs à écran tactile."
+      {
+        "text": "Hugo a des tremblements aux deux mains causés par la maladie de Parkinson.",
+        "explanation": "Un tremblement est un problème dans la façon dont le corps contrôle les mouvements."
+      },
+      {
+        "text": "Hugo ne peut pas toucher avec précision de petites cibles sur un écran tactile.",
+        "explanation": "Toucher une petite cible est une action, et Hugo a de la difficulté à le faire avec précision."
+      },
+      {
+        "text": "Hugo ne peut pas acheter de billets à sa gare, qui n’a que des distributeurs à écran tactile.",
+        "explanation": "Les déplacements font partie de la vie courante. La gare ne vend ses billets que d’une seule façon, qui exclut Hugo."
+      }
     ],
     [
-      "Ines a le syndrome de fatigue chronique, qui lui laisse très peu d’énergie.",
-      "Ines ne peut pas rester debout plus de dix minutes.",
-      "Ines ne peut pas faire ses quarts de travail à la caisse du supermarché, où le personnel travaille debout."
+      {
+        "text": "Ines a le syndrome de fatigue chronique, qui lui laisse très peu d’énergie.",
+        "explanation": "Un très faible niveau d’énergie est un problème dans le fonctionnement du corps."
+      },
+      {
+        "text": "Ines ne peut pas rester debout plus de dix minutes.",
+        "explanation": "Rester debout est une action, et Ines ne peut le faire que peu de temps."
+      },
+      {
+        "text": "Ines ne peut pas faire ses quarts de travail à la caisse du supermarché, où le personnel travaille debout.",
+        "explanation": "Les quarts de travail font partie de la vie professionnelle d’Ines, et l’organisation du poste l’en empêche."
+      }
     ],
     [
-      "Jamal est atteint de daltonisme rouge-vert.",
-      "Jamal ne peut pas lire une carte ou un graphique à code de couleurs.",
-      "Jamal ne peut pas suivre la formation de conducteur de train, un métier qui exige une vision complète des couleurs."
+      {
+        "text": "Jamal est atteint de daltonisme rouge-vert.",
+        "explanation": "Distinguer les couleurs est une fonction des yeux, et ceux de Jamal distinguent mal le rouge du vert."
+      },
+      {
+        "text": "Jamal ne peut pas lire une carte ou un graphique à code de couleurs.",
+        "explanation": "Lire une carte ou un graphique est une tâche, et Jamal ne peut pas l’accomplir quand l’information passe par la couleur."
+      },
+      {
+        "text": "Jamal ne peut pas suivre la formation de conducteur de train, un métier qui exige une vision complète des couleurs.",
+        "explanation": "Se former à un métier fait partie de la vie professionnelle, et l’exigence visuelle exclut Jamal de celui-ci."
+      }
     ],
     [
-      "Kai bégaie.",
-      "Kai a de la difficulté à tenir une conversation téléphonique au rythme habituel.",
-      "Kai se voit refuser un emploi dans un centre d’appels après une entrevue téléphonique chronométrée."
+      {
+        "text": "Kai bégaie.",
+        "explanation": "La fluidité de la parole est une fonction du corps, et le bégaiement la touche."
+      },
+      {
+        "text": "Kai a de la difficulté à tenir une conversation téléphonique au rythme habituel.",
+        "explanation": "Tenir une conversation est une activité, et Kai a de la difficulté à le faire au rythme habituel."
+      },
+      {
+        "text": "Kai se voit refuser un emploi dans un centre d’appels après une entrevue téléphonique chronométrée.",
+        "explanation": "Obtenir un emploi fait partie de la vie professionnelle, et l’entrevue chronométrée prive Kai de celui-ci."
+      }
     ]
   ]
 }

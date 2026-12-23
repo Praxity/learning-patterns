@@ -47,6 +47,17 @@ test('comparison returns signed differences without rounding real measurements',
   for (const guesses of [[], [5], [null, 5, 5, 5], [151, 5, 5, 5], [5, 5, 5, 79], [NaN, 5, 5, 5]]) assert.throws(() => compare(content, guesses), /guesses/);
 });
 
+test('a guess far from the actual line names its furthest point; a near guess names none', () => {
+  assert.equal(compare(content, [115, 115, 115, 115]).farOff, 3);
+  assert.equal(compare(content, [0, 85, 80, 80]).farOff, 0);
+  assert.equal(compare(content, [95, 60, 105, 80]).farOff, 2);
+  assert.equal(compare(content, [115, 105, 100, 100]).farOff, null);
+  const even = structuredClone(content);
+  even.top = 100; even.known.forEach(p => { p.value = 50; }); even.future.forEach(p => { p.value = 50; });
+  assert.equal(compare(even, [50, 65, 50, 50]).farOff, 1);
+  assert.equal(compare(even, [50, 60, 50, 50]).farOff, null);
+});
+
 test('snapping rounds at half a step and clamps both boundaries', () => {
   for (const [input, expected] of [[-10, 0], [0, 0], [2.49, 0], [2.5, 5], [147.49, 145], [147.5, 150], [151, 150]]) assert.equal(snap(content, input), expected);
   for (const input of [NaN, Infinity, -Infinity]) assert.throws(() => snap(content, input), /value/);

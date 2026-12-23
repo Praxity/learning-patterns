@@ -28,7 +28,7 @@ async function observe(page) {
 }
 
 for (const [lang, content] of [['en', english], ['fr', french]]) {
-  test(`keyboard check, one announcement, locking and Try again (${lang})`, async ({ page }) => {
+  test(`keyboard check, one announcement, locking and Start over (${lang})`, async ({ page }) => {
     await open(page, `/draw-your-guess/${lang}.html`); await observe(page);
     const sliders = page.getByRole('slider');
     for (let i = 0; i < 4; i++) {
@@ -41,10 +41,11 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
     await page.keyboard.press('Enter');
     await expect(page.locator('[data-lp-try-again]')).toBeFocused();
     await expect(page.locator('[data-lp-result]')).toBeVisible();
-    await expect(page.locator('[data-lp-summary]')).toHaveText(frenchTypography(content.feedback.fellThenFlat, lang));
+    const summary = frenchTypography(`${content.feedback.fellThenFlat} ${lang === 'en' ? 'Your guess was far off, most of all for July: you guessed 115, and the actual figure was 79 calls a day.' : 'Votre estimation est loin de la réalité, surtout pour juillet : vous avez estimé 115, et la valeur réelle est de 79 appels par jour.'}`, lang);
+    await expect(page.locator('[data-lp-summary]')).toHaveText(summary);
     await expect(page.locator('[data-lp-check]')).toBeHidden();
     for (const input of await sliders.all()) await expect(input).toBeDisabled();
-    expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([frenchTypography(content.feedback.fellThenFlat, lang)]);
+    expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([summary]);
     await expect(page.locator('[data-lp-comparison] li')).toHaveCount(4);
     expect((await page.locator('[data-lp-real]').getAttribute('points')).split(' ')).toHaveLength(8);
     await expect(sliders.first()).toHaveAttribute('aria-valuetext', lang === 'en' ? 'April: your guess 115, actual 95 calls a day' : 'avril\u00a0: votre estimation 115, valeur réelle 95 appels par jour');
@@ -191,7 +192,14 @@ test('invalid state is ignored; repeated enhancement and destroy preserve the fa
   await page.locator('[data-lp-try-again]').click();
   await expect(page.getByRole('slider').first()).toBeFocused();
   await keyboardGuess(page); await page.keyboard.press('Enter');
-  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([strings.en.cleared, english.feedback.fellThenFlat]);
+  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([strings.en.cleared, `${english.feedback.fellThenFlat} Your guess was far off, most of all for July: you guessed 115, and the actual figure was 79 calls a day.`]);
+});
+
+test('a guess close to the actual line gets no far-off sentence', async ({ page }) => {
+  await open(page);
+  for (const [i, value] of ['105', '95', '90', '90'].entries()) await page.getByRole('slider').nth(i).fill(value);
+  await page.locator('[data-lp-check]').click();
+  await expect(page.locator('[data-lp-summary]')).toHaveText(english.feedback.fellThenFlat);
 });
 
 test('two instances have independent controls and unique ids', async ({ page }) => {

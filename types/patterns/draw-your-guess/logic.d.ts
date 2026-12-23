@@ -7,20 +7,17 @@ export function x(i: number, count: number): number;
 /** @param {number} value @param {number} top */
 export function y(value: number, top: number): number;
 /** @param {Content} content @param {number[]} guesses
- * @returns {{ trend: Trend, summary: string, differences: number[] }} */
+ * @returns {{ trend: Trend, summary: string, differences: number[], farOff: number | null }} */
 export function compare(content: Content, guesses: number[]): {
     trend: Trend;
     summary: string;
     differences: number[];
+    farOff: number | null;
 };
 /** @param {Content} content @param {unknown} value @returns {LearnerState | null} */
 export function validateState(content: Content, value: unknown): LearnerState | null;
 /** @param {string} template @param {Record<string, string | number>} values */
 export function format(template: string, values: Record<string, string | number>): string;
-/** @typedef {{ label: string, name: string, value: number }} Point */
-/** @typedef {'changedDirection' | 'fell' | 'rose' | 'flat' | 'fellThenFlat' | 'roseThenFlat'} Trend */
-/** @typedef {{ title?: string, context: string, question: string, unit: string, known: Point[], future: Point[], top: number, step: number, changeLabel: string, realLabel: string, resultTitle: string, explanationLabel: string, explanation: string, source: string, feedback: Record<Trend, string> }} Content */
-/** @typedef {{ guesses: (number | null)[], shown: boolean }} LearnerState */
 export const trends: readonly ["changedDirection", "fell", "rose", "flat", "fellThenFlat", "roseThenFlat"];
 export type Point = {
     label: string;
