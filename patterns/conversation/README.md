@@ -11,7 +11,7 @@ learners: not tried
 
 You changed a work plan without asking Michel. Practise answering him in two rounds.
 
-The AI only knows this sample's scenario, answering Michel after changing a work plan. For another scenario, leave the AI off or have a developer change and test its checks on the server. With the AI off, learners choose from five replies in each of two rounds: one that acknowledges, defends, attacks, withdraws or pauses. You write all 30 replies and the response to each. To turn the AI off, leave out the `ask` option described under Use it.
+The AI only knows this sample's scenario, answering Michel after changing a work plan. For another scenario, leave the AI off or have a developer change and test its checks on the server. With the AI off, learners choose from five replies in each of two rounds: one that acknowledges, defends, attacks, withdraws or pauses. You write all 30 replies and the response to each. To turn the AI off, leave out the `ask` option described under Use it, and reword `fallback` in `strings.js`, which tells learners that typed replies are unavailable.
 
 ## Use it when
 

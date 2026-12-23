@@ -11,7 +11,7 @@ learners: not tried
 
 Ask about Assertive at work. The decision model picks an authored answer or a section of the course. It writes no answers.
 
-The AI only knows this sample's course, Assertive at work. For another course, leave the AI off or have a developer change and test its checks on the server. With the AI off, learners can't type a question. They read a list of eight questions and answers, or an outline of six sections. You write the list or the outline. To turn the AI off, leave out the `ask` option described under Use it, and reword `fallback` in `strings.js`, which tells learners that the automatic feature is unavailable.
+The AI only knows this sample's course, Assertive at work. For another course, leave the AI off or have a developer change and test its checks on the server. With the AI off, learners can't type a question. They read a list of eight questions and answers, or an outline of six sections. You write the list or the outline, and the two sample entries under "Questions from learners". To turn the AI off, leave out the `ask` option described under Use it, and reword `fallback` in `strings.js`, which tells learners that the automatic feature is unavailable.
 
 ## Use it when
 
