@@ -1,5 +1,5 @@
 .lp-sort-by-principle .lp-choice > span:not(.lp-choice-mark) { display: contents; }
-.lp-sort-by-principle-name { grid-column: 2; grid-row: 1; margin-block-start: .125em; font-weight: 600; }
+.lp-sort-by-principle-name { grid-column: 2; grid-row: 1; margin-block-start: .0625em; font-weight: 600; }
 .lp-sort-by-principle-rule { grid-column: 2 / -1; grid-row: 2; margin-block-start: -4px; color: var(--lp-ink-2); font-size: var(--lp-type-small); }
 .lp-sort-by-principle .lp-choice > .lp-choice-mark { margin-block-end: -4px; }
 @container (max-width: 34rem) {

@@ -10,7 +10,13 @@ async function open(page, name, lang, percent) {
   await page.goto(`/${name}/${lang}.html`);
   await page.waitForFunction(() => window.lpReady);
   await page.addStyleTag({ content: `html { font-size: ${percent}% !important; }` });
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => {
+    for (const row of document.querySelectorAll('.lp-choice')) for (let node = row; node; node = node.parentElement) {
+      node.removeAttribute('hidden');
+      if (node.tagName === 'DETAILS') node.open = true;
+    }
+    return document.fonts.ready;
+  });
 }
 
 const measure = rows => rows.filter(row => row.getClientRects().length).map(row => {
@@ -40,7 +46,7 @@ for (const { kind, name, size } of ROWS) for (const lang of ['en', 'fr']) for (c
     const rows = await page.locator('.lp-choice').evaluateAll(measure);
     expect(rows.length).toBeGreaterThan(0);
     for (const { offset, width, height, spill } of rows) {
-      expect(Math.abs(offset)).toBeLessThanOrEqual(1);
+      expect(Math.abs(offset), `text is ${offset.toFixed(2)}px below the centre of the box`).toBeLessThanOrEqual(1);
       expect(width).toBeCloseTo(size * percent / 100, 0);
       expect(height).toBeCloseTo(size * percent / 100, 0);
       expect(spill).toBeLessThanOrEqual(0);

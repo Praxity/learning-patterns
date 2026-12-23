@@ -180,12 +180,13 @@ fieldset.lp-choices > .lp-choices { grid-template-columns: inherit; }
 .lp-choice:has(> input[type="radio"])::before,
 .lp-choice > .lp-choice-key,
 .lp-choice > :not(input, .lp-choice-mark, .lp-choice-key) { align-self: start; }
-.lp-choice > :not(input, .lp-choice-mark, .lp-choice-key):nth-child(1 of :not(input, .lp-choice-mark, .lp-choice-key)) { margin-block-start: .125em; }
+.lp-choice > :not(input, .lp-choice-mark, .lp-choice-key):nth-child(1 of :not(input, .lp-choice-mark, .lp-choice-key)) { margin-block-start: .0625em; }
 .lp-choice > .lp-choice-key { display: grid; grid-column: 1; grid-row: 1; place-items: center; inline-size: 1.625rem; block-size: 1.625rem; border: 1px solid var(--lp-line); border-radius: .375rem; color: var(--lp-ink-2); background: var(--lp-paper); font-size: .8125rem; font-weight: 600; }
 .lp-choice[data-lp-mark="correct"] > .lp-choice-key { color: var(--lp-on-accent); background: var(--lp-success-ink); border-color: var(--lp-success-ink); }
 .lp-choice[data-lp-mark="wrong"] > .lp-choice-key { color: var(--lp-on-accent); background: var(--lp-error-ink); border-color: var(--lp-error-ink); }
 .lp-choice > .lp-choice-mark { grid-column: 3; grid-row: 1; align-self: start; margin-inline-start: 0; }
 @container (max-width: 34rem) {
+  .lp-choice { grid-template-columns: auto minmax(0, 1fr); }
   .lp-choice > .lp-choice-mark { grid-column: 2 / -1; grid-row: 2; justify-self: start; white-space: normal; }
 }
 
