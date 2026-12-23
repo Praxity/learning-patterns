@@ -44,7 +44,7 @@ async function choose(page, picks, keyboard = false) {
 for (const keyboard of [false, true]) test(`complete check and new set using ${keyboard ? 'keyboard' : 'pointer'}`, async ({ page }) => {
   await open(page); await observeStatus(page);
   const facts = page.locator('[data-lp-fact]');
-  await expect(facts.nth(0).locator('legend')).toHaveText(english.cases[0][2]);
+  await expect(facts.nth(0).locator('legend')).toHaveText(english.cases[0][2].text);
   await choose(page, [2, 1, 1], keyboard);
   const check = page.locator('[data-lp-check]');
   if (keyboard) {
@@ -58,6 +58,8 @@ for (const keyboard of [false, true]) test(`complete check and new set using ${k
   await expect(page.locator('[data-lp-mark="missed"]')).toHaveCount(1);
   await expect(page.locator('[data-lp-result]')).toHaveText('1 set, 2 of 3 facts placed right.');
   expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['2 of 3 right in this set. So far: 1 set, 2 of 3 facts placed right.']);
+  const reasons = page.locator('[data-lp-explanation]:visible');
+  await expect(reasons).toHaveText([2, 0, 1].map(part => english.cases[0][part].explanation));
   const before = await facts.locator('legend').allTextContents();
   const oldFacts = await facts.elementHandles();
   await expect(page.getByRole('button')).toHaveCount(1);
@@ -65,12 +67,13 @@ for (const keyboard of [false, true]) test(`complete check and new set using ${k
   await expect(page.locator('[data-lp-fact]').first().getByRole('radio').first()).toBeFocused();
   await expect(check).toBeVisible();
   await expect(page.locator('input:checked, input:disabled, [data-lp-mark]')).toHaveCount(0);
+  await expect(reasons).toHaveCount(0);
   for (const fact of oldFacts) expect(await fact.evaluate(el => el.isConnected)).toBe(false);
   expect(await page.evaluate(() => [window.lpSaved.completed, window.lpSaved.placed])).toEqual([1, 2]);
   expect(await page.evaluate(() => window.lpSaved.last)).toBe(9);
   expect(await facts.locator('legend').allTextContents()).not.toEqual(before);
   const saved = await page.evaluate(() => window.lpSaved);
-  for (const [i, part] of saved.order.entries()) await expect(facts.nth(i).locator('legend')).toHaveText(english.cases[9][part]);
+  for (const [i, part] of saved.order.entries()) await expect(facts.nth(i).locator('legend')).toHaveText(english.cases[9][part].text);
   await expect(page.locator('[role="status"]')).toHaveText('');
   await check.click();
   await expect(page.locator('[data-lp-fact][aria-describedby]')).toHaveCount(3);
@@ -91,12 +94,14 @@ for (const keyboard of [false, true]) test(`complete check and new set using ${k
     });
   }, { saved: checked, content: english });
   expect(await page.evaluate(() => window.lpSaved)).toEqual(checked);
-  for (const [i, part] of checked.order.entries()) await expect(facts.nth(i).locator('legend')).toHaveText(english.cases[9][part]);
+  for (const [i, part] of checked.order.entries()) await expect(facts.nth(i).locator('legend')).toHaveText(english.cases[9][part].text);
   await expect(page.locator('[data-lp-mark="correct"]')).toHaveCount(3);
+  await expect(reasons).toHaveText(checked.order.map(part => english.cases[9][part].explanation));
   await expect(page.locator('[data-lp-fact] input:disabled')).toHaveCount(9);
   await expect(page.locator('[data-lp-result]')).toHaveText('2 sets, 5 of 6 facts placed right.');
   await page.evaluate(() => window.lpInstances[0].destroy());
   await expect(page.locator('input:checked, input:disabled, [data-lp-mark], [data-lp-fact][aria-describedby]')).toHaveCount(0);
+  await expect(reasons).toHaveCount(0);
   await expect(page.locator('[data-lp-fallback]')).toBeVisible();
 });
 
@@ -189,7 +194,10 @@ for (const lang of ['en', 'fr']) {
     await expect(page.locator('[data-lp-practice]')).toBeHidden();
     const fallback = page.locator('[data-lp-fallback]');
     await fallback.locator('summary').click();
-    for (const fact of content.cases.flat()) await expect(fallback).toContainText(frenchTypography(fact, lang));
+    for (const fact of content.cases.flat()) {
+      await expect(fallback).toContainText(frenchTypography(fact.text, lang));
+      await expect(fallback).toContainText(frenchTypography(fact.explanation, lang));
+    }
     for (const part of content.parts) await expect(fallback).toContainText(part.label);
     await expect(fallback).not.toContainText(frenchTypography(content.context, lang));
     await expect(page.locator('.lp-context')).toHaveText(frenchTypography(content.context, lang));

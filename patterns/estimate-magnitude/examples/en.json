@@ -6,18 +6,21 @@
       "question": "How many staff are off sick on a typical day?",
       "unit": "staff",
       "answer": 4,
+      "explanation": "About 3 in 100 staff are off sick on a typical day. For 120 staff, that's about 4.",
       "source": "Office absence records."
     },
     {
       "question": "How many IT support tickets did staff raise last month?",
       "unit": "tickets",
       "answer": 140,
+      "explanation": "Each person raises about one ticket a month, so 120 staff raise about 120. Last month there were a few more.",
       "source": "Monthly IT support log."
     },
     {
       "question": "How many cups of coffee did the office machines make last year?",
       "unit": "cups",
       "answer": 26000,
+      "explanation": "Staff drink about one cup each working day. That's 120 cups a day over about 220 working days, or about 26,000 cups a year.",
       "source": "Annual coffee machine counters."
     }
   ]

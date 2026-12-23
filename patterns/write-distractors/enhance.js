@@ -119,6 +119,7 @@ export function enhance(root, { content, strings, state }) {
       field.editor.hidden = true; field.summary.hidden = false;
     });
     result.innerHTML = `<p class="lp-run-in" data-lp-summary data-lp-coverage>${html(message, root.lang)}</p>
+      <p class="lp-small" data-lp-wording>${html(strings.wording, root.lang)}</p>
       <div class="lp-write-distractors-comparison">
         ${renderQuestionPreview(content, strings, values, { matches: outcome.matches , lang: root.lang })}
         ${renderQuestionPreview(content, strings, content.authorOptions, { author: true , lang: root.lang })}

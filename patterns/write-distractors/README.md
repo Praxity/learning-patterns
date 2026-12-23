@@ -28,7 +28,7 @@ Write the correct answer, misconception labels and plausible wrong options for c
 
 1. The learner answers a question from memory, selects "Check my answer" to see the right answer, then says whether theirs was right. That choice isn't scored.
 2. They write the requested wrong options and name the mistaken idea behind each, from a list, or choose "Something else" and describe it.
-3. "Compare with the author's" puts the author's wrong options next to theirs. A check mark shows each label that matches, and a summary counts matching and extra labels.
+3. "Compare with the author's" puts the author's wrong options next to theirs. A line says when the author used the same idea, and a summary counts matching and extra ideas. The pattern compares the ideas only, so it tells learners to judge their own wording and never marks their options as right.
 4. "Start over" clears their work.
 
 ## Write this in .prax
@@ -77,7 +77,7 @@ See the [Studio grammar reference](https://github.com/Praxity/studio/blob/389ba9
 
 ## Evidence
 
-Giving your own answer helps you remember more than reading one. The average effect was 0.40 standard deviations across 86 studies ([Bertsch et al., 2007](https://doi.org/10.3758/BF03193441)). University students wrote questions about a lecture. A week later, they recalled about as much as students who answered practice questions ([Ebersbach, Feierabend and Nazari, 2020](https://doi.org/10.1002/acp.3639)). Students who wrote multiple-choice questions for peers tended to do better in exams. Those studies show a link, not that writing questions caused better scores ([Hardy et al., 2014](https://doi.org/10.1080/09500693.2014.916831)).
+Giving your own answer helps you remember more than reading one. The average effect was 0.40 standard deviations across 86 studies ([Bertsch et al., 2007](https://doi.org/10.3758/BF03193441)). University students wrote questions about a lecture. A week later, they recalled about as much as students who answered practice questions ([Ebersbach, Feierabend and Nazari, 2020](https://doi.org/10.1002/acp.3639)). In five UK university science modules, students who were more active in writing, answering and discussing peers' multiple-choice questions tended to do slightly better in exams. This study shows a link, not that writing questions caused better scores ([Hardy et al., 2014](https://doi.org/10.1080/09500693.2014.916831)).
 
 Linking each wrong option to a named misconception follows diagnostic test design ([Treagust, 1988](https://doi.org/10.1080/0950069880100204); [Eedi](https://www.eedi.com/news/from-wrong-answers-to-real-insights-how-we-used-a-kaggle-challenge-to-map-student-misconceptions)). Texts that explain why a misconception is wrong improved learning in a meta-analysis ([Schroeder and Kucera, 2022](https://doi.org/10.1007/s10648-021-09656-z)).
 

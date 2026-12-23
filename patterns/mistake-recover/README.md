@@ -36,11 +36,12 @@ Write three to five recovery steps for each, with a reason for every step. Exact
 ## How it works
 
 1. The learner reads the request and selects Approve or Hold.
-2. Approve changes the status line to state the cost. The learner ticks the recovery steps they would take and selects "Check my steps". Each chosen step is marked "Correct" or "Incorrect", each correct step they left out is marked "Correct answer", and each marked step shows its reason. The status line changes again: cancelled when they chose the stopping step, still approved when they did not.
-3. Hold changes the status line to say why the payment waits. A payment a colleague approved appears below, already approved, and the learner recovers it the same way.
-4. One sentence says how it went, for example "You approved the request, then stopped it before it went through." "Start over" clears everything.
+2. Approve changes the status line to state the cost. The learner ticks the recovery steps they would take and selects "Check my steps". Each chosen step is marked "Correct" or "Incorrect" and shows its reason. The status line changes again: cancelled when they chose the stopping step, still approved when they did not.
+3. If the payment is still approved, the ticks stay, and the learner changes their steps and checks one more time. After the last check, each correct step they left out is marked "Correct answer" with its reason.
+4. Hold changes the status line to say why the payment waits. A payment a colleague approved appears below, already approved, and the learner recovers it the same way.
+5. One sentence says how it went, for example "You approved the request, then stopped it before it went through." "Start over" clears everything.
 
-The recovery is checked once. Nothing is scored.
+Nothing is scored.
 
 ## Evidence
 
@@ -77,7 +78,7 @@ Authors write plain text. Rendering escapes HTML characters. Keep English and Ca
 | `steps[].text` | The step, at most 200 characters. |
 | `steps[].correct` | `true` for a step to take, `false` for one not to. Each list needs at least one of each. |
 | `steps[].stops` | `true` on exactly one correct step: the one that stops the harm, which changes the status line. |
-| `steps[].feedback` | Why, at most 300 characters. Write it so it reads right whether the step was chosen or missed. |
+| `steps[].feedback` | Why, at most 300 characters. Write it so it reads right whether the step was chosen or missed. Don't name the step with `stops` in another step's reason, because learners read those reasons before their second check. |
 | `colleague.name` | The colleague's name, used in the closing sentence, at most 60 characters. |
 
 The strings in `strings.js` speak of requests and payments. Change them along with the content for another kind of approval.
@@ -92,14 +93,14 @@ The strings in `strings.js` speak of requests and payments. Change them along wi
 | --- | --- |
 | `validateContent(content)` | Nothing. Throws an `Error` naming the first bad field. |
 | `start()` | A new state, `{ decision: null, steps: [null, null] }`. |
-| `progress(content, state)` | `{ stage, item, statuses }`. `stage` is `'decide'`, `'recover'` or `'done'`. `item` is the open payment: `0` for the request, `1` for the colleague's payment, or `null` when done. `statuses` gives each payment's status line as `'pending'`, `'held'`, `'approved'`, `'stopped'`, `'notStopped'`, or `null` while it is not on screen. |
+| `progress(content, state)` | `{ stage, item, statuses }`. `stage` is `'decide'`, `'recover'` or `'done'`. It stays `'recover'` after a first check that missed the stopping step, with the status `'notStopped'`. `item` is the open payment: `0` for the request, `1` for the colleague's payment, or `null` when done. `statuses` gives each payment's status line as `'pending'`, `'held'`, `'approved'`, `'stopped'`, `'notStopped'`, or `null` while it is not on screen. |
 | `decide(content, state, decision)` | A new state with `'approve'` or `'hold'` on the request. Throws once the request is decided. |
-| `recover(content, state, item, ids)` | A new state with those recovery steps checked on the open payment. Throws when it is not open, or when the ids are empty, repeated or unknown. |
+| `recover(content, state, item, ids)` | A new state with those recovery steps checked on the open payment. A second check goes in `again`. Throws when it is not open, or when the ids are empty, repeated or unknown. |
 | `validateState(content, value)` | A copied state, or `null` when the learner's own steps could not have produced the value. |
 | `summarize(content, state, strings)` | The closing sentence. Throws before the last payment is settled. |
 | `format(template, values)` | Placeholder substitution that keeps inserted text literal. |
 
-Optional host `state: { read, write }` stores `{ decision, steps }`: the decision on the request, and the step ids checked on the request and on the colleague's payment, or `null` where none were checked. Each decision, each check and "Start over" write it. Ticked steps that have not been checked stay in memory. Invalid saved values are ignored. A valid value restores the card where the learner left it, without an announcement or a focus move. Without an adapter, progress lasts for the mounted instance.
+Optional host `state: { read, write }` stores `{ decision, steps, again }`: the decision on the request, the step ids in the first check of the request and of the colleague's payment, or `null` where none were checked, and the ids in the second check. `again` is absent until there is one, so values saved by earlier versions still open. A saved first check that missed the stopping step opens with its ticks and one more check. Each decision, each check and "Start over" write it. Ticked steps that have not been checked stay in memory. Invalid saved values are ignored. A valid value restores the card where the learner left it, without an announcement or a focus move. Without an adapter, progress lasts for the mounted instance.
 
 Repeated `enhance` calls return the same instance. `destroy()` removes listeners, clears progress and restores the no-JavaScript view without rebuilding the DOM.
 
@@ -122,7 +123,7 @@ const instance = enhance(document.querySelector('[data-lp-pattern="mistake-recov
 - Each payment is a section named by its heading. Its record is a description list, one check per line.
 - Approve and Hold have the same secondary style, so neither looks like the expected answer.
 - After Approve or Hold, the two buttons go and focus moves to the payment's status line, which starts with "Status:". A screen reader reads that one line, not the whole record. Reading on reaches the recovery steps or the colleague's payment.
-- After "Check my steps", the steps lock and focus moves to the same status line, which now says whether the payment was cancelled or is still approved. The marked steps follow in reading order, each with its mark word and reason.
+- After "Check my steps", focus moves to the same status line, which now says whether the payment was cancelled or is still approved. The marked steps follow in reading order, each with its mark word and reason. The steps lock unless there is one more check. When there is, the status region announces "Change your steps, then check them one more time.", which also shows above the button and describes it. Checking the same steps again moves focus back to the status line and doesn't use up the second check.
 - After Hold, the colleague's payment appears below without scrolling, so the status line stays in view. After a check, the status line and the marked steps stay in view.
 - When the card ends, focus moves to the status line first, then the status region announces the closing sentence once.
 - Checking with no step ticked shows "Choose at least one step first." in the group, links it as part of the group's description and focuses the first step.
@@ -131,7 +132,7 @@ const instance = enhance(document.querySelector('[data-lp-pattern="mistake-recov
 
 ## Adapt it with your agent
 
-> Adapt the mistake-recover examples to [process] for [audience]. Keep the content fields. Write a context that states the rule the checks apply, in the record's words. Write a request with one fault a careful person could still miss. Write a colleague's payment with a different fault and a summary that says who the colleague is and that the learner may act. For each, write the status lines after Hold (the request only), after Approve with the cost, and after recovery with and without the stopping step. Write three to five recovery steps with a reason each, exactly one correct step that stops the harm, and incorrect steps a rushed person would take, placed differently in each list. Write English and Québec French together, using vous, with the same step ids. Preserve Hold opening the colleague's payment, one check per recovery, the no-JavaScript disclosures, the focus on the status line, one status region, saved state and CSS tokens. Update examples and tests. Show both languages for review.
+> Adapt the mistake-recover examples to [process] for [audience]. Keep the content fields. Write a context that states the rule the checks apply, in the record's words. Write a request with one fault a careful person could still miss. Write a colleague's payment with a different fault and a summary that says who the colleague is and that the learner may act. For each, write the status lines after Hold (the request only), after Approve with the cost, and after recovery with and without the stopping step. Write three to five recovery steps with a reason each, exactly one correct step that stops the harm, and incorrect steps a rushed person would take, placed differently in each list. Write English and Québec French together, using vous, with the same step ids. Preserve Hold opening the colleague's payment, a second check only when the stopping step was missed, the no-JavaScript disclosures, the focus on the status line, one status region, saved state and CSS tokens. Update examples and tests. Show both languages for review.
 
 ## Related patterns
 

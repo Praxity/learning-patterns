@@ -12,7 +12,7 @@ export const strings = {
     apart: 'Your biggest gap is on {label}, where you gave {mine} and the real share is {real}.',
     source: 'Source:',
     answers: 'Compare with the real split',
-    tryAgain: 'Try again',
+    tryAgain: 'Start over',
     cleared: 'Split reset to the starting shares.'
   },
   fr: {
@@ -28,7 +28,7 @@ export const strings = {
     apart: 'Votre plus grand écart porte sur « {label} » : vous avez indiqué {mine}, contre {real} en réalité.',
     source: 'Source :',
     answers: 'Comparer avec la répartition réelle',
-    tryAgain: 'Réessayer',
+    tryAgain: 'Recommencer',
     cleared: 'Répartition de départ rétablie.'
   }
 };

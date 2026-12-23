@@ -26,6 +26,7 @@ export namespace strings {
         let compare: string;
         let targets: string;
         let match: string;
+        let wording: string;
         let empty: string;
         let longText: string;
         let right: string;
@@ -93,6 +94,8 @@ export namespace strings {
         export { targets_1 as targets };
         let match_1: string;
         export { match_1 as match };
+        let wording_1: string;
+        export { wording_1 as wording };
         let empty_1: string;
         export { empty_1 as empty };
         let longText_1: string;

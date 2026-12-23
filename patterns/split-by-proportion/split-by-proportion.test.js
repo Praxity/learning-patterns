@@ -221,3 +221,12 @@ test('all six pattern colours meet the contrast floor with the shared default in
     assert.ok((luminance(colours[i][1]) + .05) / (ink + .05) >= minimum, `Option ${i + 1} contrast`);
   }
 });
+
+test('an optional reason comes before the source in the result and the answer list', () => {
+  const content = { ...en, explanation: 'Because <b>' };
+  assert.equal(render(content, strings.en, { id: 'reason', lang: 'en' }).split('<p>Because &lt;b&gt;</p>').length - 1, 2);
+  for (const bad of ['', ' ', null, 3]) assert.throws(() => validateContent({ ...en, explanation: bad }), /explanation/);
+  const older = { ...en };
+  delete older.explanation;
+  assert.doesNotMatch(render(older, strings.en, { id: 'reason', lang: 'en' }), /undefined/);
+});

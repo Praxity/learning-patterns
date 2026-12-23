@@ -174,7 +174,8 @@ for (const [lang, content, correct, wrong, answer, summary, statuses] of [
     const qs = page.locator('fieldset');
     await expect(qs.nth(2).locator('label:has(input:checked)')).toHaveAttribute('data-lp-mark', 'correct');
     await expect(qs.nth(2).locator('.lp-choice-mark')).toHaveText(correct);
-    await expect(qs.nth(2).locator('[data-lp-explanation]')).toBeHidden();
+    await expect(qs.nth(2).locator('[data-lp-explanation]')).toBeVisible();
+    await expect(qs.nth(2).locator('[data-lp-explanation]')).toHaveText(content.questions[2].explanation);
     for (const n of [0, 1]) {
       await expect(qs.nth(n).locator('label:has(input:checked)')).toHaveAttribute('data-lp-mark', 'wrong');
       await expect(qs.nth(n).locator('label:has(input:checked) .lp-choice-mark')).toHaveText(wrong);

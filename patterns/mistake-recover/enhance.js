@@ -42,6 +42,7 @@ export function enhance(root, { content, strings, state }) {
       hint: required(fieldset, '.lp-small[id]'),
       error: required(fieldset, '[data-lp-error]'),
       check: required(recovery, '[data-lp-check]'),
+      retry: required(recovery, '[data-lp-retry]'),
       approve: decision && required(decision, '[data-lp-approve]'),
       hold: decision && required(decision, '[data-lp-hold]'),
       /** @type {(() => void) | null} */ unlock: null
@@ -54,7 +55,7 @@ export function enhance(root, { content, strings, state }) {
   let current = start();
   let destroyed = false;
   const text = (/** @type {string} */ value) => frenchTypography(value, root.lang);
-  const save = () => state?.write({ decision: current.decision, steps: current.steps.map(ids => ids && [...ids]) });
+  const save = () => state?.write({ decision: current.decision, steps: current.steps.map(ids => ids && [...ids]), ...(current.again && { again: [...current.again] }) });
 
   /** @param {HTMLElement} row @param {import('../../lib/choice-mark.js').ChoiceMark | null} kind */
   function mark(row, kind) {
@@ -78,16 +79,20 @@ export function enhance(root, { content, strings, state }) {
       const record = records[n];
       item.text.textContent = shown === null ? '' : text(shown === 'pending' ? strings.pending : shown === 'held' ? /** @type {import('./logic.js').Request} */ (record).held : record[shown]);
       if (item.decision) item.decision.hidden = !(now.stage === 'decide' && now.item === n);
-      const checked = current.steps[n];
-      item.recovery.hidden = !(now.stage === 'recover' && now.item === n) && checked === null;
+      const first = current.steps[n], checked = first && (current.again ?? first);
+      const open = now.stage === 'recover' && now.item === n, retrying = open && checked !== null;
+      item.recovery.hidden = !open && checked === null;
+      item.retry.hidden = !retrying;
+      if (retrying) item.check.setAttribute('aria-describedby', item.retry.id);
+      else item.check.removeAttribute('aria-describedby');
       item.boxes.forEach((box, s) => {
         const step = record.steps[s], chosen = checked?.includes(step.id) ?? false;
-        const kind = checked === null ? null : chosen ? step.correct ? 'correct' : 'wrong' : step.correct ? 'missed' : null;
+        const kind = checked === null ? null : chosen ? step.correct ? 'correct' : 'wrong' : step.correct && !open ? 'missed' : null;
         mark(item.rows[s], kind);
         item.reasons[s].hidden = kind === null;
         if (checked !== null) box.checked = chosen;
       });
-      if (checked !== null && !item.unlock) item.unlock = lock(item.recovery, { focus: false });
+      if (checked !== null && !open && !item.unlock) item.unlock = lock(item.recovery, { focus: false });
     });
     result.hidden = now.stage !== 'done';
     total.textContent = now.stage === 'done' ? text(summarize(content, current, strings)) : '';
@@ -101,7 +106,7 @@ export function enhance(root, { content, strings, state }) {
     if (view && marked && marked.getBoundingClientRect().bottom > view.innerHeight) {
       line.scrollIntoView({ block: 'start', behavior: view.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     } else reveal(line);
-    status.textContent = now.stage === 'done' ? total.textContent : '';
+    status.textContent = now.stage === 'done' ? total.textContent : items[n].retry.hidden ? '' : items[n].retry.textContent;
     save();
   }
   function reset() {
@@ -134,7 +139,7 @@ export function enhance(root, { content, strings, state }) {
         item.boxes[0].focus();
         return;
       }
-      current = recover(content, current, /** @type {0 | 1} */ (n), chosen);
+      if (current.steps[n]?.join() !== chosen.join()) current = recover(content, current, /** @type {0 | 1} */ (n), chosen);
       settled(n);
     }, { signal: lifetime.signal });
   });

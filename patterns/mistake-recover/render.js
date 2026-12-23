@@ -30,6 +30,7 @@ export function render(content, strings, { id, lang }) {
           <p class="lp-error-text" id="${html(`${key}-error`)}" data-lp-error hidden>${icons['alert-circle']}<span>${h(strings.choose)}</span></p>
         </div>
       </fieldset>
+      <p id="${html(`${key}-retry`)}" data-lp-retry hidden>${h(strings.retry)}</p>
       <div class="lp-actions"><button class="lp-button" type="button" data-lp-check>${h(strings.check)}</button></div>
     </div>${request ? `
     <details class="lp-details" data-lp-fallback><summary>${h(strings.ifApprove)}</summary><p>${h(/** @type {import('./logic.js').Request} */ (item).approved)}</p></details>

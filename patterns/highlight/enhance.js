@@ -60,22 +60,26 @@ export function enhance(root, { content, strings, state }) {
     status.replaceChildren();
   }
 
+  /** @param {string} message */
+  function showLimit(message) {
+    if (!limit.hidden) return;
+    limit.textContent = frenchTypography(message, root.lang); limit.hidden = false;
+    status.textContent = limit.textContent;
+  }
+
   /** @param {number} index */
   function toggle(index) {
     if (shown) return;
     const id = authored[index].id;
     if (marked.has(id)) {
-      marked.delete(id); clearLimit();
+      marked.delete(id);
     } else if (max === 1) {
       marked.clear(); marked.add(id);
     } else if (marked.size >= max) {
-      if (limit.hidden) {
-        const message = strings.limitMany.replaceAll('{n}', String(max));
-        limit.textContent = frenchTypography(message, root.lang); limit.hidden = false;
-        status.textContent = frenchTypography(message, root.lang);
-      }
+      showLimit(strings.limitMany.replaceAll('{n}', String(max)));
       return;
     } else marked.add(id);
+    clearLimit();
     paintMarks(); save();
   }
 
@@ -135,7 +139,11 @@ export function enhance(root, { content, strings, state }) {
       else move(key === 'Home' ? 0 : key === 'End' ? chunks.length - 1 : i + (key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1));
     }, { signal: controller.signal });
   });
-  submit.addEventListener('click', () => { if (!shown) { show(true); save(); } }, { signal: controller.signal });
+  submit.addEventListener('click', () => {
+    if (shown) return;
+    if (!marked.size) { showLimit(strings.empty); return; }
+    show(true); save();
+  }, { signal: controller.signal });
   restart.addEventListener('click', () => {
     marked.clear(); shown = false;
     clearResult(); paintMarks(); move(0); save();
