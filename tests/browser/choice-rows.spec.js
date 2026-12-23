@@ -1,25 +1,49 @@
 import { test, expect } from '@playwright/test';
 
-for (const lang of ['en', 'fr']) test(`choice text is optically centred on its key (${lang})`, async ({ page }) => {
-  await page.goto(`/dont-know/${lang}.html`);
+const ROWS = [
+  { kind: 'answer letter', name: 'dont-know', size: 26 },
+  { kind: 'tick box', name: 'self-check', size: 22 },
+  { kind: 'symbol box', name: 'which-is-better', size: 26 }
+];
+
+async function open(page, name, lang, percent) {
+  await page.goto(`/${name}/${lang}.html`);
   await page.waitForFunction(() => window.lpReady);
+  await page.addStyleTag({ content: `html { font-size: ${percent}% !important; }` });
   await page.evaluate(() => document.fonts.ready);
-  const offsets = await page.locator('.lp-choice').evaluateAll(rows => rows.map(row => {
-    const text = row.querySelector(':scope > span:not(.lp-choice-mark)');
-    const range = document.createRange();
-    range.selectNodeContents(text);
-    const [line] = range.getClientRects();
-    const style = getComputedStyle(text);
-    const context = document.createElement('canvas').getContext('2d');
-    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    const box = context.measureText('Hx');
-    const baseline = line.top + (line.height - box.fontBoundingBoxAscent - box.fontBoundingBoxDescent) / 2 + box.fontBoundingBoxAscent;
-    const optical = baseline - (context.measureText('H').actualBoundingBoxAscent + context.measureText('x').actualBoundingBoxAscent) / 4;
-    const rowBox = row.getBoundingClientRect(), rowStyle = getComputedStyle(row);
-    const top = rowBox.top + parseFloat(rowStyle.borderTopWidth) + parseFloat(rowStyle.paddingTop);
-    const keyHeight = parseFloat(getComputedStyle(row, '::before').height);
-    return Math.round((optical - (top + keyHeight / 2)) * 10) / 10;
-  }));
-  expect(offsets.length).toBeGreaterThan(0);
-  for (const offset of offsets) expect(Math.abs(offset)).toBeLessThanOrEqual(1);
+}
+
+const measure = rows => rows.filter(row => row.getClientRects().length).map(row => {
+  const text = row.querySelector(':scope > span:not(.lp-choice-mark, .lp-choice-key)');
+  const range = document.createRange();
+  range.selectNodeContents(text);
+  const [line] = range.getClientRects();
+  const style = getComputedStyle(text);
+  const context = document.createElement('canvas').getContext('2d');
+  context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const font = context.measureText('Hx');
+  const baseline = line.top + (line.height - font.fontBoundingBoxAscent - font.fontBoundingBoxDescent) / 2 + font.fontBoundingBoxAscent;
+  const optical = baseline - (context.measureText('H').actualBoundingBoxAscent + context.measureText('x').actualBoundingBoxAscent) / 4;
+  const drawn = row.querySelector(':scope > :is(.lp-choice-key, input[type="checkbox"])');
+  const rowBox = row.getBoundingClientRect(), rowStyle = getComputedStyle(row), keyStyle = getComputedStyle(row, '::before');
+  const box = drawn?.getBoundingClientRect() ?? {
+    top: rowBox.top + parseFloat(rowStyle.borderTopWidth) + parseFloat(rowStyle.paddingTop) + parseFloat(keyStyle.marginTop),
+    width: parseFloat(keyStyle.width), height: parseFloat(keyStyle.height)
+  };
+  return { offset: optical - (box.top + box.height / 2), width: box.width, height: box.height, spill: Math.max(row.scrollWidth - row.clientWidth, line.right - rowBox.right) };
 });
+
+for (const { kind, name, size } of ROWS) for (const lang of ['en', 'fr']) for (const percent of [100, 150, 200]) {
+  test(`${kind}: centred on the first line and sized with the text at ${percent}% (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await open(page, name, lang, percent);
+    const rows = await page.locator('.lp-choice').evaluateAll(measure);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const { offset, width, height, spill } of rows) {
+      expect(Math.abs(offset)).toBeLessThanOrEqual(1);
+      expect(width).toBeCloseTo(size * percent / 100, 0);
+      expect(height).toBeCloseTo(size * percent / 100, 0);
+      expect(spill).toBeLessThanOrEqual(0);
+    }
+  });
+}
