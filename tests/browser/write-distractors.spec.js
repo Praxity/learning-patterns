@@ -351,7 +351,7 @@ test('shared course design keeps one frame and local icon feedback', async ({ pa
   await expect(yours.nth(0).locator('.lp-small').last()).toHaveText('The author used this idea too.');
   expect(await yours.nth(1).locator('.lp-small').evaluate(el => getComputedStyle(el).color)).toBe('rgb(85, 92, 103)');
   for (const item of await yours.all()) {
-    await expect(item.locator('p')).toHaveClass('lp-small');
+    for (const line of await item.locator('p').all()) await expect(line).toHaveClass('lp-small');
   }
   const restart = root.getByRole('button', { name: 'Start over', exact: true });
   await expect(restart).toHaveClass('lp-button lp-button-quiet');
