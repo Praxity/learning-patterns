@@ -41,7 +41,7 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
     await page.keyboard.press('Enter');
     await expect(page.locator('[data-lp-try-again]')).toBeFocused();
     await expect(page.locator('[data-lp-result]')).toBeVisible();
-    const summary = frenchTypography(`${content.feedback.fellThenFlat} ${lang === 'en' ? 'Your guess was far off, most of all for July: you guessed 115, and the actual figure was 79 calls a day.' : 'Votre estimation est loin de la réalité, surtout pour juillet : vous avez estimé 115, et la valeur réelle est de 79 appels par jour.'}`, lang);
+    const summary = frenchTypography(`${content.feedback.fellThenFlat} ${lang === 'en' ? 'Your guess was far off for July: you guessed 115, and the actual figure was 79 calls a day.' : 'Votre estimation est loin de la réalité pour juillet : vous avez estimé 115, et la valeur réelle est de 79 appels par jour.'}`, lang);
     await expect(page.locator('[data-lp-summary]')).toHaveText(summary);
     await expect(page.locator('[data-lp-check]')).toBeHidden();
     for (const input of await sliders.all()) await expect(input).toBeDisabled();
@@ -192,7 +192,7 @@ test('invalid state is ignored; repeated enhancement and destroy preserve the fa
   await page.locator('[data-lp-try-again]').click();
   await expect(page.getByRole('slider').first()).toBeFocused();
   await keyboardGuess(page); await page.keyboard.press('Enter');
-  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([strings.en.cleared, `${english.feedback.fellThenFlat} Your guess was far off, most of all for July: you guessed 115, and the actual figure was 79 calls a day.`]);
+  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([strings.en.cleared, `${english.feedback.fellThenFlat} Your guess was far off for July: you guessed 115, and the actual figure was 79 calls a day.`]);
 });
 
 test('a guess close to the actual line gets no far-off sentence', async ({ page }) => {

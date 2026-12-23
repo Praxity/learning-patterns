@@ -70,6 +70,11 @@ async function expectResultBar(page, mine, real, lang = 'en', content = examples
   await expect(bar).toHaveCSS('height', inputStyle.height);
   await expect(bar).toHaveCSS('border', inputStyle.border);
   await expect(bar).toHaveCSS('border-radius', inputStyle.radius);
+  await page.evaluate(() => new Promise(done => {
+    let last = scrollY, still = 0;
+    const tick = () => { still = scrollY === last ? still + 1 : 0; last = scrollY; if (still > 10) done(); else requestAnimationFrame(tick); };
+    tick();
+  }));
   const barBox = await bar.boundingBox();
   const topBox = await halves.first().boundingBox();
   const bottomBox = await halves.last().boundingBox();

@@ -18,7 +18,7 @@ function violations(name, markup, { clears, keeps }) {
   });
 }
 
-for (const name of await readdir(patterns)) test(`${name}: Start over clears the work, and only a button that keeps it says Try again`, async () => {
+for (const name of await readdir(patterns)) test(`${name}: only a button that keeps the work says Try again, and each button has its icon`, async () => {
   const base = new URL(`${name}/`, patterns);
   const { render } = await import(new URL('render.js', base));
   const { strings } = await import(new URL('strings.js', base));
