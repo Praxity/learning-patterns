@@ -8,6 +8,7 @@ export namespace strings {
         let stepsHint: string;
         let check: string;
         let choose: string;
+        let retry: string;
         let ifApprove: string;
         let howRecover: string;
         let markCorrect: string;
@@ -37,6 +38,8 @@ export namespace strings {
         export { check_1 as check };
         let choose_1: string;
         export { choose_1 as choose };
+        let retry_1: string;
+        export { retry_1 as retry };
         let ifApprove_1: string;
         export { ifApprove_1 as ifApprove };
         let howRecover_1: string;

@@ -5,6 +5,8 @@ import { validateTextLengths } from '../../lib/text-limits.js';
 /** @typedef {{ title?: string, context: string, question: string, unit: string, known: Point[], future: Point[], top: number, step: number, changeLabel: string, realLabel: string, resultTitle: string, explanationLabel: string, explanation: string, source: string, feedback: Record<Trend, string> }} Content */
 /** @typedef {{ guesses: (number | null)[], shown: boolean }} LearnerState */
 
+const FAR_OFF_SHARE = .15;
+
 export const trends = /** @type {const} */ (['changedDirection', 'fell', 'rose', 'flat', 'fellThenFlat', 'roseThenFlat']);
 
 /** @param {unknown} value @returns {value is Record<string, unknown>} */
@@ -61,7 +63,7 @@ export function x(i, count) { return (i + .5) / count; }
 export function y(value, top) { return 1 - value / top; }
 
 /** @param {Content} content @param {number[]} guesses
- * @returns {{ trend: Trend, summary: string, differences: number[] }} */
+ * @returns {{ trend: Trend, summary: string, differences: number[], farOff: number | null }} */
 export function compare(content, guesses) {
   validateContent(content);
   if (!validateState(content, { guesses, shown: true })) throw new Error('Invalid guesses');
@@ -69,7 +71,9 @@ export function compare(content, guesses) {
   const fell = changes.some(value => value < 0), rose = changes.some(value => value > 0);
   let trend = /** @type {Trend} */ (fell && rose ? 'changedDirection' : fell ? 'fell' : rose ? 'rose' : 'flat');
   if (fell !== rose && changes.at(-1) === 0) trend = fell ? 'fellThenFlat' : 'roseThenFlat';
-  return { trend, summary: content.feedback[trend], differences: guesses.map((value, i) => value - content.future[i].value) };
+  const differences = guesses.map((value, i) => value - content.future[i].value);
+  const gaps = differences.map(Math.abs), widest = Math.max(...gaps);
+  return { trend, summary: content.feedback[trend], differences, farOff: widest >= content.top * FAR_OFF_SHARE ? gaps.indexOf(widest) : null };
 }
 
 /** @param {Content} content @param {unknown} value @returns {LearnerState | null} */

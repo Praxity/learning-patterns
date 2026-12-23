@@ -92,7 +92,7 @@ export function enhance(root, { content, strings, state }) {
     const summary = format(strings.summary, { points: displayPoints(outcome.points, false, root.lang), total: displayPoints(outcome.total, false, root.lang) });
     for (const { q, radios, rows, explanation } of questions) {
       const right = outcome.right.includes(q.id);
-      explanation.hidden = right;
+      explanation.hidden = false;
       radios.forEach((radio, index) => {
         radio.disabled = true;
         if (!radio.checked && radio.value !== q.correct) return;

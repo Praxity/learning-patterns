@@ -26,7 +26,14 @@
       "type": "array", "minItems": 8,
       "items": {
         "type": "array", "minItems": 2, "x-lengthFrom": "parts",
-        "items": { "type": "string", "minLength": 1, "pattern": "\\S", "maxLength": 400 }
+        "items": {
+          "type": ["string", "object"], "minLength": 1, "pattern": "\\S", "maxLength": 400,
+          "required": ["text"], "additionalProperties": false,
+          "properties": {
+            "text": { "type": "string", "minLength": 1, "pattern": "\\S", "maxLength": 400 },
+            "explanation": { "type": "string", "minLength": 1, "pattern": "\\S", "maxLength": 1500 }
+          }
+        }
       }
     }
   }

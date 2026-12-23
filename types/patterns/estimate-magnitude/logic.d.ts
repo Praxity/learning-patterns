@@ -29,6 +29,7 @@ export type Question = {
     unit: string;
     answer: number;
     source: string;
+    explanation?: string;
 };
 export type Content = {
     title: string;

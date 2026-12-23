@@ -285,3 +285,11 @@ test('option previews name the options and leave the question to the card title'
   assert.equal(preview.includes(content.question), false);
   assert.ok(preview.includes(content.rightAnswer));
 });
+
+test('a learner option is never marked as correct, even when its idea matches the author\'s', () => {
+  const markup = renderQuestionPreview(content, strings.en, [option('Wrong answer 1')], { matches: [true] });
+  assert.equal(markup.split('data-lp-mark="correct"').length - 1, 1);
+  assert.ok(markup.indexOf('data-lp-mark="correct"') < markup.indexOf('Wrong answer 1'));
+  assert.match(markup, /The author used this idea too\./);
+  assert.doesNotMatch(renderQuestionPreview(content, strings.en, [option('Wrong answer 1')], { matches: [false] }), /used this idea/);
+});

@@ -89,8 +89,8 @@ for (const [lang, title, label, number] of [
     await expect(page.locator('.lp-dont-know-question-number')).toHaveText(Array.from({ length: 3 }, (_, i) => number.replace('1', String(i + 1))));
     await pick(page); await page.locator('[data-lp-check]').click();
     const panels = page.locator('[data-lp-explanation]:visible');
-    await expect(panels).toHaveCount(2);
-    await expect(panels).toHaveClass(['', '']);
+    await expect(panels).toHaveCount(3);
+    await expect(panels).toHaveClass(['', '', '']);
     await expect(panels.locator('svg')).toHaveCount(0);
     const ring = page.locator('.lp-dont-know-score-ring');
     await expect(ring).toHaveAttribute('aria-hidden', 'true');
@@ -206,7 +206,8 @@ for (const [lang, content, correct, wrong, answer, unknown, counts] of [
     for (const index of [0]) {
       await expect(questions.nth(index).locator('label:has(input:checked)')).toHaveAttribute('data-lp-mark', 'correct');
       await expect(questions.nth(index).locator('.lp-choice-mark')).toHaveText(correct);
-      await expect(questions.nth(index).locator('[data-lp-explanation]')).toBeHidden();
+      await expect(questions.nth(index).locator('[data-lp-explanation]')).toBeVisible();
+      await expect(questions.nth(index).locator('[data-lp-explanation]')).toHaveText(content.questions[index].explanation);
     }
     await expect(questions.nth(1).locator('label:has(input:checked)')).toHaveAttribute('data-lp-mark', 'wrong');
     await expect(questions.nth(1).locator('label:has(input:checked) .lp-choice-mark')).toHaveText(wrong);
@@ -286,7 +287,7 @@ test('all wrong, all unknown and all right omit zero counts and unnecessary revi
   for (const [values, summary, counts, reviews, explanations, offset] of [
     [english.questions.map(q => q.options.find(o => o.id !== q.correct).id), 'You scored −3 out of 3.', '3 wrong', 3, 3, '100'],
     [english.questions.map(() => 'dont-know'), 'You scored 0 out of 3.', '3 "I don\'t know"', 3, 3, '100'],
-    [english.questions.map(q => q.correct), 'You scored 3 out of 3.', '3 right', 0, 0, '0']
+    [english.questions.map(q => q.correct), 'You scored 3 out of 3.', '3 right', 0, 3, '0']
   ]) {
     await pick(page, values); await page.locator('[data-lp-check]').click();
     await expect(page.locator('[data-lp-score]').first()).toHaveText(summary);
@@ -405,7 +406,7 @@ for (const shown of [false, true]) {
       await expect(page.locator('[data-lp-restart]')).toBeVisible();
       await expect(page.locator('input:disabled')).toHaveCount(12);
       await expect(page.locator('.lp-choice-mark')).toHaveCount(5);
-      await expect(page.locator('[data-lp-explanation]:visible')).toHaveCount(2);
+      await expect(page.locator('[data-lp-explanation]:visible')).toHaveCount(3);
       await expect(page.locator('[data-lp-check]')).toBeHidden();
       await expect(page.locator('[data-lp-score]').first()).not.toBeFocused();
     }

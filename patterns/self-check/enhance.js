@@ -32,7 +32,7 @@ export function enhance(root, { content, strings, state }) {
   const status = /** @type {HTMLElement} */ (required('.lp-visually-hidden[role="status"]'));
   const boxes = [...fieldset.querySelectorAll('input')];
   if (boxes.length !== content.parts.length) throw new Error('Invalid self-check parts markup');
-  let shown = false;
+  let shown = false, submitted = '';
   let destroyed = false;
   /** @type {(() => void)[]} */
   const removals = [];
@@ -88,7 +88,7 @@ export function enhance(root, { content, strings, state }) {
     }).join('');
     result.innerHTML = `<div class="lp-self-check-result-head">${ring(outcome.count, outcome.total, 64)}<h3 class="lp-stem">${html(sub, root.lang)}</h3></div>
       <div class="lp-self-check-compare">
-        <figure class="lp-self-check-pane"><figcaption>${html(strings.mine, root.lang)}</figcaption><p class="lp-self-check-pane-body">${html(answer.value.trim(), root.lang)}</p></figure>
+        <figure class="lp-self-check-pane"><figcaption>${html(strings.mine, root.lang)}</figcaption><p class="lp-self-check-pane-body">${html(submitted, root.lang)}</p></figure>
         <figure class="lp-self-check-pane lp-self-check-pane-model"><figcaption>${html(strings.model, root.lang)}</figcaption><p class="lp-self-check-pane-body">${model}</p></figure>
       </div>
       <h4 class="lp-visually-hidden">${html(strings.legend, root.lang)}</h4>
@@ -107,12 +107,13 @@ export function enhance(root, { content, strings, state }) {
     answer.value = saved.answer;
     for (const box of boxes) box.checked = saved.ticked.includes(box.value);
     fieldset.hidden = !(saved.answer.trim() || saved.ticked.length || saved.shown);
+    submitted = saved.answer.trim();
     if (saved.shown) show(false);
   }
   paintMeter();
   restart.hidden = fieldset.hidden;
   listen(answer, 'input', () => { clearError(); save(); });
-  for (const box of boxes) listen(box, 'change', () => { paintMeter(); save(); });
+  for (const box of boxes) listen(box, 'change', () => { paintMeter(); if (shown) { show(false); status.textContent = ''; } save(); });
   listen(check, 'click', () => {
     if (!hasAnswer()) return;
     fieldset.hidden = false;
@@ -122,6 +123,7 @@ export function enhance(root, { content, strings, state }) {
   });
   listen(required('[data-lp-show]'), 'click', () => {
     if (!hasAnswer()) return;
+    submitted = answer.value.trim();
     show(true);
     save();
   });

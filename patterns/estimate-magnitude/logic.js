@@ -1,6 +1,6 @@
 import { validateTextLengths } from '../../lib/text-limits.js';
 
-/** @typedef {{ question: string, unit: string, answer: number, source: string }} Question */
+/** @typedef {{ question: string, unit: string, answer: number, source: string, explanation?: string }} Question */
 /** @typedef {{ title: string, context: string, ratio?: number, questions: Question[] }} Content */
 /** @typedef {{ ranges: number[], touched: boolean[], shown: boolean }} LearnerState */
 
@@ -19,7 +19,7 @@ function fields(value, allowed, path) {
 
 /** @param {unknown} content @returns {asserts content is Content} */
 export function validateContent(content) {
-  validateTextLengths(content, { title: 120, context: 1500, questions: [{ question: 400, unit: 120, source: 1500 }] });
+  validateTextLengths(content, { title: 120, context: 1500, questions: [{ question: 400, unit: 120, source: 1500, explanation: 1500 }] });
   if (!object(content)) throw new Error('Invalid content');
   fields(content, ['title', 'context', 'ratio', 'questions'], 'content');
   if (content.ratio !== undefined && (typeof content.ratio !== 'number' || !RATIOS.includes(content.ratio))) throw new Error('Invalid ratio: expected 10, 100 or 1000');
@@ -30,8 +30,8 @@ export function validateContent(content) {
   Array.from(content.questions).forEach((question, index) => {
     const path = `questions[${index}]`;
     if (!object(question)) throw new Error(`Invalid ${path}`);
-    fields(question, ['question', 'unit', 'answer', 'source'], path);
-    for (const field of ['question', 'unit', 'source']) {
+    fields(question, ['question', 'unit', 'answer', 'source', 'explanation'], path);
+    for (const field of ['question', 'unit', 'source', ...(Object.hasOwn(question, 'explanation') ? ['explanation'] : [])]) {
       if (typeof question[field] !== 'string' || !question[field].trim()) throw new Error(`Invalid ${path}.${field}`);
     }
     if (typeof question.answer !== 'number' || !Number.isFinite(question.answer) || question.answer < 1 || question.answer > 1e12) throw new Error(`Invalid ${path}.answer`);

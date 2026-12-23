@@ -7,6 +7,7 @@ const english = JSON.parse(await readFile(new URL('../../patterns/mistake-recove
 const french = JSON.parse(await readFile(new URL('../../patterns/mistake-recover/examples/fr.json', import.meta.url)));
 const TEXT_SPACING = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
 const plain = value => value.replace(/\s+/g, ' ').trim();
+const RETRY = 'Change your steps, then check them one more time.';
 const request = english.request, dana = english.colleague;
 
 async function open(page, path = '/mistake-recover/en.html') {
@@ -124,26 +125,71 @@ test('holding the request opens the payment the colleague approved, and recoveri
   await recover(second, ['leave', 'tell']);
   await expect(line(page, 1)).toBeFocused();
   await expect(line(page, 1)).toHaveText(plain(`Status: ${dana.notStopped}`));
-  await expect(row(second, 'cancel')).toHaveAttribute('data-lp-mark', 'missed');
   await expect(row(second, 'leave')).toHaveAttribute('data-lp-mark', 'wrong');
-  const sentence = 'You held the request, and the one Dana approved still goes through.';
-  await expect(page.locator('[data-lp-summary]')).toHaveText(sentence);
-  expect(await announcements(page)).toEqual([sentence]);
+  await expect(row(second, 'tell')).toHaveAttribute('data-lp-mark', 'correct');
+  await expect(second.locator('[data-lp-mark="missed"]')).toHaveCount(0);
   expect(await saved(page)).toEqual({ decision: 'hold', steps: [null, ['leave', 'tell']] });
+  await second.locator('input[value="leave"]').uncheck();
+  await recover(second, ['cancel']);
+  await expect(line(page, 1)).toHaveText(plain(`Status: ${dana.stopped}`));
+  const sentence = 'You held the request, then stopped the one Dana approved before it went through.';
+  await expect(page.locator('[data-lp-summary]')).toHaveText(sentence);
+  expect(await announcements(page)).toEqual([RETRY, sentence]);
+  expect(await saved(page)).toEqual({ decision: 'hold', steps: [null, ['leave', 'tell']], again: ['cancel', 'tell'] });
 });
 
-test('approving and leaving out Cancel: the payment still goes out', async ({ page }) => {
+test('leaving out Cancel keeps the ticks for one more check, by keyboard, and adding it stops the payment', async ({ page }) => {
+  await open(page); await observe(page);
+  const first = item(page, 0), check = first.locator('[data-lp-check]'), retry = first.locator('[data-lp-retry]');
+  await approve(first);
+  await expect(retry).toBeHidden();
+  await expect(check).not.toHaveAttribute('aria-describedby');
+  await recover(first, ['call']);
+  await expect(line(page, 0)).toBeFocused();
+  await expect(line(page, 0)).toHaveText(plain(`Status: ${request.notStopped}`));
+  await expect(retry).toBeVisible(); await expect(retry).toHaveText(RETRY);
+  await expect(check).toHaveAttribute('aria-describedby', await retry.getAttribute('id'));
+  await expect(row(first, 'call')).toHaveAttribute('data-lp-mark', 'correct');
+  await expect(first.locator('[data-lp-mark]')).toHaveCount(1);
+  await expect(first.locator('[data-lp-reason]:visible')).toHaveText(request.steps.find(step => step.id === 'call').feedback);
+  await expect(first.locator('input:disabled')).toHaveCount(0);
+  await expect(page.locator('[data-lp-result]')).toBeHidden();
+  await check.click();
+  await expect(line(page, 0)).toBeFocused();
+  expect(await saved(page)).toEqual({ decision: 'approve', steps: [['call'], null] });
+  await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
+  await expect(first.locator('input[value="call"]')).toBeFocused();
+  await expect(first.locator('input[value="call"]')).toBeChecked();
+  await page.keyboard.press('Tab'); await page.keyboard.press('Space');
+  await page.keyboard.press('Tab'); await expect(check).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(line(page, 0)).toBeFocused();
+  await expect(line(page, 0)).toHaveText(plain(`Status: ${request.stopped}`));
+  await expect(retry).toBeHidden(); await expect(check).toBeHidden();
+  await expect(first.locator('input:disabled')).toHaveCount(3);
+  await expectChoiceMarks(page);
+  const sentence = 'You approved the request, then stopped it before it went through.';
+  await expect(page.locator('[data-lp-summary]')).toHaveText(sentence);
+  expect(await announcements(page)).toEqual([RETRY, RETRY, sentence]);
+  expect(await saved(page)).toEqual({ decision: 'approve', steps: [['call'], null], again: ['call', 'cancel'] });
+});
+
+test('leaving out Cancel twice ends the card, and the payment still goes out', async ({ page }) => {
   await open(page); await observe(page);
   const first = item(page, 0);
   await approve(first);
   await recover(first, ['call']);
+  await recover(first, ['update']);
   await expect(line(page, 0)).toBeFocused();
   await expect(line(page, 0)).toHaveText(plain(`Status: ${request.notStopped}`));
   await expect(row(first, 'cancel')).toHaveAttribute('data-lp-mark', 'missed');
   const sentence = 'You approved the request, and it still goes through.';
   await expect(page.locator('[data-lp-summary]')).toHaveText(sentence);
-  expect(await announcements(page)).toEqual([sentence]);
-  expect(await saved(page)).toEqual({ decision: 'approve', steps: [['call'], null] });
+  expect(await announcements(page)).toEqual([RETRY, sentence]);
+  expect(await saved(page)).toEqual({ decision: 'approve', steps: [['call'], null], again: ['update', 'call'] });
+  await page.locator('[data-lp-restart]').click();
+  expect(await saved(page)).toEqual({ decision: null, steps: [null, null] });
+  await expect(page.locator('[data-lp-mark], input:checked, input:disabled, [data-lp-retry]:visible')).toHaveCount(0);
 });
 
 for (const [lang, content, labels] of [
@@ -182,10 +228,11 @@ for (const [lang, content, labels] of [
   test(`320 CSS pixels with text spacing has no scroll or clipping at every stage (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 }); await open(page, `/mistake-recover/${lang}.html`);
     await page.addStyleTag({ content: TEXT_SPACING });
-    for (const stage of ['initial', 'approved', 'error', 'result', 'held', 'colleague result']) {
+    for (const stage of ['initial', 'approved', 'error', 'first check', 'result', 'held', 'colleague result']) {
       if (stage === 'approved') await approve(item(page, 0));
       if (stage === 'error') await item(page, 0).locator('[data-lp-check]').click();
-      if (stage === 'result') await recover(item(page, 0), ['update', 'call']);
+      if (stage === 'first check') await recover(item(page, 0), ['update']);
+      if (stage === 'result') await recover(item(page, 0), ['call']);
       if (stage === 'held') { await page.locator('[data-lp-restart]').click(); await hold(item(page, 0)); }
       if (stage === 'colleague result') await recover(item(page, 1), ['cancel', 'leave']);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), stage).toBe(true);
@@ -253,15 +300,28 @@ for (const [name, seed, expected] of [
 }
 
 test('a finished saved card restores its marks, sentence and Start over without speaking', async ({ page }) => {
-  await page.addInitScript(value => { window.lpSeed = value; }, { decision: 'approve', steps: [['call'], null] });
+  await page.addInitScript(value => { window.lpSeed = value; }, { decision: 'approve', steps: [['call'], null], again: ['call', 'update'] });
   await open(page);
   await expect(page.locator('input:disabled')).toHaveCount(3);
-  await expect(page.locator('input:checked')).toHaveCount(1);
+  await expect(page.locator('input:checked')).toHaveCount(2);
   await expect(line(page, 0)).toHaveText(plain(`Status: ${request.notStopped}`));
   await expect(page.locator('[data-lp-summary]')).toHaveText('You approved the request, and it still goes through.');
   await expect(page.locator('[data-lp-restart]')).toBeVisible();
   await expect(page.locator('[role="status"]')).toHaveText('');
   expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+});
+
+test('work saved before a second check existed reopens with its steps ticked and one more check', async ({ page }) => {
+  await page.addInitScript(value => { window.lpSeed = value; }, { decision: 'approve', steps: [['call'], null] });
+  await open(page);
+  const first = item(page, 0);
+  await expect(first.locator('input[value="call"]')).toBeChecked();
+  await expect(first.locator('input:disabled')).toHaveCount(0);
+  await expect(first.locator('[data-lp-retry]')).toBeVisible();
+  await expect(page.locator('[role="status"]')).toHaveText('');
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await recover(first, ['cancel']);
+  await expect(page.locator('[data-lp-summary]')).toHaveText('You approved the request, then stopped it before it went through.');
 });
 
 for (const seed of [{ decision: 'hold', steps: [['cancel'], null] }, { decision: 'approve', steps: [null, ['cancel']] }, { decision: 'approve', steps: [['nope'], null] }, { decisions: ['hold', null], steps: [null, null, null] }, { decision: null }, 'not an object']) {
@@ -428,7 +488,7 @@ test('shared look: one card with no panel inside it, equal decision buttons and 
 test('forced colours keep the marks, the reset and focus distinct', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Forced colours emulation checked in Chromium.');
   await page.emulateMedia({ forcedColors: 'active' }); await open(page);
-  await approve(item(page, 0)); await recover(item(page, 0), ['update']);
+  await approve(item(page, 0)); await recover(item(page, 0), ['update']); await recover(item(page, 0), ['call']);
   await expect(item(page, 0).locator('[data-lp-mark="wrong"]')).toHaveCSS('border-style', 'double');
   await expect(item(page, 0).locator('[data-lp-mark="missed"]').first()).toHaveCSS('border-top-style', 'dashed');
   await expect(page.locator('[data-lp-restart]')).toHaveCSS('text-decoration-line', 'underline');

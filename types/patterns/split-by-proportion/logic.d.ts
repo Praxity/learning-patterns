@@ -31,6 +31,7 @@ export type Content = {
     question: string;
     resultTitle: string;
     optionHeading: string;
+    explanation?: string;
     source: string;
     total: number;
     unit: string;

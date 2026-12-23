@@ -93,6 +93,10 @@ export function enhance(root, { content, strings, state }) {
   /** @param {boolean} announce */
   function show(announce) {
     const outcome = compare(content, /** @type {number[]} */ (guesses));
+    const { farOff } = outcome;
+    const message = text(farOff === null ? outcome.summary : `${outcome.summary} ${format(strings.farOff, {
+      name: content.future[farOff].name, guess: numbers.format(/** @type {number} */ (guesses[farOff])), real: numbers.format(content.future[farOff].value), unit: content.unit
+    })}`);
     shown = true; paint();
     comparison.replaceChildren(...content.future.map((p, i) => {
       const item = root.ownerDocument.createElement('li');
@@ -100,10 +104,10 @@ export function enhance(root, { content, strings, state }) {
       return item;
     }));
     comparison.hidden = false;
-    summary.textContent = text(outcome.summary); summary.hidden = false;
+    summary.textContent = message; summary.hidden = false;
     again.hidden = false;
     unlock = lock(root, { focus: announce });
-    if (announce) { reveal(result); status.textContent = text(outcome.summary); }
+    if (announce) { reveal(result); status.textContent = message; }
     else result.hidden = false;
   }
   inputs.forEach((input, i) => {

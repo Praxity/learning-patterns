@@ -64,6 +64,12 @@ export function dateAfterDays(today, days) {
   return value;
 }
 
+/** @param {string} date @param {Date} today @returns {boolean} */
+export function isPastDate(date, today) {
+  if (!isDate(date)) throw new Error('Invalid date');
+  return date < dateAfterDays(today, 0);
+}
+
 /** @param {string} date @param {string} lang @returns {string} */
 export function formatDate(date, lang) {
   if (!isDate(date)) throw new Error('Invalid date');

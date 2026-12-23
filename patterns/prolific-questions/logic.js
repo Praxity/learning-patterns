@@ -1,7 +1,8 @@
 import { validateTextLengths } from '../../lib/text-limits.js';
 
 /** @typedef {{ label: string, definition: string }} Part */
-/** @typedef {{ title: string, context: string, question: string, parts: Part[], workedExample: string[], cases: string[][] }} Content */
+/** @typedef {string | { text: string, explanation?: string }} Fact */
+/** @typedef {{ title: string, context: string, question: string, parts: Part[], workedExample: string[], cases: Fact[][] }} Content */
 /** @typedef {{ deck: number[], last: number }} Deck */
 /** @typedef {Deck & { order: number[], picks: (number | null)[], checked: boolean, completed: number, placed: number }} LearnerState */
 
@@ -20,9 +21,14 @@ function text(value, path) {
   if (typeof value !== 'string' || !value.trim()) throw new Error(`Invalid ${path}`);
 }
 
+/** @param {Fact} fact */
+export function factOf(fact) {
+  return typeof fact === 'string' ? { text: fact, explanation: '' } : { text: fact.text, explanation: fact.explanation ?? '' };
+}
+
 /** @param {unknown} content @returns {asserts content is Content} */
 export function validateContent(content) {
-  validateTextLengths(content, { title: 120, context: 1500, question: 400, parts: [{ label: 120, definition: 160 }], workedExample: [400], cases: [[400]] });
+  validateTextLengths(content, { title: 120, context: 1500, question: 400, parts: [{ label: 120, definition: 160 }], workedExample: [400] });
   if (!object(content)) throw new Error('Invalid content');
   fields(content, ['title', 'context', 'question', 'parts', 'workedExample', 'cases'], 'content');
   for (const key of ['title', 'context', 'question']) text(content[key], key);
@@ -38,14 +44,22 @@ export function validateContent(content) {
     labels.add(part.label);
   });
   const count = content.parts.length;
-  /** @param {unknown} value @param {string} path */
-  function facts(value, path) {
-    if (!Array.isArray(value) || value.length !== count) throw new Error(`Invalid ${path}: one fact per part`);
-    Array.from(value).forEach((fact, i) => text(fact, `${path}[${i}]`));
+  /** @param {unknown} fact @param {string} path */
+  function caseFact(fact, path) {
+    if (!object(fact)) { text(fact, path); validateTextLengths(fact, 400, path); return; }
+    fields(fact, ['text', 'explanation'], path);
+    text(fact.text, `${path}.text`);
+    if (Object.hasOwn(fact, 'explanation')) text(fact.explanation, `${path}.explanation`);
+    validateTextLengths(fact, { text: 400, explanation: 1500 }, path);
   }
-  facts(content.workedExample, 'workedExample');
+  /** @param {unknown} value @param {string} path @param {(fact: unknown, path: string) => void} check */
+  function facts(value, path, check) {
+    if (!Array.isArray(value) || value.length !== count) throw new Error(`Invalid ${path}: one fact per part`);
+    Array.from(value).forEach((fact, i) => check(fact, `${path}[${i}]`));
+  }
+  facts(content.workedExample, 'workedExample', text);
   if (!Array.isArray(content.cases) || content.cases.length < 8) throw new Error('Invalid cases: at least eight complete cases');
-  Array.from(content.cases).forEach((value, i) => facts(value, `cases[${i}]`));
+  Array.from(content.cases).forEach((value, i) => facts(value, `cases[${i}]`, caseFact));
 }
 
 /** @param {unknown} value @param {number} count @returns {value is number} */

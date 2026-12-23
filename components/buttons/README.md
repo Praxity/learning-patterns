@@ -5,7 +5,7 @@ summary: One primary button, secondary and quiet buttons, and the row that holds
 ---
 # Buttons and action row
 
-The buttons learners press to move through an activity, in a row that wraps. An activity has one primary button for its main step, such as Check my answer. Secondary buttons hold other steps, and a quiet button with an icon holds Try again or Start over.
+The buttons learners press to move through an activity, in a row that wraps. An activity has one primary button for its main step, such as Check my answer. Secondary buttons hold other steps, and a quiet button with an icon holds Start over or Try again.
 
 ## Use it when
 
@@ -24,13 +24,14 @@ The buttons learners press to move through an activity, in a row that wraps. An 
     <button class="lp-button lp-button-secondary" type="button">Show a hint</button>
   </div>
   <div class="lp-actions">
-    <button class="lp-button lp-button-quiet" type="button"><svg class="lp-icon" aria-hidden="true" focusable="false">…</svg>Try again</button>
+    <button class="lp-button lp-button-quiet" type="button"><svg class="lp-icon" aria-hidden="true" focusable="false">…</svg>Start over</button>
   </div>
 </section>
 ```
 
 - Keep the markup inside an element with the `lp` class, as the snippet does. `lib/base.css` defines the `--lp-*` colour, spacing and type tokens on `.lp`, so outside it the buttons lose their colours and focus ring. A pattern's root section already has the class.
-- Use `lp-button` for one main step per activity, `lp-button-secondary` for the others and `lp-button-quiet` with the `refresh` icon from `lib/icons.js` for Try again and Start over. [en.html](en.html) has the full SVG.
+- Use `lp-button` for one main step per activity, `lp-button-secondary` for the others and `lp-button-quiet` for Start over and Try again, with an icon from `lib/icons.js`. [en.html](en.html) has the full SVG.
+- Start over always clears the learner's work and uses the `refresh` icon. Try again always keeps the work so the learner can change it, and uses the `arrow-back-up` icon.
 - A secondary button that switches something on and off takes `aria-pressed`, and shows as pressed when it is `"true"`.
 - A button that only works with JavaScript starts `hidden` in server HTML, and the script unhides it. A row whose buttons are all hidden takes no space.
 - To stop a button for a while, use `disabled`. Use `aria-disabled="true"` instead when learners still need to reach it to read a message linked to it. The attribute only changes what screen readers announce: the button still takes focus and fires clicks, so its click handler must return early while the attribute is `"true"`, as the suggestion button's handler in [`patterns/journal/enhance.js`](../../patterns/journal/enhance.js) does.
@@ -52,7 +53,7 @@ The buttons learners press to move through an activity, in a row that wraps. An 
 
 ## Used by
 
-Every pattern except [Instant course lookup](../../patterns/course-lookup/README.md) and [Feedback while you type](../../patterns/live-feedback/README.md) uses the action row. Try again and Start over use the quiet button in patterns such as [Answer with confidence](../../patterns/answer-with-confidence/README.md), [Change one detail](../../patterns/change-one-detail/README.md) and [Scenario talk-through](../../patterns/conversation/README.md).
+Every pattern except [Instant course lookup](../../patterns/course-lookup/README.md) and [Feedback while you type](../../patterns/live-feedback/README.md) uses the action row. Start over and Try again use the quiet button in patterns such as [Answer with confidence](../../patterns/answer-with-confidence/README.md), [Change one detail](../../patterns/change-one-detail/README.md) and [Scenario talk-through](../../patterns/conversation/README.md).
 
 ## Licence
 

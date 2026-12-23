@@ -36,7 +36,7 @@ function headingLevelOf(level = 2) {
 
 /** @param {import('./logic.js').Content} content @param {import('./strings.js').Strings} strings @param {string} lang */
 function answerList(content, strings, lang) {
-  return `<ol class="lp-estimate-magnitude-answers">${content.questions.map(question => `<li><p class="lp-run-in">${html(question.question, lang)}</p><p>${html(`${numberText(question.answer, lang)} ${question.unit}`, lang)}</p><p class="lp-small">${html(strings.source, lang)} ${html(question.source, lang)}</p></li>`).join('')}</ol>`;
+  return `<ol class="lp-estimate-magnitude-answers">${content.questions.map(question => `<li><p class="lp-run-in">${html(question.question, lang)}</p><p>${html(`${numberText(question.answer, lang)} ${question.unit}`, lang)}</p>${question.explanation ? `<p>${html(question.explanation, lang)}</p>` : ''}<p class="lp-small">${html(strings.source, lang)} ${html(question.source, lang)}</p></li>`).join('')}</ol>`;
 }
 
 /** @param {import('./logic.js').Content} content
@@ -75,7 +75,7 @@ export function render(content, strings, { id, lang, headingLevel }) {
     ${answerList(content, strings, lang)}
   </details>
   <p class="lp-summary" data-lp-result hidden></p>
-  <div class="lp-actions"><button class="lp-button" type="button" data-lp-check hidden>${html(strings.check, lang)}</button><button class="lp-button lp-button-quiet" type="button" data-lp-try-again hidden>${icons['arrow-back-up']}${html(strings.tryAgain, lang)}</button></div>
+  <div class="lp-actions"><button class="lp-button" type="button" data-lp-check hidden>${html(strings.check, lang)}</button><button class="lp-button lp-button-quiet" type="button" data-lp-try-again hidden>${icons.refresh}${html(strings.tryAgain, lang)}</button></div>
   <p class="lp-visually-hidden" role="status" aria-atomic="true"></p>
 </section>`;
 }

@@ -55,6 +55,7 @@ export type Decision = "approve" | "hold";
 export type LearnerState = {
     decision: Decision | null;
     steps: (string[] | null)[];
+    again?: string[];
 };
 export type Status = "pending" | "held" | "approved" | "stopped" | "notStopped" | null;
 export type Progress = {

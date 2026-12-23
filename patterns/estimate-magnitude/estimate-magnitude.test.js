@@ -252,8 +252,8 @@ const sha256 = text => createHash('sha256').update(text).digest('hex');
 
 test('default render keeps its exact English and French markup', () => {
   const defaults = {
-    en: [content, '058c1a292c7212db7344fe7cbb8951bdcf8229aa0ff6bd88bdc391b2aad50072'],
-    fr: [french, '2d9ad8b0d0501f9f77a05d82ee6cf231118b350670053d9ded53361081955c4d']
+    en: [content, '31dcc41d8bc23280d75649177c9b3cc954a5a5af91841f75c03e8a43e905002c'],
+    fr: [french, 'ba7b7bcab47dd3be18ac3ca480686a44447459e2bd386dfda0270732a91e5791']
   };
   for (const [lang, [value, hash]] of Object.entries(defaults)) {
     assert.equal(sha256(render(value, strings[lang], { id: 'base', lang })), hash);
@@ -354,4 +354,22 @@ test('renderPrint lists every question for three and five questions, and two cop
   const pair = render(content, strings.en, { id: 'a', lang: 'en' }) + renderPrint(content, strings.en, { lang: 'en' }) + renderPrint(content, strings.en, { lang: 'en' });
   const ids = [...pair.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(ids.length, new Set(ids).size);
+});
+
+test('an optional reason sits between each answer and its source, and older content without one still renders', () => {
+  const value = clone();
+  value.questions.forEach((q, i) => { q.explanation = `Reason ${i}`; });
+  const fallback = render(value, strings.en, { id: 'reason', lang: 'en' }).match(/<details[\s\S]*?<\/details>/)[0];
+  value.questions.forEach((q, i) => {
+    assert.ok(fallback.indexOf(`Reason ${i}`) > 0 && fallback.indexOf(`Reason ${i}`) < fallback.indexOf(q.source));
+  });
+  assert.match(renderPrint(value, strings.en, { lang: 'en' }), /Reason 2/);
+  value.questions[0].explanation = '<b>';
+  assert.match(render(value, strings.en, { id: 'reason', lang: 'en' }), /<p>&lt;b&gt;<\/p>/);
+  for (const bad of ['', ' ', null, 3]) {
+    value.questions[1].explanation = bad;
+    assert.throws(() => validateContent(value), /questions\[1\]\.explanation/);
+  }
+  value.questions.forEach(q => { delete q.explanation; });
+  assert.doesNotMatch(render(value, strings.en, { id: 'reason', lang: 'en' }), /undefined/);
 });

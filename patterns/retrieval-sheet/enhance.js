@@ -1,5 +1,5 @@
 import { frenchTypography } from '../../lib/html.js';
-import { dateAfterDays, defaultDate, formatDate, formatShortDate, isDate, presetDays, validateContent, validateState, isPartialYear } from './logic.js';
+import { dateAfterDays, defaultDate, formatDate, formatShortDate, isDate, isPastDate, presetDays, validateContent, validateState, isPartialYear } from './logic.js';
 
 /** @type {WeakMap<HTMLElement, { destroy(): void }>} */
 const instances = new WeakMap();
@@ -31,6 +31,7 @@ export function enhance(root, { content, strings, state }) {
   function setChoiceDate({ box, text }, value) { text.textContent = frenchTypography(value, root.lang); box.hidden = value === ''; }
   const input = /** @type {HTMLInputElement} */ (required('[data-lp-date]'));
   const error = /** @type {HTMLElement} */ (required('[data-lp-date-error]'));
+  const errorText = required('[data-lp-date-error] span');
   const printControls = /** @type {HTMLElement} */ (required('[data-lp-print-controls]'));
   const print = /** @type {HTMLButtonElement} */ (required('[data-lp-print]'));
   const status = required('[role="status"]');
@@ -69,7 +70,7 @@ export function enhance(root, { content, strings, state }) {
     const message = strings.dateChanged.replaceAll('{date}', formatDate(date, root.lang));
     if (current.date === date) {
       if (announce) status.textContent = frenchTypography(message, root.lang);
-      else if (status.textContent === strings.dateError) status.textContent = '';
+      else if (status.textContent === errorText.textContent) status.textContent = '';
       return;
     }
     current = { ...current, date }; showDate();
@@ -126,14 +127,19 @@ export function enhance(root, { content, strings, state }) {
       if (target) { select(target.side); target.tab.focus(); }
     });
   }
+  function pastInput() { return isDate(input.value) && input.value !== current.date && isPastDate(input.value, new Date()); }
   function checkInput() {
     if (customField.hidden) return;
-    if (!isDate(input.value) || isPartialYear(input.value)) {
+    const problem = !isDate(input.value) || isPartialYear(input.value) ? strings.dateError
+      : pastInput() ? strings.pastDate : '';
+    if (problem) {
+      const message = frenchTypography(problem, root.lang);
       setChoiceDate(custom, '');
-      if (!error.hidden) return;
+      if (!error.hidden && errorText.textContent === message) return;
+      errorText.textContent = message;
       input.setAttribute('aria-invalid', 'true'); error.hidden = false; print.disabled = true;
       if (root.ownerDocument.activeElement !== input) input.setAttribute('aria-describedby', error.id);
-      status.textContent = frenchTypography(strings.dateError, root.lang);
+      status.textContent = message;
       return;
     }
     const recovered = !error.hidden;
@@ -141,9 +147,9 @@ export function enhance(root, { content, strings, state }) {
     setChoiceDate(custom, formatShortDate(input.value, root.lang));
     changeDate(input.value, recovered);
   }
-  listen(input, 'change', () => { if (!(isPartialYear(input.value) && root.ownerDocument.activeElement === input)) checkInput(); });
+  listen(input, 'change', () => { if (!((isPartialYear(input.value) || pastInput()) && root.ownerDocument.activeElement === input)) checkInput(); });
   listen(input, 'blur', () => {
-    if (isPartialYear(input.value)) checkInput();
+    if (isPartialYear(input.value) || pastInput()) checkInput();
     if (!error.hidden) input.setAttribute('aria-describedby', error.id);
   });
   listen(print, 'click', () => {

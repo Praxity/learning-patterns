@@ -1,5 +1,5 @@
 import { clearQuestionLink, focusQuestion, questionLinks } from '../../lib/question-errors.js';
-import { deal, shuffle, score, feedback, validateContent, validateState } from './logic.js';
+import { deal, factOf, shuffle, score, feedback, validateContent, validateState } from './logic.js';
 import { frenchTypography } from '../../lib/html.js';
 import { markChoice, clearChoice } from '../../lib/choice-mark.js';
 import { lock } from '../../lib/lock.js';
@@ -36,6 +36,13 @@ export function enhance(root, { content, strings, state }) {
     if (!legend) throw new Error('Invalid prolific-questions facts markup');
     return legend;
   });
+  /** @param {HTMLElement} fact */
+  function explanationIn(fact) {
+    const explanation = fact.querySelector('[data-lp-explanation]');
+    if (!(explanation instanceof HTMLElement)) throw new Error('Invalid prolific-questions facts markup');
+    return explanation;
+  }
+  const explanations = facts.map(explanationIn);
   const rows = facts.map(fact => [...fact.querySelectorAll('.lp-choice')].map(row => /** @type {HTMLElement} */ (row)));
   const inputs = facts.map(fact => [...fact.querySelectorAll('input')]);
   if (facts.length !== content.parts.length
@@ -65,6 +72,7 @@ export function enhance(root, { content, strings, state }) {
   function clearResult() {
     cancelFocus(); unlock(); unlock = () => {};
     rows.flat().forEach(clearChoice);
+    explanations.forEach(explanation => { explanation.hidden = true; explanation.textContent = ''; });
     result.hidden = true; result.textContent = '';
     next.hidden = true; check.hidden = false;
     clearError();
@@ -79,10 +87,11 @@ export function enhance(root, { content, strings, state }) {
         if (!legend) throw new Error('Invalid prolific-questions facts markup');
         facts[i] = fact;
         legends[i] = legend;
+        explanations[i] = explanationIn(fact);
         rows[i] = [...fact.querySelectorAll('.lp-choice')].map(row => /** @type {HTMLElement} */ (row));
         inputs[i] = [...fact.querySelectorAll('input')];
       }
-      legends[i].textContent = display(content.cases[current.last][part]);
+      legends[i].textContent = display(factOf(content.cases[current.last][part]).text);
       inputs[i].forEach((input, slot) => { input.checked = current.picks[i] === slot; });
       if (replace) previous.replaceWith(facts[i]);
     });
@@ -95,6 +104,9 @@ export function enhance(root, { content, strings, state }) {
         if (input.checked) markChoice(rows[i][slot], slot === part ? 'correct' : 'wrong', strings, root.lang);
         else if (slot === part) markChoice(rows[i][slot], 'missed', strings, root.lang);
       });
+      const { explanation } = factOf(content.cases[current.last][part]);
+      explanations[i].textContent = display(explanation);
+      explanations[i].hidden = !explanation;
     });
     const text = feedback(strings, { ...outcome, completed: current.completed, placed: current.placed });
     result.textContent = display(text.summary);
