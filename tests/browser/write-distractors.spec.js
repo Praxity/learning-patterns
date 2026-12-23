@@ -153,7 +153,7 @@ test('question previews replace result lists and preserve keyed row alignment at
   for (const width of [1280, 730, 729, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.locator('.lp-write-distractors-comparison')).toHaveCSS('grid-template-columns', width >= 730 ? /\S+px \S+px/ : /^\S+px$/);
-    const failures = await page.locator('[data-lp-option-summary], [data-lp-result] .lp-choice').evaluateAll((rows, width) => rows.flatMap(row => {
+    const failures = await page.locator('[data-lp-result] .lp-choice').evaluateAll((rows, width) => rows.flatMap(row => {
       const key = row.querySelector('.lp-choice-key').getBoundingClientRect();
       const text = row.querySelector('[data-lp-option-text]').getBoundingClientRect();
       const target = row.querySelector('.lp-small')?.getBoundingClientRect();
@@ -170,21 +170,20 @@ test('question previews replace result lists and preserve keyed row alignment at
   }
 });
 
-test('Compare collapses builders to key, text and tag summaries; Start over restores fields', async ({ page }) => {
+test('Compare shows each written option once, in the comparison; Start over restores fields', async ({ page }) => {
   await open(page); await fill(page, true);
+  await expect(page.locator('[data-lp-options] .lp-section')).toHaveCount(0);
   await page.locator('[data-lp-compare]').click();
-  const builders = page.locator('.lp-write-distractors-builder');
-  await expect(builders.locator('fieldset:visible')).toHaveCount(0);
-  for (const key of await page.locator('.lp-choice-key').all()) await expect(key).toHaveAttribute('aria-hidden', 'true');
-  expect(await builders.first().ariaSnapshot()).not.toMatch(/(?:text:|generic:) B(?:\n|$)/);
+  const builders = page.locator('[data-lp-options]');
+  await expect(builders).toBeHidden();
   await expect(page.locator('[data-lp-compare]')).toBeFocused();
-  await expect(builders.locator('textarea:visible, select:visible, input:visible')).toHaveCount(0);
-  await expect(builders.nth(0)).toContainText('B');
-  await expect(builders.nth(0)).toContainText('Yes, breaks slow you down.');
-  await expect(builders.nth(0)).toContainText(english.misconceptions.find(item => item.id === 'drains-energy').label);
-  await expect(builders.nth(1)).toContainText('C');
-  await expect(builders.nth(1)).toContainText('Yes, breaks make you lose your place.');
-  await expect(builders.nth(1)).toContainText('Breaks disrupt focus');
+  for (const key of await page.locator('.lp-choice-key').all()) await expect(key).toHaveAttribute('aria-hidden', 'true');
+  for (const text of ['Yes, breaks slow you down.', 'Yes, breaks make you lose your place.']) await expect(page.getByText(text).filter({ visible: true })).toHaveCount(1);
+  const yours = page.locator('[data-lp-preview="yours"] li');
+  await expect(yours.nth(1)).toContainText('Yes, breaks slow you down.');
+  await expect(yours.nth(1)).toContainText(english.misconceptions.find(item => item.id === 'drains-energy').label);
+  await expect(yours.nth(2)).toContainText('Yes, breaks make you lose your place.');
+  await expect(yours.nth(2)).toContainText('Breaks disrupt focus');
   await page.locator('[data-lp-clear]').click(); await retrieve(page);
   await expect(builders.locator('fieldset:visible')).toHaveCount(2);
   await expect(builders.locator('textarea:visible, select:visible')).toHaveCount(4);
@@ -250,6 +249,16 @@ for (const lang of ['en', 'fr']) {
     expect(await page.evaluate(() => window.lpSaved)).toEqual({ answer: '', hadIt: null, options: [draft('', ''), draft('', '')], shown: false });
   });
 }
+
+test('at 390px a writing box starts two lines high and grows to show a 300-character option', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  const box = page.locator('[data-lp-text]').first();
+  const sizes = () => box.evaluate(el => ({ lines: (el.clientHeight - 22) / parseFloat(getComputedStyle(el).lineHeight), hidden: el.scrollHeight - el.clientHeight }));
+  expect((await sizes()).lines).toBeCloseTo(2, 1);
+  await box.fill('a wrong but believable option '.repeat(10));
+  if (await page.evaluate(() => CSS.supports('field-sizing', 'content'))) expect((await sizes()).hidden).toBeLessThanOrEqual(1);
+});
 
 test('old saved results restore as hidden drafts until retrieval is done', async ({ page }) => {
   await page.addInitScript(value => { window.lpSeed = value; }, { options: [draft('Old B', 'no-recovery'), draft('Old C', 'wait-for-exhaustion')], shown: true });
@@ -348,7 +357,7 @@ test('shared course design keeps one frame and local icon feedback', async ({ pa
   await expect(root.locator('[data-lp-summary]')).toHaveClass('lp-run-in');
   const yours = root.locator('[data-lp-preview="yours"] li').filter({ has: page.locator('.lp-small') });
   await expect(yours.locator('.lp-choice-mark, .lp-met')).toHaveCount(0);
-  await expect(yours.nth(0).locator('.lp-small').last()).toHaveText('The author used this idea too.');
+  await expect(yours.nth(0).locator('.lp-small')).toHaveText(`Same idea as the author: ${english.misconceptions.find(item => item.id === 'drains-energy').label}`);
   expect(await yours.nth(1).locator('.lp-small').evaluate(el => getComputedStyle(el).color)).toBe('rgb(85, 92, 103)');
   for (const item of await yours.all()) {
     for (const line of await item.locator('p').all()) await expect(line).toHaveClass('lp-small');
@@ -419,7 +428,7 @@ for (const lang of ['en', 'fr']) {
     await expect(page.locator('[data-lp-result]')).not.toContainText(lang === 'en' ? 'Compared' : 'comparées');
     await expect(page.locator('[data-lp-result] [data-lp-preview] h3')).toHaveText(lang === 'en' ? ['Your options', "The author's options"] : ['Vos choix de réponse', 'Les choix de réponse de l’auteur']);
     await expect(page.locator('[data-lp-result] [data-lp-preview="author"] .lp-small')).toHaveText(content.misconceptions.map(item => `${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} ${item.label}`));
-    await expect(page.locator('[data-lp-result] [data-lp-preview="yours"] .lp-small')).toHaveText([`${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} ${content.misconceptions[1].label}`, lang === 'en' ? 'The author used this idea too.' : 'L’auteur a aussi utilisé cette idée.', `${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} Breaks disrupt focus`]);
+    await expect(page.locator('[data-lp-result] [data-lp-preview="yours"] .lp-small')).toHaveText([`${lang === 'en' ? 'Same idea as the author:' : 'Même idée que l’auteur :'} ${content.misconceptions[1].label}`, `${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} Breaks disrupt focus`]);
     await expect(page.locator('[data-lp-result] [data-lp-untargeted], [data-lp-result] [data-lp-yours]')).toHaveCount(0);
   });
 
@@ -459,7 +468,7 @@ for (const lang of ['en', 'fr']) {
       for (const index of [0, 1]) {
         await expect(rows.nth(index).locator('.lp-choice-mark')).toHaveCount(0);
         await expect(rows.nth(index)).not.toHaveAttribute('data-lp-mark');
-        await expect(rows.nth(index).getByText(lang === 'en' ? 'The author used this idea too.' : 'L’auteur a aussi utilisé cette idée.')).toHaveCount(matches.includes(index) ? 1 : 0);
+        await expect(rows.nth(index).getByText(lang === 'en' ? 'Same idea as the author' : 'Même idée que l’auteur')).toHaveCount(matches.includes(index) ? 1 : 0);
       }
     });
   }
@@ -531,7 +540,7 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
       await expect(author.nth(index + 1)).toContainText(content.misconceptions.find(target => target.id === item.misconception).label);
     }
     const yours = page.locator('[data-lp-preview="yours"] li');
-    await expect(yours.nth(1)).toContainText(lang === 'en' ? 'The author used this idea too.' : 'L’auteur a aussi utilisé cette idée.');
+    await expect(yours.nth(1)).toContainText(lang === 'en' ? 'Same idea as the author' : 'Même idée que l’auteur');
     await expect(yours.nth(2)).not.toHaveAttribute('data-lp-mark');
     await expect(yours.nth(2).locator('.lp-small')).toHaveText(lang === 'en' ? 'Mistaken idea: Breaks disrupt focus' : 'Idée fausse : Breaks disrupt focus');
     await expect(page.locator('[data-lp-clear]')).toHaveAccessibleName(lang === 'en' ? 'Start over' : 'Recommencer');
@@ -631,7 +640,6 @@ for (const shown of [false, true]) {
     await expect(page.locator('input').nth(1)).toHaveValue('Focus lost');
     if (shown) {
       await expect(page.locator('input').nth(1)).toBeHidden();
-      await expect(page.locator('[data-lp-option-summary]').nth(1)).toContainText('Focus lost');
     } else await expect(page.locator('input').nth(1)).toBeVisible();
     await expect(page.locator('[role="status"]')).toHaveText('');
     if (shown) { await expect(page.locator('[data-lp-result]')).toContainText('Focus lost'); await expect(page.locator('[data-lp-clear]')).toBeVisible(); }
@@ -725,10 +733,10 @@ test('oversized option and label drafts survive comparison errors', async ({ pag
   await expect(page.locator('[role="status"]')).toHaveText('2 fields need attention.');
 });
 
-test('missing builder summary fails loudly before partial enhancement', async ({ page }) => {
+test('missing option list fails loudly before partial enhancement', async ({ page }) => {
   await open(page, 'en', false);
-  await page.evaluate(() => { window.lpInstances[0].destroy(); document.querySelector('[data-lp-option-summary]').remove(); });
-  await expect(page.evaluate(() => window.lpEnhance())).rejects.toThrow('Missing write-distractors markup: [data-lp-option-summary="0"]');
+  await page.evaluate(() => { window.lpInstances[0].destroy(); document.querySelector('[data-lp-options]').replaceWith(...document.querySelector('[data-lp-options]').childNodes); });
+  await expect(page.evaluate(() => window.lpEnhance())).rejects.toThrow('Missing write-distractors markup: [data-lp-options]');
   await expect(page.locator('[data-lp-fallback]')).toBeVisible();
   await expect(page.locator('[data-lp-check]')).toBeHidden();
 });
@@ -740,8 +748,6 @@ test('result text escapes hostile learner input and custom tags', async ({ page 
   await page.locator('[data-lp-compare]').click();
   await expect(page.locator('[data-lp-result] img, [data-lp-result] script')).toHaveCount(0);
   await expect(page.locator('[data-lp-result]')).toContainText('<script>window.lpInjected=true</script>');
-  await expect(page.locator('[data-lp-option-summary] img, [data-lp-option-summary] script')).toHaveCount(0);
-  await expect(page.locator('[data-lp-option-summary]').nth(1)).toContainText('<script>window.lpInjected=true</script>');
   expect(await page.evaluate(() => window.lpInjected)).toBeUndefined();
 });
 
@@ -754,7 +760,7 @@ test('forced colours keeps focus rings and quiet Start over', async ({ page, bro
     expect(style.slice(0, 3)).toEqual(['3px', 'solid', '2px']); expect(style[3]).not.toBe('rgba(0, 0, 0, 0)');
   }
   await page.locator('[data-lp-compare]').click();
-  await expect(page.locator('[data-lp-option-summary]').nth(1)).toContainText('Breaks disrupt focus');
+  await expect(page.locator('[data-lp-preview="yours"] li').nth(2)).toContainText('Breaks disrupt focus');
   const colors = await page.evaluate(() => {
     const probe = document.createElement('span'); document.body.append(probe);
     probe.style.color = 'ButtonText'; const text = getComputedStyle(probe).color;

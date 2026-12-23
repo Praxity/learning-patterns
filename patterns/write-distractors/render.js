@@ -18,8 +18,7 @@ export function renderQuestionPreview(content, strings, options, { author = fals
           <span class="lp-choice-key" aria-hidden="true" data-lp-preview-key>${html(optionKey(index), lang)}</span>
           <div class="lp-write-distractors-option-content">
             <span data-lp-option-text>${html(item.text, lang)}</span>
-            ${'misconception' in item ? `<p class="lp-small">${html(strings.targets.replaceAll('{target}', targetOf(content, item)), lang)}</p>` : ''}${matches[index - 1] ? `
-            <p class="lp-small">${html(strings.match, lang)}</p>` : ''}
+            ${'misconception' in item ? `<p class="lp-small">${html((matches[index - 1] ? strings.targetsShared : strings.targets).replaceAll('{target}', targetOf(content, item)), lang)}</p>` : ''}
           </div>
           ${right ? renderChoiceMark('correct', strings.correctAnswer, lang) : ''}
         </li>`;
@@ -38,11 +37,10 @@ export function render(content, strings, { id, lang }) {
     const prefix = `${id}-option-${index}`;
     /** @param {string} field */
     const fieldId = field => html(`${prefix}-${field}`);
-    return `<div class="lp-write-distractors-builder lp-section">
-  <fieldset class="lp-write-distractors-option" data-lp-option>
+    return `<fieldset class="lp-write-distractors-option" data-lp-option>
     <legend class="lp-run-in" id="${fieldId('legend')}">${html(strings.option.replaceAll('{key}', optionKey(index + 1)), lang)}</legend>
     <div>
-    <textarea class="lp-input" id="${fieldId('text')}" data-lp-text rows="3" aria-labelledby="${fieldId('legend')}" aria-describedby="${fieldId('text-error')}"></textarea>
+    <textarea class="lp-input" id="${fieldId('text')}" data-lp-text rows="2" aria-labelledby="${fieldId('legend')}" aria-describedby="${fieldId('text-error')}"></textarea>
     <p class="lp-error-text" id="${fieldId('text-error')}" data-lp-text-error hidden></p>
     </div>
     <div>
@@ -59,9 +57,7 @@ export function render(content, strings, { id, lang }) {
       <input class="lp-input" id="${fieldId('custom')}" data-lp-custom type="text" aria-describedby="${fieldId('custom-error')}">
       <p class="lp-error-text" id="${fieldId('custom-error')}" data-lp-custom-error hidden></p>
     </div>
-  </fieldset>
-  <div class="lp-choice lp-write-distractors-preview-row" data-lp-option-summary="${index}" hidden></div>
-  </div>`;
+  </fieldset>`;
   }).join('\n  ');
   return `<section class="lp lp-write-distractors" data-lp-pattern="write-distractors" lang="${html(lang)}">
   <header class="lp-scene" data-lp-scene>
@@ -98,7 +94,9 @@ export function render(content, strings, { id, lang }) {
   </div>
   <div class="lp-section lp-reveal" data-lp-flow hidden>
     <h3 class="lp-run-in" id="${html(id)}-write-heading" data-lp-write-heading tabindex="-1">${html(content.count === 1 ? strings.writeOne : strings.write.replaceAll('{count}', [strings.two, strings.three, strings.four, strings.five][content.count - 2] ?? String(content.count)), lang)}</h3>
-    ${fields}
+    <div class="lp-write-distractors-options" data-lp-options>
+  ${fields}
+    </div>
     <div class="lp-actions">
       <button class="lp-button" type="button" data-lp-compare>${html(strings.compare, lang)}</button>
     </div>

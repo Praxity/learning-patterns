@@ -25,7 +25,7 @@ export namespace strings {
         let custom: string;
         let compare: string;
         let targets: string;
-        let match: string;
+        let targetsShared: string;
         let wording: string;
         let empty: string;
         let longText: string;
@@ -92,8 +92,8 @@ export namespace strings {
         export { compare_1 as compare };
         let targets_1: string;
         export { targets_1 as targets };
-        let match_1: string;
-        export { match_1 as match };
+        let targetsShared_1: string;
+        export { targetsShared_1 as targetsShared };
         let wording_1: string;
         export { wording_1 as wording };
         let empty_1: string;

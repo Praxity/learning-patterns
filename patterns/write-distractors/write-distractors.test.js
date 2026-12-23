@@ -237,7 +237,8 @@ test('render uses the shared frame, text roles, sectioned fields and quiet Start
   assert.match(output, /<h2 class="lp-scene-title">How do short breaks affect/);
   assert.match(output, /<p class="lp-run-in lp-met">Correct answer<\/p>/);
   assert.match(output, /data-lp-write-heading[^>]*>Write two wrong options\. Name the mistaken idea behind each\.<\/h3>/);
-  assert.equal((output.match(/class="lp-write-distractors-builder lp-section"/g) || []).length, 2);
+  assert.match(output, /<div class="lp-write-distractors-options" data-lp-options>\s*<fieldset/);
+  assert.equal((output.match(/<fieldset class="lp-write-distractors-option"/g) || []).length, 2);
   assert.equal((output.match(/<legend class="lp-run-in"[^>]*>Wrong option/g) || []).length, 2);
   assert.equal((output.match(/class="lp-input"/g) || []).length, 6);
   assert.equal((output.match(/class="lp-error-text"/g) || []).length, 7);
@@ -290,6 +291,6 @@ test('a learner option is never marked as correct, even when its idea matches th
   const markup = renderQuestionPreview(content, strings.en, [option('Wrong answer 1')], { matches: [true] });
   assert.equal(markup.split('data-lp-mark="correct"').length - 1, 1);
   assert.ok(markup.indexOf('data-lp-mark="correct"') < markup.indexOf('Wrong answer 1'));
-  assert.match(markup, /The author used this idea too\./);
-  assert.doesNotMatch(renderQuestionPreview(content, strings.en, [option('Wrong answer 1')], { matches: [false] }), /used this idea/);
+  assert.match(markup, /<p class="lp-small">Same idea as the author: [^<]+<\/p>/);
+  assert.doesNotMatch(renderQuestionPreview(content, strings.en, [option('Wrong answer 1')], { matches: [false] }), /Same idea/);
 });

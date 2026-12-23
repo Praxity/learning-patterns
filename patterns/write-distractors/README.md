@@ -28,7 +28,7 @@ Write the correct answer, misconception labels and plausible wrong options for c
 
 1. The learner answers a question from memory, selects "Check my answer" to see the right answer, then says whether theirs was right. That choice isn't scored.
 2. They write the requested wrong options and name the mistaken idea behind each, from a list, or choose "Something else" and describe it.
-3. "Compare with the author's" puts the author's wrong options next to theirs. A line says when the author used the same idea, and a summary counts matching and extra ideas. The pattern compares the ideas only, so it tells learners to judge their own wording and never marks their options as right.
+3. "Compare with the author's" puts the author's wrong options next to theirs. Theirs move into the comparison, so each shows once. "Same idea as the author" marks an idea the author used too, and a summary counts matching and extra ideas. The pattern compares the ideas only, so it tells learners to judge their own wording and never marks their options as right.
 4. "Start over" clears their work.
 
 ## Write this in .prax
@@ -175,7 +175,7 @@ Wrong-option and custom-label fields also keep oversized drafts. Compare shows l
 - Each wrong option has a fieldset. Its legend names the option's letter and labels its answer field. Error messages name options by that letter. Other fields have visible labels. Errors link to their fields.
 - Checking announces the right answer and keeps focus on Check my answer. Choosing Yes or Not quite focuses the next heading.
 - An invalid comparison focuses the first error and announces how many fields need fixing. A valid comparison keeps focus on the submit button and announces the matching-label count.
-- After comparison, each wrong option shows a summary you can read but cannot edit. It includes the full misconception label. Start over focuses Your answer.
+- After comparison, the fields are hidden. Each wrong option appears once, under Your options, as text with its full misconception label. Start over focuses Your answer.
 
 ## Adapt it with your agent
 
