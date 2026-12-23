@@ -68,6 +68,9 @@ test('on a small phone at 200% text, option text uses the space under the box an
   expect(new Set((await lines()).map(({ hyphens }) => hyphens))).toEqual(new Set(['manual']));
   await open(page, 'hint-ladder', 'en', 200);
   expect(new Set((await lines()).map(({ hyphens }) => hyphens))).toEqual(new Set(['auto']));
+  await page.setViewportSize({ width: 430, height: 800 });
+  expect(new Set((await lines()).map(({ hyphens }) => hyphens))).toEqual(new Set(['auto']));
+  await page.setViewportSize({ width: 320, height: 800 });
   await page.addStyleTag({ content: '.lp-choice { hyphens: manual !important; -webkit-hyphens: manual !important; }' });
   const shown = await lines();
   expect(shown.map(({ text }) => text)).toContain('Wednesday');

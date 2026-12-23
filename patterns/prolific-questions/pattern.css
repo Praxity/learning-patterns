@@ -27,7 +27,7 @@
 }
 @media (forced-colors: active) {
   .lp-prolific-questions-fact .lp-choice { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--lp-gap-hint) var(--lp-gap-label); }
-  .lp-prolific-questions-fact .lp-choice > input { position: static; inset: auto; inline-size: auto; block-size: auto; }
+  .lp-prolific-questions-fact .lp-choice > input { position: static; inset: auto; margin: 0; inline-size: auto; block-size: auto; }
   .lp-prolific-questions-fact .lp-choice > span:not(.lp-choice-mark) { flex: 1; }
   .lp-prolific-questions-fact .lp-choice-mark { flex-basis: 100%; }
 }
