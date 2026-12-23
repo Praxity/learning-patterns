@@ -33,6 +33,11 @@ async function answer(page, c, id) {
   await panel(page, c).locator('[data-lp-check]').click();
   await expect(feedback(page, c)).toBeFocused();
 }
+const scrollStopped = page => page.evaluate(() => new Promise(done => {
+  let last = scrollY, still = 0;
+  const tick = () => { still = scrollY === last ? still + 1 : 0; last = scrollY; if (still > 10) done(); else requestAnimationFrame(tick); };
+  tick();
+}));
 async function answerAll(page, picks) {
   for (const [c, id] of picks.entries()) {
     await answer(page, c, id);
@@ -306,6 +311,7 @@ test('at 390px Next case shows the whole new case, heading to Check, without scr
     await page.evaluate(() => { const after = document.createElement('div'); after.style.blockSize = '1500px'; document.querySelector('main').after(after); });
     for (const [c, id] of ['ask', 'agree', 'agree'].entries()) {
       await answer(page, c, id);
+      await scrollStopped(page);
       await panel(page, c).locator('[data-lp-next]').click();
       const heading = panel(page, c + 1).locator('[data-lp-case-heading]');
       await expect(heading).toBeFocused();
@@ -320,6 +326,7 @@ test('at 390px a new case that does not fit where it lands is scrolled to the to
   await open(page, 'fr');
   await page.evaluate(() => { const after = document.createElement('div'); after.style.blockSize = '1500px'; document.querySelector('main').after(after); });
   await answer(page, 0, 'ask');
+  await scrollStopped(page);
   const next = panel(page, 0).locator('[data-lp-next]');
   await next.evaluate(button => window.scrollBy(0, button.getBoundingClientRect().top));
   await next.click();
@@ -334,6 +341,7 @@ test('at 1280px Next case leaves the page where it is when the new case fits', a
   await page.setViewportSize({ width: 1280, height: 1000 });
   await open(page);
   await answer(page, 0, 'agree');
+  await scrollStopped(page);
   const before = await page.evaluate(() => scrollY);
   await panel(page, 0).locator('[data-lp-next]').click();
   await expect(panel(page, 1).locator('[data-lp-case-heading]')).toBeFocused();
