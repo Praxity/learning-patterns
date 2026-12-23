@@ -74,8 +74,8 @@ Patterns must preserve authored meaning, host state and reading order across enh
 - `patterns/retrieval-sheet/enhance.js`, `enhance`: The destination must already be selected when assistive technology sees focus.
 - `patterns/retrieval-sheet/enhance.js`, `checkInput`: The status region speaks the error once in every browser. Firefox with NVDA ignores a new description on the focused field and Chrome speaks it as well, so the description is added only once focus leaves.
 - `patterns/retrieval-sheet/enhance.js`, `checkInput`: Native date controls may emit more than one change for the same value; leaving the error always speaks the date.
-- `patterns/retrieval-sheet/enhance.js`, `enhance`: While a year is being typed, nothing changes; leaving the field with a partial year shows the error.
-- `patterns/retrieval-sheet/enhance.js`, `checkInput`: A new date can't be past. A past date that was already saved stays, because the learner planned that sheet earlier.
+- `patterns/retrieval-sheet/enhance.js`, `enhance`: While a year is being typed, nothing changes; leaving the field with a partial year shows the error. A past date waits the same way, because typing 15 passes through day 1.
+- `patterns/retrieval-sheet/enhance.js`, `checkInput`: A new date can't be past, measured from the day it is chosen, not the day the page opened. A past date that was already saved stays, because the learner planned that sheet earlier.
 - `patterns/retrieval-sheet/logic.js`, `isPartialYear`: Whether a date field value is a year still being typed. Chrome reports each partial year as a valid date while the learner types it digit by digit (0002, 0020, 0202), so those aren't dates yet.
 - `patterns/retrieval-sheet/logic.js`, `formatDate`: Format a civil date without shifting its day when the learner changes time zones.
 - `patterns/retrieval-sheet/logic.js`, `formatShortDate`: Short weekday and date, preserving the civil day across time zones.
@@ -83,7 +83,7 @@ Patterns must preserve authored meaning, host state and reading order across enh
 - `patterns/review-prompts/enhance.js`, `enhance`: Formatting the stored civil date in UTC avoids changing its day in another time zone.
 - `patterns/review-prompts/enhance.js`, `enhance`: A host receives its own copy so it cannot mutate the current interaction.
 - `patterns/review-prompts/logic.js`, `scheduleReview`: Set midnight on the target day: the source day may have a DST gap at midnight.
-- `patterns/self-check/enhance.js`, `enhance`: Ticking a part after feedback rebuilds the result without announcing it, so the count and the list never disagree.
+- `patterns/self-check/enhance.js`, `enhance`: Ticking a part after feedback rebuilds the result around the submitted answer without announcing it, and clears the old announcement, so no count disagrees with the list.
 - `patterns/self-check/enhance.js`, `show`: Typography changes only horizontal spaces; align them without changing evidence ownership.
 - `patterns/self-check/logic.js`, `annotate`: Segment validated model text in reading order. Whole-answer parts stay in the legend. When evidence overlaps, the first span in model order owns that text.
 - `patterns/sort-by-principle/enhance.js`, `enhance`: Focus reads the feedback once, then the controls freeze. Only the final result uses the status region. Before the last case, Next case comes into view with the feedback just above it; on a narrow screen, revealing the feedback alone left the button below the fold.

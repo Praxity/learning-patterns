@@ -334,7 +334,10 @@ test('ticking a part after feedback updates its row, so the count and the list a
   await page.locator('[data-lp-show]').click();
   const included = page.locator('[data-lp-result] li[data-lp-included="true"]');
   await expect(included).toHaveCount(0);
-  await page.evaluate(() => { window.lpSpoken = 0; new MutationObserver(() => { window.lpSpoken++; }).observe(document.querySelector('.lp-visually-hidden[role="status"]'), { childList: true }); });
+  const status = page.locator('.lp-visually-hidden[role="status"]'), mine = page.locator('[data-lp-result] .lp-self-check-pane-body').first();
+  await expect(status).toHaveText('You ticked 0 of 4 parts.');
+  await page.evaluate(() => { window.lpSpoken = []; new MutationObserver(records => { for (const record of records) window.lpSpoken.push(record.target.textContent); }).observe(document.querySelector('.lp-visually-hidden[role="status"]'), { childList: true }); });
+  await page.getByRole('textbox').fill('');
   for (const box of await page.getByRole('checkbox').all()) await box.check();
   await expect(page.locator('[data-lp-meter]')).toHaveText('4 of 4');
   await expect(included).toHaveCount(4);
@@ -342,7 +345,9 @@ test('ticking a part after feedback updates its row, so the count and the list a
   await expect(page.locator('[data-lp-result] h3')).toHaveText('Compare your wording with the model answer.');
   await page.getByRole('checkbox').first().uncheck();
   await expect(included).toHaveCount(3);
-  expect(await page.evaluate(() => window.lpSpoken)).toBe(0);
+  await expect(mine).toHaveText('Draft');
+  await expect(status).toHaveText('');
+  expect(await page.evaluate(() => window.lpSpoken.filter(Boolean))).toEqual([]);
 });
 
 for (const [lang, content, included, notIncluded] of [

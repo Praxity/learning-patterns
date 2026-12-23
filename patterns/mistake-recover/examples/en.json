@@ -35,7 +35,7 @@
     "steps": [
       { "id": "invoice", "text": "Ask Harbour Signs for the invoice", "correct": true, "feedback": "The payment needs the invoice attached before anyone approves it." },
       { "id": "cancel", "text": "Cancel the payment before tonight's run", "correct": true, "stops": true, "feedback": "Only cancelling keeps this payment out of tonight's payment run." },
-      { "id": "leave", "text": "Leave the payment for Dana to review tomorrow", "correct": false, "feedback": "Tonight's payment run sends the money before Dana is back. You can cancel it now." },
+      { "id": "leave", "text": "Leave the payment for Dana to review tomorrow", "correct": false, "feedback": "Tonight's payment run sends the money before Dana is back." },
       { "id": "tell", "text": "Tell Dana the invoice is missing", "correct": true, "feedback": "Dana will know to check for the invoice next time." }
     ]
   }

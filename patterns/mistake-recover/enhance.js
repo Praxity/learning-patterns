@@ -139,8 +139,7 @@ export function enhance(root, { content, strings, state }) {
         item.boxes[0].focus();
         return;
       }
-      if (current.steps[n]?.join() === chosen.join()) return;
-      current = recover(content, current, /** @type {0 | 1} */ (n), chosen);
+      if (current.steps[n]?.join() !== chosen.join()) current = recover(content, current, /** @type {0 | 1} */ (n), chosen);
       settled(n);
     }, { signal: lifetime.signal });
   });

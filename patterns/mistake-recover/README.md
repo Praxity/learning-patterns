@@ -78,7 +78,7 @@ Authors write plain text. Rendering escapes HTML characters. Keep English and Ca
 | `steps[].text` | The step, at most 200 characters. |
 | `steps[].correct` | `true` for a step to take, `false` for one not to. Each list needs at least one of each. |
 | `steps[].stops` | `true` on exactly one correct step: the one that stops the harm, which changes the status line. |
-| `steps[].feedback` | Why, at most 300 characters. Write it so it reads right whether the step was chosen or missed. |
+| `steps[].feedback` | Why, at most 300 characters. Write it so it reads right whether the step was chosen or missed. Don't name the step with `stops` in another step's reason, because learners read those reasons before their second check. |
 | `colleague.name` | The colleague's name, used in the closing sentence, at most 60 characters. |
 
 The strings in `strings.js` speak of requests and payments. Change them along with the content for another kind of approval.
@@ -123,7 +123,7 @@ const instance = enhance(document.querySelector('[data-lp-pattern="mistake-recov
 - Each payment is a section named by its heading. Its record is a description list, one check per line.
 - Approve and Hold have the same secondary style, so neither looks like the expected answer.
 - After Approve or Hold, the two buttons go and focus moves to the payment's status line, which starts with "Status:". A screen reader reads that one line, not the whole record. Reading on reaches the recovery steps or the colleague's payment.
-- After "Check my steps", focus moves to the same status line, which now says whether the payment was cancelled or is still approved. The marked steps follow in reading order, each with its mark word and reason. The steps lock unless there is one more check. When there is, the status region announces "Change your steps, then check them one more time.", which also shows above the button and describes it. Checking the same steps again does nothing.
+- After "Check my steps", focus moves to the same status line, which now says whether the payment was cancelled or is still approved. The marked steps follow in reading order, each with its mark word and reason. The steps lock unless there is one more check. When there is, the status region announces "Change your steps, then check them one more time.", which also shows above the button and describes it. Checking the same steps again moves focus back to the status line and doesn't use up the second check.
 - After Hold, the colleague's payment appears below without scrolling, so the status line stays in view. After a check, the status line and the marked steps stay in view.
 - When the card ends, focus moves to the status line first, then the status region announces the closing sentence once.
 - Checking with no step ticked shows "Choose at least one step first." in the group, links it as part of the group's description and focuses the first step.

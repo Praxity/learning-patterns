@@ -236,7 +236,7 @@ for (const [lang, message] of [['en', 'Choose today or a later date.'], ['fr', '
     await root(page).locator('[data-lp-spacing] input[value="custom"]').check();
     const date = root(page).locator('[data-lp-date]'), error = root(page).locator('[data-lp-date-error]');
     await date.fill(''); await date.dispatchEvent('change');
-    await date.fill('2025-01-01'); await date.dispatchEvent('change');
+    await date.fill('2025-01-01'); await date.dispatchEvent('change'); await date.blur();
     await expect(error).toHaveText(message);
     await expect(date).toHaveAttribute('aria-invalid', 'true');
     await expect(root(page).locator('[data-lp-print]')).toBeDisabled();
@@ -283,6 +283,34 @@ test('typing a year digit by digit changes nothing until it has four digits, the
   await expect(date).toHaveAttribute('aria-invalid', 'true');
   await expect(root(page).getByRole('button', { name: 'Print the sheet' })).toBeDisabled();
   expect(await page.evaluate(() => window.lpAnnouncements.filter(Boolean))).toEqual(['Test yourself on November 9, 2027.', 'Choose a valid date.']);
+});
+
+test('typing a day digit by digit past an earlier day shows no error until the field is left', async ({ page }) => {
+  await open(page); await observe(page);
+  await root(page).getByRole('radio', { name: /^Another date/ }).check();
+  const date = root(page).locator('[data-lp-date]');
+  await date.focus();
+  await page.evaluate(() => { window.lpAnnouncements = []; });
+  await date.evaluate(el => { el.value = '2026-10-01'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await expect(date).not.toHaveAttribute('aria-invalid');
+  await expect(root(page).locator('time').first()).toHaveAttribute('datetime', '2026-10-13');
+  await date.evaluate(el => { el.value = '2026-10-15'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await expect(root(page).locator('time').first()).toHaveAttribute('datetime', '2026-10-15');
+  expect(await page.evaluate(() => window.lpAnnouncements.filter(Boolean))).toEqual(['Test yourself on October 15, 2026.']);
+  await date.evaluate(el => { el.value = '2026-10-01'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await date.blur();
+  await expect(root(page).locator('[data-lp-date-error]')).toHaveText('Choose today or a later date.');
+  await expect(root(page).locator('[data-lp-print]')).toBeDisabled();
+});
+
+test('a page left open past midnight refuses the day it was opened', async ({ page }) => {
+  await open(page);
+  await page.clock.runFor(30 * 60 * 1000);
+  await root(page).getByRole('radio', { name: /^Another date/ }).check();
+  const date = root(page).locator('[data-lp-date]');
+  await date.fill('2026-10-06'); await date.dispatchEvent('change'); await date.blur();
+  await expect(root(page).locator('[data-lp-date-error]')).toHaveText('Choose today or a later date.');
+  await expect(root(page).locator('time').first()).toHaveAttribute('datetime', '2026-10-13');
 });
 
 test('restores an exact saved date and side without an announcement', async ({ page }) => {

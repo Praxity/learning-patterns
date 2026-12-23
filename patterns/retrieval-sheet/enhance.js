@@ -127,10 +127,11 @@ export function enhance(root, { content, strings, state }) {
       if (target) { select(target.side); target.tab.focus(); }
     });
   }
+  function pastInput() { return input.value !== current.date && isPastDate(input.value, new Date()); }
   function checkInput() {
     if (customField.hidden) return;
     const problem = !isDate(input.value) || isPartialYear(input.value) ? strings.dateError
-      : input.value !== current.date && isPastDate(input.value, today) ? strings.pastDate : '';
+      : pastInput() ? strings.pastDate : '';
     if (problem) {
       const message = frenchTypography(problem, root.lang);
       setChoiceDate(custom, '');
@@ -146,9 +147,9 @@ export function enhance(root, { content, strings, state }) {
     setChoiceDate(custom, formatShortDate(input.value, root.lang));
     changeDate(input.value, recovered);
   }
-  listen(input, 'change', () => { if (!(isPartialYear(input.value) && root.ownerDocument.activeElement === input)) checkInput(); });
+  listen(input, 'change', () => { if (!((isPartialYear(input.value) || pastInput()) && root.ownerDocument.activeElement === input)) checkInput(); });
   listen(input, 'blur', () => {
-    if (isPartialYear(input.value)) checkInput();
+    if (isPartialYear(input.value) || pastInput()) checkInput();
     if (!error.hidden) input.setAttribute('aria-describedby', error.id);
   });
   listen(print, 'click', () => {

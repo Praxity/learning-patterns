@@ -155,8 +155,8 @@ test('leaving out Cancel keeps the ticks for one more check, by keyboard, and ad
   await expect(first.locator('input:disabled')).toHaveCount(0);
   await expect(page.locator('[data-lp-result]')).toBeHidden();
   await check.click();
+  await expect(line(page, 0)).toBeFocused();
   expect(await saved(page)).toEqual({ decision: 'approve', steps: [['call'], null] });
-  await line(page, 0).focus();
   await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
   await expect(first.locator('input[value="call"]')).toBeFocused();
   await expect(first.locator('input[value="call"]')).toBeChecked();
