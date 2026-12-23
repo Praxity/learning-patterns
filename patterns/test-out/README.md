@@ -28,7 +28,7 @@ Write one or two questions per section. Advanced questions must test any prerequ
 1. The learner reads the course outline and selects "Start the questions".
 2. They answer one question at a time, moving with "Next" and "Back". A counter shows the question number and its section.
 3. "Check my answers" gives a course plan that marks each section "Can skip" or "To take".
-4. "Review answers" shows the marks, with correct answers and explanations for missed questions.
+4. "Review answers" shows the marks and the explanation for every question, with the correct answer for the ones they missed.
 5. "Start over" clears the answers and returns to the outline.
 
 ## Evidence
@@ -65,7 +65,7 @@ Authors write plain text. Rendering escapes HTML characters. Keep English and Qu
 | `questions[].options[].id` | Unique within the question. Letters, digits, underscores or hyphens. |
 | `questions[].options[].text` | Choice label. |
 | `questions[].correct` | Id of the correct option. |
-| `questions[].explanation` | Answer explanation after a wrong answer and in native Answers. Does not explain prerequisite credit. |
+| `questions[].explanation` | Reason for the correct answer. Shown after every answer, right or wrong, and in native Answers. Does not explain prerequisite credit. |
 
 `validateContent` rejects unknown fields, blank text, duplicate ids, bad references and cyclic prerequisites. The schema describes local fields. Its `x-uniqueBy`, `x-acyclicReferences`, `x-sectionReference`, `x-sectionQuestions` and `x-optionReference` annotations need `validateContent`. Ordinary schema validators do not enforce them.
 

@@ -27,7 +27,7 @@ Hosts can restyle controls, and browsers expose focus and live-region changes di
 - `lib/focus-after-layout.js`, `focusAfterLayout`: Let the browser expose newly visible content before moving screen-reader focus.
 - `lib/html.js`, `escapeHtml`: Escape plain text for HTML text nodes and quoted attributes. Set literal for code, identifiers or text already formatted in context.
 - `lib/html.js`, `format`: Keep the extra guillemet spacing rule in `format`: the preceding punctuation rule skips a guillemet after semicolon, exclamation mark or question mark, so a question inside « » needs a separate rule.
-- `lib/lock.js`, `lock`: Freeze answer controls, preserving kept controls and authored Try again. After layout, move lost focus to Try again or a fallback before freezing the focused control. Preserve focus moved by the caller, and choose Try again after the caller can unhide it.
+- `lib/lock.js`, `lock`: Freeze answer controls, preserving kept controls and the button marked `data-lp-try-again`, whose label is Start over or Try again. After layout, move lost focus to that button or a fallback before freezing the focused control. Preserve focus moved by the caller, and choose that button after the caller can unhide it.
 - `lib/lock.js`, `lock`: Use the normalized input type, including an omitted or invalid type's text fallback.
 - `lib/lock.js`, `frame`: Locking must finish even if focus moved elsewhere or the target disappeared.
 - `lib/notice-ui.js`, `renderDataNotice`: Older configs and the offline demo carry only dataNotice.

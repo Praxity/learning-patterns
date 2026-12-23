@@ -3,6 +3,7 @@
   "question": "What share of those 400 tickets was about each topic?",
   "resultTitle": "What last month's 400 tickets were about",
   "optionHeading": "Topic",
+  "explanation": "The people who use this app are paid monthly and open it only to see their pay. In between, they forget their password or where to find things. That's why sign-in problems and how-to questions made up 65% of the tickets.",
   "source": "Support desk ticket log, last month.",
   "total": 100,
   "unit": "%",

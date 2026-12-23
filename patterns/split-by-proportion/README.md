@@ -23,15 +23,15 @@ Split a fixed total across two to six options by moving dividers on one bar. Com
 
 ## Before you use it
 
-Write two to six options, a heading for them, and the real split with its source. Give enough context for an informed estimate. Choose the total, unit, step and how far off still counts as close.
+Write two to six options, a heading for them, and the real split with the reason for it and its source. Give enough context for an informed estimate. Choose the total, unit, step and how far off still counts as close.
 
 English summaries lowercase option labels, so avoid names and acronyms in them.
 
 ## How it works
 
 1. The learner splits a bar into parts by dragging the dividers or tapping the bar. On a keyboard, they tab to a divider and use the arrow keys, Home and End.
-2. "Check my split" shows their split and the real one in one bar, theirs on top, and a one-line summary names the largest gap.
-3. "Try again" resets the dividers to near-equal parts.
+2. "Check my split" shows their split and the real one in one bar, theirs on top. The reason for the real split and its source follow, and a one-line summary names the largest gap.
+3. "Start over" resets the dividers to near-equal parts.
 
 ## Evidence
 
@@ -41,7 +41,7 @@ This pattern makes a learner's estimate visible before revealing the answer. It 
 
 Follows the shared baseline in the root README.
 
-Name every option and give the real values and source. Without JavaScript, learners can read the question and labels, then open a table of real values and the source.
+Name every option and give the real values and source. Without JavaScript, learners can read the question and labels, then open a table of real values, the reason and the source.
 
 ## Content fields
 
@@ -54,6 +54,7 @@ All text is plain text and escaped on render. Keep English and Canadian French e
 | `question` | Card heading inside the task legend, at most 400 characters. |
 | `resultTitle` | Heading above the comparison, at most 120 characters. |
 | `optionHeading` | Required option-column heading for both tables, at most 60 characters. |
+| `explanation` | Optional reason for the real split, at most 1,500 characters. Shown after every check and in the answer list. |
 | `source` | Source of the real split, at most 1,500 characters. |
 | `total` | Positive finite total in the chosen unit. |
 | `unit` | Unit suffix, at most 40 characters. `%` attaches to the number in English. Other units follow a nonbreaking space. |
@@ -83,7 +84,7 @@ All text is plain text and escaped on render. Keep English and Canadian French e
 
 Divider arrays contain one fewer value than options. Use validated content and valid positions with `shares` and `moveDivider`. A successful move counts as touched even if later moves return to the starting split.
 
-Optional host `state: { read, write }` stores `{ dividers, touched, shown }`. Moves, check and Try again write state. Invalid saved values are ignored. State errors propagate. Repeated enhancement returns the same instance; `destroy()` removes listeners, cancels pending focus, unlocks controls and restores the no-JavaScript answer disclosure without rebuilding the DOM.
+Optional host `state: { read, write }` stores `{ dividers, touched, shown }`. Moves, check and Start over write state. Invalid saved values are ignored. State errors propagate. Repeated enhancement returns the same instance; `destroy()` removes listeners, cancels pending focus, unlocks controls and restores the no-JavaScript answer disclosure without rebuilding the DOM.
 
 ## Use it
 
@@ -109,11 +110,11 @@ Every divider is a native, labelled range input. Its value text names the adjace
 
 The layout wraps at 320px. Forced colours retain segment boundaries, letters and the focus ring. Reveals are immediate; the shared reveal helper respects reduced motion when scrolling.
 
-Without JavaScript, the question, context and option labels remain visible so learners can form an estimate. Learners can open "Compare with the real split" for a table of all real values and the source. Interactive controls and starting shares stay hidden.
+Without JavaScript, the question, context and option labels remain visible so learners can form an estimate. Learners can open "Compare with the real split" for a table of all real values, the reason and the source. Interactive controls and starting shares stay hidden.
 
 ## Adapt it with your agent
 
-> Adapt the examples to [topic] for [audience]. Keep the content fields and two to six options. Cite the source of the real split. Choose a total, unit, step and close threshold that fit the task. Keep every real share nonnegative and the sum equal to the total. Write English and Canadian French together using vous. Preserve divider pushing, tap and keyboard access, the no-JavaScript answer table, one status region, saved state and reflow.
+> Adapt the examples to [topic] for [audience]. Keep the content fields and two to six options. Explain why the real split is what it is, and cite its source. Choose a total, unit, step and close threshold that fit the task. Keep every real share nonnegative and the sum equal to the total. Write English and Canadian French together using vous. Preserve divider pushing, tap and keyboard access, the no-JavaScript answer table, one status region, saved state and reflow.
 
 ## Related patterns
 

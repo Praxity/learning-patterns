@@ -27,7 +27,7 @@ Set points for right, wrong and unknown answers. Write the correct answer and an
 
 1. The learner answers each question or chooses "I don't know". The scoring rule sits above the questions.
 2. If any are blank, "Check my answers" asks them to finish.
-3. Each answer gets a mark. Wrong answers and "I don't know" also show the correct answer and an explanation.
+3. Each answer gets a mark, and its explanation appears whether it was right or wrong. Wrong answers and "I don't know" also show the correct answer.
 4. The score appears, with links back to the questions they got wrong or didn't know.
 5. "Start over" clears everything.
 
@@ -119,7 +119,7 @@ Content is plain text. Rendering escapes HTML characters.
 | `questions[].options[].id` | Id using letters, digits, underscores or hyphens. `dont-know` is reserved. |
 | `questions[].options[].text` | Option label. |
 | `questions[].correct` | Id of an option in this question. |
-| `questions[].explanation` | Explanation for wrong or unknown answers, also shown without JavaScript. |
+| `questions[].explanation` | Reason for the correct answer. Shown after every answer, right or wrong, and without JavaScript. |
 | `points.right`, `points.wrong`, `points.unknown` | Authored finite numbers, including fractions or negative values. |
 
 `validateContent` rejects unknown fields, empty strings, duplicate ids and invalid correct-option references. Whitespace-only strings are allowed. It supplies the cross-field checks that ordinary JSON Schema tools need, recorded as `x-uniqueBy` and `x-optionReference`.
@@ -178,7 +178,7 @@ Question numbers are captions inside each legend. "I don't know" is last, after 
 
 ## Adapt it with your agent
 
-> Rewrite the dont-know examples for [topic] and [audience]. Keep `{ title, questions: [{ id, text, options: [{ id, text }], correct, explanation }], points: { right, wrong, unknown } }`. Use descriptive unique option ids and valid correct-option references. Reserve `dont-know` for the uncertainty option. Explain wrong and unknown answers. Keep English and Québec French together; use vous in French. A model may only choose authored messages. Follow the pattern contract, including state, accessibility and CSS tokens. Update tests and show both languages for review. Keep the limits on untested scoring and penalties.
+> Rewrite the dont-know examples for [topic] and [audience]. Keep `{ title, questions: [{ id, text, options: [{ id, text }], correct, explanation }], points: { right, wrong, unknown } }`. Use descriptive unique option ids and valid correct-option references. Reserve `dont-know` for the uncertainty option. Explain why the correct answer is right, for learners who got it right as well as those who missed it. Keep English and Québec French together; use vous in French. A model may only choose authored messages. Follow the pattern contract, including state, accessibility and CSS tokens. Update tests and show both languages for review. Keep the limits on untested scoring and penalties.
 
 ## Related patterns
 

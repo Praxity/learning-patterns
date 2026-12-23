@@ -20,7 +20,8 @@
           "question": { "type": "string", "minLength": 1, "maxLength": 400, "pattern": "\\S" },
           "unit": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "\\S" },
           "answer": { "type": "number", "minimum": 1, "maximum": 1e12 },
-          "source": { "type": "string", "minLength": 1, "maxLength": 1500, "pattern": "\\S" }
+          "source": { "type": "string", "minLength": 1, "maxLength": 1500, "pattern": "\\S" },
+          "explanation": { "type": "string", "minLength": 1, "maxLength": 1500, "pattern": "\\S" }
         }
       }
     }

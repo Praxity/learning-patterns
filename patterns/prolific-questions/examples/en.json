@@ -23,54 +23,144 @@
   ],
   "cases": [
     [
-      "Ana has low vision from glaucoma.",
-      "Ana can't read standard-size print.",
-      "Ana can't sit the paper-only licensing exam her job requires."
+      {
+        "text": "Ana has low vision from glaucoma.",
+        "explanation": "Glaucoma damages the optic nerve, so this describes how part of Ana's body works."
+      },
+      {
+        "text": "Ana can't read standard-size print.",
+        "explanation": "Reading print is a task, and this says what Ana can't do."
+      },
+      {
+        "text": "Ana can't sit the paper-only licensing exam her job requires.",
+        "explanation": "Ana needs the exam for her job. A paper-only format shuts her out of part of working life."
+      }
     ],
     [
-      "Ben has profound hearing loss in both ears.",
-      "Ben can't follow speech on a phone call.",
-      "Ben is left out of his team's weekly phone meetings."
+      {
+        "text": "Ben has profound hearing loss in both ears.",
+        "explanation": "Hearing is a function of the body, and Ben's works very little."
+      },
+      {
+        "text": "Ben can't follow speech on a phone call.",
+        "explanation": "Following speech on the phone is a task, and Ben can't do it."
+      },
+      {
+        "text": "Ben is left out of his team's weekly phone meetings.",
+        "explanation": "Team meetings are part of working life, and Ben is left out of them."
+      }
     ],
     [
-      "Chloe's finger joints are stiff and painful from rheumatoid arthritis.",
-      "Chloe can't grip and lift heavy boxes.",
-      "Chloe gave up volunteering at the food bank, where the work is packing boxes."
+      {
+        "text": "Chloe's finger joints are stiff and painful from rheumatoid arthritis.",
+        "explanation": "Stiff, painful joints are a problem in part of the body."
+      },
+      {
+        "text": "Chloe can't grip and lift heavy boxes.",
+        "explanation": "Gripping and lifting are actions, and this says what Chloe can't do with her hands."
+      },
+      {
+        "text": "Chloe gave up volunteering at the food bank, where the work is packing boxes.",
+        "explanation": "Volunteering is a way to take part in community life, and Chloe had to give it up."
+      }
     ],
     [
-      "Emi has dyslexia, which affects how her brain processes written words.",
-      "Emi reads long documents much more slowly than most people.",
-      "Emi misses out on promotion because the assessment is a timed written test."
+      {
+        "text": "Emi has dyslexia, which affects how her brain processes written words.",
+        "explanation": "Processing written words is a function of the mind, and dyslexia affects it."
+      },
+      {
+        "text": "Emi reads long documents much more slowly than most people.",
+        "explanation": "Reading a long document is a task, and it takes Emi much longer."
+      },
+      {
+        "text": "Emi misses out on promotion because the assessment is a timed written test.",
+        "explanation": "Promotion is part of working life, and the format of the test keeps Emi from it."
+      }
     ],
     [
-      "Farid has seizures that medication doesn't fully control.",
-      "Farid can't drive safely, because a seizure can come without warning.",
-      "Farid can't take the field sales job he was offered, which needs a driving licence."
+      {
+        "text": "Farid has seizures that medication doesn't fully control.",
+        "explanation": "Seizures are a problem in how the brain works."
+      },
+      {
+        "text": "Farid can't drive safely, because a seizure can come without warning.",
+        "explanation": "Driving is a task, and Farid can't do it safely."
+      },
+      {
+        "text": "Farid can't take the field sales job he was offered, which needs a driving licence.",
+        "explanation": "Taking a job is part of working life, and Farid is kept out of this one."
+      }
     ],
     [
-      "Grace has memory loss after a brain injury.",
-      "Grace can't carry out a task with several steps unless the steps are written down.",
-      "Grace had to step down as the shift manager at her café."
+      {
+        "text": "Grace has memory loss after a brain injury.",
+        "explanation": "Memory is a function of the mind, and the injury has affected it."
+      },
+      {
+        "text": "Grace can't carry out a task with several steps unless the steps are written down.",
+        "explanation": "Carrying out a task with several steps is an activity, and Grace needs written steps to do it."
+      },
+      {
+        "text": "Grace had to step down as the shift manager at her café.",
+        "explanation": "Managing the shift was Grace's role at work, and she has lost it."
+      }
     ],
     [
-      "Hugo has a tremor in both hands from Parkinson's disease.",
-      "Hugo can't tap small targets on a touchscreen accurately.",
-      "Hugo can't buy tickets at his station, which has only touchscreen machines."
+      {
+        "text": "Hugo has a tremor in both hands from Parkinson's disease.",
+        "explanation": "A tremor is a problem in how the body controls movement."
+      },
+      {
+        "text": "Hugo can't tap small targets on a touchscreen accurately.",
+        "explanation": "Tapping a small target is an action, and Hugo has difficulty doing it accurately."
+      },
+      {
+        "text": "Hugo can't buy tickets at his station, which has only touchscreen machines.",
+        "explanation": "Travel is part of everyday life. The station sells tickets in only one way, and it shuts Hugo out."
+      }
     ],
     [
-      "Ines has chronic fatigue syndrome, which leaves her with very little energy.",
-      "Ines can't stand for more than ten minutes.",
-      "Ines can't work her shifts on the supermarket checkout, where staff stand."
+      {
+        "text": "Ines has chronic fatigue syndrome, which leaves her with very little energy.",
+        "explanation": "Very low energy is a problem in how the body works."
+      },
+      {
+        "text": "Ines can't stand for more than ten minutes.",
+        "explanation": "Standing is an action, and Ines can do it for only a short time."
+      },
+      {
+        "text": "Ines can't work her shifts on the supermarket checkout, where staff stand.",
+        "explanation": "Working her shifts is part of Ines's working life, and the way the job is set up keeps her from it."
+      }
     ],
     [
-      "Jamal has red-green colour blindness.",
-      "Jamal can't read a colour-coded map or chart.",
-      "Jamal can't train as a train driver, a job that requires full colour vision."
+      {
+        "text": "Jamal has red-green colour blindness.",
+        "explanation": "Telling colours apart is a function of the eyes, and Jamal's don't separate red from green well."
+      },
+      {
+        "text": "Jamal can't read a colour-coded map or chart.",
+        "explanation": "Reading a map or chart is a task, and Jamal can't do it when colour carries the meaning."
+      },
+      {
+        "text": "Jamal can't train as a train driver, a job that requires full colour vision.",
+        "explanation": "Training for a job is part of working life, and the vision rule keeps Jamal out of this one."
+      }
     ],
     [
-      "Kai has a stammer.",
-      "Kai has difficulty holding a phone conversation at the usual pace.",
-      "Kai is turned down for a call-centre job after a timed phone interview."
+      {
+        "text": "Kai has a stammer.",
+        "explanation": "Fluent speech is a function of the body, and a stammer affects it."
+      },
+      {
+        "text": "Kai has difficulty holding a phone conversation at the usual pace.",
+        "explanation": "Holding a conversation is an activity, and Kai has difficulty doing it at the usual pace."
+      },
+      {
+        "text": "Kai is turned down for a call-centre job after a timed phone interview.",
+        "explanation": "Getting a job is part of working life, and the timed interview keeps Kai out of this one."
+      }
     ]
   ]
 }

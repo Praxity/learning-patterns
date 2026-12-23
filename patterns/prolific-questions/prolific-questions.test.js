@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { deal, shuffle, score, feedback, validateContent, validateState } from './logic.js';
+import { deal, factOf, shuffle, score, feedback, validateContent, validateState } from './logic.js';
 import { render } from './render.js';
 import { strings } from './strings.js';
 import { escapeHtml } from '../../lib/html.js';
@@ -11,6 +11,7 @@ const french = JSON.parse(await readFile(new URL('./examples/fr.json', import.me
 const schema = JSON.parse(await readFile(new URL('./content.schema.json', import.meta.url)));
 
 function matches(value, rule, root = value) {
+  if (Array.isArray(rule.type)) return matches(value, { ...rule, type: value !== null && typeof value === 'object' ? 'object' : 'string' }, root);
   if (rule.type === 'object') {
     return value !== null && typeof value === 'object' && !Array.isArray(value)
       && rule.required.every(key => Object.hasOwn(value, key))
@@ -104,7 +105,13 @@ test('content has named definitions, a complete worked example and at least eigh
   for (const value of ['', ' ', 3, null]) {
     bad(c => { c.workedExample[0] = value; }, 'workedExample[0]');
     bad(c => { c.cases[0][0] = value; }, 'cases[0][0]');
+    bad(c => { c.cases[0][0] = { text: value, explanation: 'Why' }; }, 'cases[0][0].text');
+    bad(c => { c.cases[0][0] = { text: 'Fact', explanation: value }; }, 'cases[0][0].explanation');
   }
+  bad(c => { c.cases[0][0] = { text: 'Fact', reason: 'Why' }; }, 'cases[0][0].reason');
+  bad(c => { c.cases[0][0] = { explanation: 'Why' }; }, 'cases[0][0].text');
+  bad(c => { c.cases[0][0] = { text: 'x'.repeat(401) }; }, 'cases[0][0].text');
+  bad(c => { c.cases[0][0] = { text: 'Fact', explanation: 'x'.repeat(1501) }; }, 'cases[0][0].explanation');
   bad(c => { delete c.parts[0]; }, 'parts[0]');
   bad(c => { delete c.workedExample[0]; }, 'workedExample[0]');
   bad(c => { delete c.cases[0]; }, 'cases[0]');
@@ -219,11 +226,24 @@ test('worked example comes first, no-JS answers contain every fact and label wit
     assert.equal((markup.match(/role="status"/g) ?? []).length, 1);
     assert.match(markup, /role="status" aria-atomic="true"><\/p>/);
     const fallback = markup.match(/<details[^>]+data-lp-fallback>[\s\S]*?<\/details>/)[0];
-    for (const fact of example.cases.flat()) assert.ok(fallback.includes(escapeHtml(fact, lang)));
+    for (const fact of example.cases.flat()) {
+      assert.ok(fallback.includes(escapeHtml(fact.text, lang)));
+      assert.ok(fallback.includes(escapeHtml(fact.explanation, lang)));
+    }
     for (const part of example.parts) assert.ok(fallback.includes(escapeHtml(part.label, lang)));
     assert.ok(!fallback.includes(escapeHtml(example.context, lang)));
     assert.equal(markup.split(escapeHtml(example.context, lang)).length - 1, 1);
     if (lang === 'fr') assert.doesNotMatch(markup, /Contexte\u00a0:/);
   }
   assert.deepEqual(Object.keys(strings.en), Object.keys(strings.fr));
+});
+
+test('a fact is a string or a text with an optional reason, so older content still works', () => {
+  assert.deepEqual(factOf('Fact'), { text: 'Fact', explanation: '' });
+  assert.deepEqual(factOf({ text: 'Fact' }), { text: 'Fact', explanation: '' });
+  assert.deepEqual(factOf({ text: 'Fact', explanation: 'Why' }), { text: 'Fact', explanation: 'Why' });
+  const older = { ...content, cases: content.cases.map(facts => facts.map(fact => factOf(fact).text)) };
+  assert.doesNotThrow(() => validateContent(older));
+  assert.equal(matches(older, schema), true);
+  assert.doesNotMatch(render(older, strings.en, { id: 'older', lang: 'en' }), /undefined|\[object/);
 });

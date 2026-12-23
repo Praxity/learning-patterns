@@ -11,6 +11,7 @@ export function render(content, strings, { id, lang }) {
   const real = content.options.map(o => o.share);
   const h = (/** @type {string} */ text) => html(text, lang);
   const q = (/** @type {number} */ value) => h(quantity(value, content, lang));
+  const explanation = content.explanation ? `<p>${h(content.explanation)}</p>\n    ` : '';
   /** @param {number[]} values @param {boolean} [withText] */
   const segments = (values, withText = true) => values.map((v, i) => `<span class="lp-split-by-proportion-seg" data-opt="${i}" style="inline-size:${v / content.total * 100}%"${v === 0 ? ' hidden' : ''}>${withText ? `<span class="lp-split-by-proportion-letter">${'ABCDEF'[i]}</span><span class="lp-split-by-proportion-pct" data-lp-segment-value>${q(v)}</span>` : ''}</span>`).join('');
   /** @param {number[]} values @param {boolean} [below] */
@@ -37,7 +38,7 @@ export function render(content, strings, { id, lang }) {
   <details class="lp-details lp-section" data-lp-fallback>
     <summary>${h(strings.answers)}</summary><h3 class="lp-stem">${h(content.resultTitle)}</h3>
     <table class="lp-split-by-proportion-answer-table"><thead><tr><th scope="col">${h(content.optionHeading)}</th><th scope="col">${h(strings.real)}</th></tr></thead><tbody>${content.options.map(o => `<tr><th scope="row">${h(o.label)}</th><td>${q(o.share)}</td></tr>`).join('')}</tbody></table>
-    <p class="lp-small"><strong>${h(strings.source)}</strong> ${h(content.source)}</p>
+    ${explanation}<p class="lp-small"><strong>${h(strings.source)}</strong> ${h(content.source)}</p>
   </details>
   <div class="lp-section" data-lp-result hidden>
     <h3 class="lp-stem">${h(content.resultTitle)}</h3>
@@ -49,10 +50,10 @@ export function render(content, strings, { id, lang }) {
       <p class="lp-small" aria-hidden="true">${h(strings.real)}</p>
       <div class="lp-visually-hidden"><table class="lp-split-by-proportion-answer-table lp-split-by-proportion-table"><caption>${h(strings.caption)}</caption><thead><tr><th scope="col">${h(content.optionHeading)}</th><th scope="col">${h(strings.mine)}</th><th scope="col">${h(strings.real)}</th></tr></thead><tbody>${content.options.map(o => `<tr><th scope="row">${h(o.label)}</th><td data-lp-mine></td><td>${q(o.share)}</td></tr>`).join('')}</tbody></table></div>
     </div>
-    <p class="lp-small"><strong>${h(strings.source)}</strong> ${h(content.source)}</p>
+    ${explanation}<p class="lp-small"><strong>${h(strings.source)}</strong> ${h(content.source)}</p>
   </div>
   <p class="lp-split-by-proportion-summary" data-lp-summary hidden></p>
-  <div class="lp-actions"><button class="lp-button lp-button-quiet" type="button" data-lp-try-again hidden>${icons['arrow-back-up']}${h(strings.tryAgain)}</button></div>
+  <div class="lp-actions"><button class="lp-button lp-button-quiet" type="button" data-lp-try-again hidden>${icons.refresh}${h(strings.tryAgain)}</button></div>
   <p class="lp-visually-hidden" role="status" aria-atomic="true"></p>
 </section>`;
 }

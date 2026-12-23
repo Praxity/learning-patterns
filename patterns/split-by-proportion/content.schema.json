@@ -10,6 +10,7 @@
     "question": { "type": "string", "minLength": 1, "maxLength": 400 },
     "resultTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
     "optionHeading": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "explanation": { "type": "string", "minLength": 1, "maxLength": 1500 },
     "source": { "type": "string", "minLength": 1, "maxLength": 1500 },
     "total": { "type": "number", "exclusiveMinimum": 0 },
     "unit": { "type": "string", "minLength": 1, "maxLength": 40 },

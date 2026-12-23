@@ -1,3 +1,8 @@
+/** @param {Fact} fact */
+export function factOf(fact: Fact): {
+    text: string;
+    explanation: string;
+};
 /** @param {unknown} content @returns {asserts content is Content} */
 export function validateContent(content: unknown): asserts content is Content;
 /** @template T @param {T[]} values @param {() => number} [random] @returns {T[]} */
@@ -27,13 +32,17 @@ export type Part = {
     label: string;
     definition: string;
 };
+export type Fact = string | {
+    text: string;
+    explanation?: string;
+};
 export type Content = {
     title: string;
     context: string;
     question: string;
     parts: Part[];
     workedExample: string[];
-    cases: string[][];
+    cases: Fact[][];
 };
 export type Deck = {
     deck: number[];

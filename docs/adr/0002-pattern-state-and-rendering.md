@@ -26,6 +26,8 @@ Patterns must preserve authored meaning, host state and reading order across enh
 - `patterns/course-lookup/enhance.js`, `onClick`: Safari leaves focus on the page for an unfocusable fragment target; VoiceOver, 2026-10-29. A modified click opens another tab or window, so this page keeps its place.
 - `patterns/dont-know/enhance.js`, `show`: Explicit tabindex includes review links in WebKit's keyboard navigation on Windows.
 - `patterns/dont-know/enhance.js`, `show`: Focus already reads the score; repeating it in status would speak it twice.
+- `patterns/*/strings.js`: "Start over" always clears the learner's work and "Try again" always keeps it, so the label says what happens to it before anyone presses the button. String keys keep their names (`tryAgain`, `again`), because sites read them.
+- `patterns/draw-your-guess/logic.js`, `compare`: A guess can have the right shape and still be far from the actual values, so the summary adds a sentence when the widest gap is at least 15% of the scale. A smaller gap is hard to tell from imprecise pointing. The chart does not change.
 - `patterns/draw-your-guess/enhance.js`, `paint`: Squares go last, so a real point stays visible inside a guess that matches it.
 - `patterns/draw-your-guess/enhance.js`, `set`: Native range value changes announce themselves; the status region stays quiet here.
 - `patterns/draw-your-guess/pattern.css`, `.lp-draw-your-guess-future`: The guess columns take pointer input. Each holds its month's native range input, invisible, so keyboards and screen readers get a real slider; the ring shows on the column it sets.
@@ -67,6 +69,7 @@ Patterns must preserve authored meaning, host state and reading order across enh
 - `patterns/mistake-recover/logic.js`, `validateState`: Every saved value must have been replayed; anything left over could not have been reached.
 - `patterns/mistake-recover/pattern.css`, `.lp-mistake-recover-record dt`: A long unbroken name breaks inside its column; otherwise its min-content width widens the track past the card.
 - `patterns/mistake-recover/strings.js`, `strings`: A no-break hyphen keeps « prenez‑vous » on one line on a phone.
+- `patterns/prolific-questions/logic.js`, `factOf`: A fact is a string or a text with its explanation, so content written before explanations existed still validates.
 - `patterns/prolific-questions/enhance.js`, `onNext`: Replace fieldsets because Safari kept the old legend as the group name in VoiceOver run 2.
 - `patterns/retrieval-sheet/enhance.js`, `enhance`: Validate all required markup and read host state before changing the server sheet.
 - `patterns/retrieval-sheet/enhance.js`, `enhance`: The destination must already be selected when assistive technology sees focus.

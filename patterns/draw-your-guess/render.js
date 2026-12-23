@@ -48,7 +48,7 @@ export function render(content, strings, { id, lang }) {
   <div class="lp-section" data-lp-result hidden><h3 class="lp-stem">${text(content.resultTitle)}</h3><p><strong>${text(content.explanationLabel)}</strong> ${text(content.explanation)}</p><p class="lp-small"><strong>${text(strings.source)}</strong> ${text(content.source)}</p></div>
   <ul class="lp-visually-hidden" data-lp-comparison hidden></ul>
   <p class="lp-summary ${cls}summary" data-lp-summary hidden></p>
-  <div class="lp-actions"><button class="lp-button lp-button-quiet" type="button" data-lp-try-again hidden>${icons['arrow-back-up']}${text(strings.again)}</button></div>
+  <div class="lp-actions"><button class="lp-button lp-button-quiet" type="button" data-lp-try-again hidden>${icons.refresh}${text(strings.again)}</button></div>
   <p class="lp-visually-hidden" role="status" aria-atomic="true"></p>
 </section>`;
 }
