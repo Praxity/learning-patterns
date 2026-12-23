@@ -39,6 +39,15 @@ const measure = rows => rows.filter(row => row.getClientRects().length).map(row 
   return { offset: optical - (box.top + box.height / 2), width: box.width, height: box.height, spill: Math.max(row.scrollWidth - row.clientWidth, line.right - rowBox.right) };
 });
 
+test('option text is hyphenated only where the card is narrow for its text', async ({ page }) => {
+  const hyphens = () => page.locator('.lp-choice').first().evaluate(row => getComputedStyle(row).hyphens);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await open(page, 'hint-ladder', 'en', 100);
+  expect(await hyphens()).toBe('manual');
+  await open(page, 'hint-ladder', 'en', 200);
+  expect(await hyphens()).toBe('auto');
+});
+
 for (const { kind, name, size } of ROWS) for (const lang of ['en', 'fr']) for (const percent of [100, 150, 200]) {
   test(`${kind}: centred on the first line and sized with the text at ${percent}% (${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
