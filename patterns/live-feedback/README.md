@@ -11,6 +11,8 @@ learners: not tried
 
 Write three actions to become more assertive at work. A checklist updates when you pause. The decision model selects authored feedback to help you revise.
 
+The AI check only knows this sample's topic, becoming more assertive at work. For another topic, leave the AI off (omit `ask`). Learners then tick a checklist of four criteria you write.
+
 ## Use it when
 
 - Learners write short answers that can be checked against a few clear criteria, and need feedback while they write.

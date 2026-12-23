@@ -11,6 +11,8 @@ learners: not tried
 
 Answer a study question. Compare your reasoning with the feedback and model answer.
 
+The AI check only knows this sample's topic, study habits. For another topic, leave the AI off (omit `ask`). Learners then compare their answer with your model answer and a checklist of four misconceptions you write.
+
 ## Use it when
 
 - A short written answer can reveal a mistaken belief, and learners need feedback on their reasoning.

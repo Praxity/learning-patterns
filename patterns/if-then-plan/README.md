@@ -35,6 +35,8 @@ Write a setup of two short sentences: the situation, then the goal. Then write t
 
 The calendar file is made in the learner's browser, and the pattern sends nothing anywhere.
 
+The demo loses the plan when the tab closes, unless the learner has downloaded the calendar file. In your course, have your developer save the plan through `state`, described under Logic.
+
 ## How it works
 
 1. The learner reads the situation and the goal, then chooses a moment from a list that completes "When…".

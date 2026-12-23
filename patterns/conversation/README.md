@@ -11,6 +11,8 @@ learners: not tried
 
 You changed a work plan without asking Michel. Practise answering him in two rounds.
 
+The AI only knows this sample's scenario, answering Michel after changing a work plan. For another scenario, leave the AI off (omit `ask`). Learners then choose from five replies you write, and each leads to a response you write.
+
 ## Use it when
 
 - Learners need to practise a difficult conversation where each reply changes how the other person responds.

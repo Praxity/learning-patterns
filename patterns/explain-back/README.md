@@ -11,6 +11,8 @@ learners: not tried
 
 Explain a lesson in your own words and check which key ideas you included.
 
+The AI check only knows this sample's topic, taking a time-out instead of stonewalling. For another topic, leave the AI off (omit `ask`). Learners then compare their explanation with a checklist of three ideas and a model answer you write.
+
 ## Use it when
 
 - Learners have read a short text and need to put its key ideas in their own words.

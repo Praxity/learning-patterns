@@ -11,6 +11,8 @@ learners: not tried
 
 Reflect on practising assertiveness this week. Save your entry in your tab or ask for one optional question.
 
+The AI only knows this sample's topic, practising assertiveness. For another topic, leave the AI off (omit `ask`). Learners then see all four questions you write, with your support text below them.
+
 ## Use it when
 
 - Learners reflect on what they tried, and their entries stay too vague to learn from.

@@ -97,7 +97,7 @@ See the [Studio grammar reference](https://github.com/Praxity/studio/blob/389ba9
 
 Adults checked their recall against a list of key ideas. They judged their learning more accurately and did better on a later test ([Rawson, O'Neil and Dunlosky, 2011](https://doi.org/10.1037/a0024749)). Seeing the correct answer made middle school students less sure of their wrong answers ([Lipko et al., 2009](https://doi.org/10.1037/a0017599)).
 
-Self-assessment against clear criteria helps learners improve drafts. It is not meant for grading ([Andrade and Valtcheva, 2009](https://doi.org/10.1080/00405840802577544)). A meta-analysis of 175 studies found that it improved academic performance ([Yan et al., 2022](https://doi.org/10.1016/j.edurev.2022.100484)).
+Self-assessment against clear criteria helps learners improve drafts. It is not meant for grading ([Andrade and Valtcheva, 2009](https://doi.org/10.1080/00405840802577544)). A meta-analysis of 175 studies of self-assessment and peer assessment found that each was linked to better academic performance ([Yan et al., 2022](https://doi.org/10.1016/j.edurev.2022.100484)).
 
 Explanations helped more than right-or-wrong feedback in computer-based learning ([Van der Kleij, Feskens and Eggen, 2015](https://doi.org/10.3102/0034654314564881)), so each missing part has a hint. The model appears after an attempt. Easy access to answers can raise practice scores without lasting learning ([Bastani et al., 2025](https://doi.org/10.1073/pnas.2422633122)).
 
