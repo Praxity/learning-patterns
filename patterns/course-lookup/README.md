@@ -11,6 +11,8 @@ learners: not tried
 
 Ask about Assertive at work. The decision model picks an authored answer or a section of the course. It writes no answers.
 
+The AI only knows this sample's course, Assertive at work. For another course, leave the AI off or have a developer change and test its checks on the server. With the AI off, learners can't type a question. They read a list of eight questions and answers, or an outline of six sections. You write the list or the outline, and the two sample entries under "Questions from learners". To turn the AI off, leave out the `ask` option described under Use it, and reword `fallback` in `strings.js`, which tells learners that the automatic feature is unavailable.
+
 ## Use it when
 
 - Learners need to find answers in the course's own material, and that material is small and stable.
@@ -30,13 +32,13 @@ It needs a server running a model. Without JavaScript, or when lookup fails, the
 2. An FAQ lookup shows the closest authored answer. A section lookup links the closest course section. When two match about equally well, both appear.
 3. When nothing matches, the learner can select "Ask the instructor". The question joins the list "Questions from learners", where it shows as "Waiting for an answer".
 
-Without JavaScript, or when lookup fails, the page shows that lookup's full FAQ or outline. Learners can still ask the instructor when lookup fails.
+Without JavaScript, or when lookup fails, the page shows that lookup's full FAQ or outline. Learners can't use "Ask the instructor" then, or when the AI is off.
 
 ## Evidence
 
 FAQs can give people a direct route to common answers. They need real user questions and readable lists. The mock questions here illustrate the format; they did not come from learner research ([Nielsen Norman Group, 2014](https://www.nngroup.com/articles/faqs-deliver-value/)).
 
-Help-seeking research distinguishes seeking help to understand from seeking an answer to finish quickly. Perceived emphasis on mastery was associated with more help-seeking in two studies of college classes ([Karabenick, 2004](https://doi.org/10.1037/0022-0663.96.3.569)). This supports treating questions as part of learning. It does not test instant lookup or this list of questions.
+Help-seeking research distinguishes seeking help to understand from seeking an answer to finish quickly. Perceived emphasis on mastery was associated with more help-seeking in a study of 852 college students in 13 psychology classes ([Karabenick, 2004](https://doi.org/10.1037/0022-0663.96.3.569)). This supports treating questions as part of learning. It does not test instant lookup or this list of questions.
 
 [Dhakal et al., CHI 2018](https://doi.org/10.1145/3173574.3174220) measured a mean inter-key interval of 239 ms, and over 480 ms for slow typists, in a transcription task. [Nielsen, 1993](https://www.nngroup.com/articles/response-times-3-important-limits/) identifies about one second as the limit for uninterrupted flow. These inform the adaptive wait. They do not establish the multiplier, sample window or cap. Network time adds to the wait.
 
