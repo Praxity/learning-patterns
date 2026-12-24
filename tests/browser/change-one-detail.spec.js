@@ -38,7 +38,7 @@ async function mount(page, content, { lang = 'en', state } = {}) {
   }, { content, lang, state });
 }
 
-test('keyboard journey: error, three locked decisions, one closing announcement and Start over', async ({ page }) => {
+test('keyboard journey: error, three locked decisions, the closing message read with the feedback and Start over', async ({ page }) => {
   await open(page); await observe(page);
   const rounds = page.locator('[data-lp-round]');
   await expect(rounds).toHaveCount(3);
@@ -90,6 +90,7 @@ test('keyboard journey: error, three locked decisions, one closing announcement 
   await page.keyboard.press('Space'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
   await expect(feedback(2)).toBeFocused();
   await expect(feedback(2)).toHaveText(`Correct. This detail doesn't change the answer. ${english.changes[1].explanation} You got 2 of 3 right. ${english.rule}`);
+  expect(await feedback(2).locator('[data-lp-focus-message]').evaluate(note => note.textContent)).toBe(`\u00a0You got 2 of 3 right. ${english.rule}`);
   const result = page.locator('[data-lp-result]');
   await expect(result).toBeVisible();
   await expect(result.locator('[data-lp-score]')).toHaveText('You got 2 of 3 right.');
