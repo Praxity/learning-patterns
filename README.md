@@ -46,6 +46,20 @@ With Node 22, run `npm ci` and `npm run demo`, then `node scripts/serve-demo.mjs
 | [Which is better, and why](patterns/which-is-better/README.md) | Read two versions of the same work, select the sentence that shows each quality or say neither does, then see the better version annotated. |
 | [Sort cases by principle](patterns/sort-by-principle/README.md) | Choose which principle each short case needs, read what decides it, then see which principles you mixed up. |
 
+## Check the skill without AI
+
+If people will have to do a task without AI, check that they can. After they have practised with AI, give them a new case of the same task, with no AI and no hints. Do this however much help the AI gave during practice.
+
+If you need to confirm that people can do the task, use an assessment that has them do it. If learners only need to test their own recall, [Printable retrieval sheet](patterns/retrieval-sheet/README.md) works away from the screen, on a date they choose.
+
+Work done with AI doesn't show what someone can do alone. Results without AI have gone both ways:
+
+- High school students who practised mathematics with a standard AI chatbot got practice grades 48% higher than students who had no AI. On a later exam without AI, their grades were 17% lower ([Bastani and colleagues, 2025](https://doi.org/10.1073/pnas.2422633122)).
+- In a trial at 19 universities, students whose instructors designed AI activities for their own courses did better on supervised exams without AI ([Li and colleagues, 2026](https://arxiv.org/abs/2611.19099)).
+- Patent lawyers who were given an AI drafting tool for three months then did better at marking up an application without AI than lawyers who weren't. The gain was among senior lawyers. Junior lawyers showed no average gain, and more of them did poorly ([Autor and colleagues, 2026](https://www.nber.org/papers/w35720)).
+
+The last two have not been peer reviewed. Your learners may not be like any of these groups, so test your own.
+
 ## Components
 
 Components are the small parts patterns are built from. Use one to build your own activity or course page in the same look. Each folder under `components/` has an English and a French example page that works without JavaScript, and a README that says what to copy. Components hold no grading, scoring or saving.
