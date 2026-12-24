@@ -63,7 +63,9 @@ async function journey(s, page, pattern, lang, content) {
     await s.activate('[data-lp-check]:visible', 'First check without the stopping step'); await s.snapshot('retry');
     await s.read('Marks and the instruction to change the steps');
     await tick(first.find(step => step.stops).id, 'Tick the stopping step');
-    await s.activate('[data-lp-check]:visible', 'Second check'); await s.snapshot('second-payment');
+    await s.activate('[data-lp-check]:visible', 'Second check'); await s.snapshot('stopped');
+    await s.activate('[data-lp-restart]', 'Start over');
+    await s.activate('[data-lp-hold]', 'Hold the request'); await s.snapshot('second-payment');
     await tick(second.find(step => !step.correct).id, 'Second payment: tick a step that does not help');
     await s.activate('[data-lp-check]:visible', 'Second payment: first check');
     await tick(second.find(step => step.correct && !step.stops).id, 'Second payment: tick a step that helps but does not stop it');
