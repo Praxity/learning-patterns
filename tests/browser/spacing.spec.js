@@ -103,8 +103,9 @@ for (const width of [1280, 390]) {
     await page.locator('[data-lp-check]').click();
     await page.locator('[data-lp-had-it]').click();
     const option = page.locator('[data-lp-option]').first();
-    expect(await gap(option.locator('legend'), option.locator('textarea'))).toBeCloseTo(12, 1);
-    expect(await gap(option.locator(':scope > div').nth(0), option.locator(':scope > div').nth(1))).toBeCloseTo(24, 1);
+    expect(await gap(option.locator('legend'), option.locator('textarea'))).toBeCloseTo(8, 1);
+    expect(await gap(option.locator(':scope > div').nth(0), option.locator(':scope > div').nth(1))).toBeCloseTo(16, 1);
+    expect(await gap(option, page.locator('[data-lp-option]').nth(1))).toBeCloseTo(24, 1);
     const icon = page.locator('[data-lp-right] > .lp-icon');
     expect(await icon.evaluate(el => parseFloat(getComputedStyle(el).lineHeight) / parseFloat(getComputedStyle(el).fontSize))).toBeCloseTo(1.4, 2);
   });
@@ -251,8 +252,9 @@ test('pattern relationships scale with a 20px default font', async ({ page }) =>
   await page.locator('[data-lp-check]').click();
   await page.locator('[data-lp-had-it]').click();
   const option = page.locator('[data-lp-option]').first();
-  expect(await gap(option.locator('legend'), option.locator('textarea'))).toBeCloseTo(15, 1);
-  expect(await gap(option.locator(':scope > div').nth(0), option.locator(':scope > div').nth(1))).toBeCloseTo(30, 1);
+  expect(await gap(option.locator('legend'), option.locator('textarea'))).toBeCloseTo(10, 1);
+  expect(await gap(option.locator(':scope > div').nth(0), option.locator(':scope > div').nth(1))).toBeCloseTo(20, 1);
+  expect(await gap(option, page.locator('[data-lp-option]').nth(1))).toBeCloseTo(30, 1);
   expect(await gap(option.locator('.lp-label').first(), option.locator('select'))).toBeCloseTo(10, 1);
   await expect(page.locator('[data-lp-retrieval]')).toHaveCSS('margin-top', '30px');
 

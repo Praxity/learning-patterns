@@ -117,7 +117,7 @@ Patterns must preserve authored meaning, host state and reading order across enh
 - `patterns/write-distractors/render.js`, `renderQuestionPreview`: The pattern compares the ideas learners pick with the author's. It can't judge their wording, so only the author's correct answer gets the correct mark.
 - `patterns/write-distractors/logic.js`, `validateOptions`: Field errors use codes so every learner-facing message lives in strings.js. Length is checked before normalization so whitespace consumes the option limit.
 - `patterns/write-distractors/logic.js`, `validateState`: Accept incomplete drafts; shown results must pass submission validation. Drafts have no storage ceiling; the host owns its total storage budget. Oversized options lose comparison results. Oversized answers keep their full text and options but return to the answer step.
-- `patterns/write-distractors/pattern.css`, `.lp-write-distractors-body [data-lp-check]`: Swap disabled ink and background together; reset must retain contrast on every frame.
+- `patterns/write-distractors/pattern.css`, `.lp-write-distractors-body :is([data-lp-check], [data-lp-compare])`: Swap disabled ink and background together; reset must retain contrast on every frame.
 - `patterns/write-distractors/pattern.css`, `.lp-write-distractors-option > div:has(select)`: Contain WebKit's closed select overflow, with room for its 3px focus ring and 2px offset.
 
 Sources: the corresponding source files and their recorded rationale at commit `66fc86dc5f9a90f2dc243d6bdc90b75e2583cffa`. Browser and screen-reader observations above are historical evidence recorded in those files, not new checks. Owner decisions retain their dates where recorded.

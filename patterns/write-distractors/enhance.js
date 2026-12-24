@@ -1,7 +1,8 @@
-import { validateContent, validateAnswer, validateOptions, validateState, coverage, coverageMessage, targetOf, optionKey, OTHER, MAX_ANSWER, MAX_OPTION, MAX_CUSTOM } from './logic.js';
+import { validateContent, validateAnswer, validateOptions, validateState, coverage, coverageMessage, optionKey, OTHER, MAX_ANSWER, MAX_OPTION, MAX_CUSTOM } from './logic.js';
 import { escapeHtml as html, frenchTypography } from '../../lib/html.js';
 import { icons } from '../../lib/write-distractors-icons.js';
 import { renderQuestionPreview } from './render.js';
+import { reveal } from '../../lib/reveal.js';
 
 /** @type {WeakMap<HTMLElement, { destroy(): void }>} */
 const instances = new WeakMap();
@@ -33,11 +34,10 @@ export function enhance(root, { content, strings, state }) {
   const clear = /** @type {HTMLButtonElement} */ (required(root, '[data-lp-clear]'));
   const compare = /** @type {HTMLButtonElement} */ (required(root, '[data-lp-compare]'));
   const status = /** @type {HTMLElement} */ (required(root, '[role="status"]'));
+  const editors = /** @type {HTMLElement} */ (required(root, '[data-lp-options]'));
   const rows = [...root.querySelectorAll('[data-lp-option]')];
   if (rows.length !== content.count) throw new Error('Invalid write-distractors option count');
-  const fields = rows.map((row, index) => ({
-    editor: /** @type {HTMLElement} */ (row),
-    summary: /** @type {HTMLElement} */ (required(root, `[data-lp-option-summary="${index}"]`)),
+  const fields = rows.map(row => ({
     inputs: {
       text: /** @type {HTMLTextAreaElement} */ (required(row, '[data-lp-text]')),
       misconception: /** @type {HTMLSelectElement} */ (required(row, '[data-lp-misconception]')),
@@ -102,7 +102,7 @@ export function enhance(root, { content, strings, state }) {
   function hideResult() {
     shown = false;
     result.replaceChildren(); result.hidden = true;
-    for (const field of fields) { field.editor.hidden = false; field.summary.hidden = true; field.summary.replaceChildren(); }
+    writeHeading.hidden = false; editors.hidden = false; compare.removeAttribute('aria-disabled');
   }
   /** @param {import('./logic.js').LearnerOption[]} values @param {boolean} announce */
   function show(values, announce) {
@@ -112,12 +112,7 @@ export function enhance(root, { content, strings, state }) {
       .replaceAll('{authorTargeted}', String(counts.authorTargeted))
       .replaceAll('{authorTotal}', String(counts.authorTotal))
       .replaceAll('{ownExtra}', String(counts.ownExtra));
-    /** @param {import('./logic.js').AuthorOption | import('./logic.js').LearnerOption} item */
-    const targetLine = item => html(strings.targets.replaceAll('{target}', targetOf(content, item)), root.lang);
-    fields.forEach((field, index) => {
-      field.summary.innerHTML = `<span class="lp-choice-key" aria-hidden="true">${html(optionKey(index + 1), root.lang)}</span><span data-lp-option-text>${html(values[index].text, root.lang)}</span><p class="lp-small">${targetLine(values[index])}</p>`;
-      field.editor.hidden = true; field.summary.hidden = false;
-    });
+    writeHeading.hidden = true; editors.hidden = true; compare.setAttribute('aria-disabled', 'true');
     result.innerHTML = `<p class="lp-run-in" data-lp-summary data-lp-coverage>${html(message, root.lang)}</p>
       <p class="lp-small" data-lp-wording>${html(strings.wording, root.lang)}</p>
       <div class="lp-write-distractors-comparison">
@@ -173,7 +168,7 @@ export function enhance(root, { content, strings, state }) {
     }
   });
   listen(compare, 'click', () => {
-    if (hadIt === null) return;
+    if (hadIt === null || shown) return;
     clearErrors();
     const checked = validateOptions(content, options());
     if (!checked.ok) {
@@ -195,7 +190,7 @@ export function enhance(root, { content, strings, state }) {
     checked.options.forEach((option, index) => {
       for (const name of /** @type {const} */ (['text', 'misconception', 'custom'])) fields[index].inputs[name].value = option[name];
     });
-    compare.focus(); show(checked.options, true); save();
+    compare.focus(); show(checked.options, true); reveal(compare); save();
   });
   listen(clear, 'click', () => {
     answer.value = ''; answer.readOnly = false;
