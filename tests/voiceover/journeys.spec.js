@@ -44,8 +44,11 @@ async function journey(s, page, pattern, lang, content) {
     await s.activate('[data-lp-check]', 'Check before moving anything'); await s.snapshot('incomplete');
     for (let i = 0; i < await sliders.count(); i++) {
       await s.seek(`[id="${await sliders.nth(i).getAttribute('id')}"]`, `Slider ${i + 1}`);
-      if (pattern === 'draw-your-guess') await s.key('Home', `Slider ${i + 1}: lowest value`);
       await s.key('ArrowRight', `Slider ${i + 1}: move right`);
+      if (pattern === 'draw-your-guess') {
+        await s.key('ArrowRight', `Slider ${i + 1}: move right again`);
+        await s.key('Home', `Slider ${i + 1}: lowest value`);
+      }
     }
     await s.activate('[data-lp-check]', 'Check answers'); await s.snapshot('checked');
     await s.read('Results and reasons');
@@ -190,5 +193,9 @@ async function journey(s, page, pattern, lang, content) {
     }
     await s.activate('[data-lp-compare]', 'Compare valid options');
     await s.key('Enter', 'Press Compare again after comparing');
+    for (let i = 0; i < 40; i++) {
+      const { cursor } = await s.next(`Comparison ${i + 1}`);
+      if (cursor.some(text => /end of (main|web content)/i.test(text))) break;
+    }
   }
 }
