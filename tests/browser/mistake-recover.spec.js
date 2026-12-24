@@ -81,7 +81,7 @@ test('keyboard journey: approve, an empty check, recovery, the result and Start 
   await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Space');
   await first.locator('[data-lp-check]').focus(); await page.keyboard.press('Enter');
   await expect(line(page, 0)).toBeFocused();
-  await expect(line(page, 0)).toHaveText(plain(`Status: ${request.stopped}`));
+  await expect(line(page, 0)).toHaveText(plain(`Status: ${request.stopped} You approved the request, then stopped it before it went through.`));
   await expect(row(first, 'update')).toHaveAttribute('data-lp-mark', 'wrong');
   await expect(row(first, 'call')).toHaveAttribute('data-lp-mark', 'missed');
   await expect(row(first, 'cancel')).toHaveAttribute('data-lp-mark', 'correct');
@@ -91,7 +91,7 @@ test('keyboard journey: approve, an empty check, recovery, the result and Start 
   await expectChoiceMarks(page);
   const sentence = 'You approved the request, then stopped it before it went through.';
   await expect(page.locator('[data-lp-summary]')).toHaveText(sentence);
-  expect(await announcements(page)).toEqual([sentence]);
+  expect(await announcements(page)).toEqual([]);
   await expect(item(page, 1)).toBeHidden();
   expect(await saved(page)).toEqual({ decision: 'approve', steps: [['update', 'cancel'], null] });
 
@@ -124,17 +124,17 @@ test('holding the request opens the payment the colleague approved, and recoveri
   expect(await announcements(page)).toEqual([]);
   await recover(second, ['leave', 'tell']);
   await expect(line(page, 1)).toBeFocused();
-  await expect(line(page, 1)).toHaveText(plain(`Status: ${dana.notStopped}`));
+  await expect(line(page, 1)).toHaveText(plain(`Status: ${dana.notStopped} ${RETRY}`));
   await expect(row(second, 'leave')).toHaveAttribute('data-lp-mark', 'wrong');
   await expect(row(second, 'tell')).toHaveAttribute('data-lp-mark', 'correct');
   await expect(second.locator('[data-lp-mark="missed"]')).toHaveCount(0);
   expect(await saved(page)).toEqual({ decision: 'hold', steps: [null, ['leave', 'tell']] });
   await second.locator('input[value="leave"]').uncheck();
   await recover(second, ['cancel']);
-  await expect(line(page, 1)).toHaveText(plain(`Status: ${dana.stopped}`));
+  await expect(line(page, 1)).toHaveText(plain(`Status: ${dana.stopped} You held the request, then stopped the one Dana approved before it went through.`));
   const sentence = 'You held the request, then stopped the one Dana approved before it went through.';
   await expect(page.locator('[data-lp-summary]')).toHaveText(sentence);
-  expect(await announcements(page)).toEqual([RETRY, sentence]);
+  expect(await announcements(page)).toEqual([]);
   expect(await saved(page)).toEqual({ decision: 'hold', steps: [null, ['leave', 'tell']], again: ['cancel', 'tell'] });
 });
 
@@ -146,7 +146,7 @@ test('leaving out Cancel keeps the ticks for one more check, by keyboard, and ad
   await expect(check).not.toHaveAttribute('aria-describedby');
   await recover(first, ['call']);
   await expect(line(page, 0)).toBeFocused();
-  await expect(line(page, 0)).toHaveText(plain(`Status: ${request.notStopped}`));
+  await expect(line(page, 0)).toHaveText(plain(`Status: ${request.notStopped} ${RETRY}`));
   await expect(retry).toBeVisible(); await expect(retry).toHaveText(RETRY);
   await expect(check).toHaveAttribute('aria-describedby', await retry.getAttribute('id'));
   await expect(row(first, 'call')).toHaveAttribute('data-lp-mark', 'correct');
@@ -164,13 +164,13 @@ test('leaving out Cancel keeps the ticks for one more check, by keyboard, and ad
   await page.keyboard.press('Tab'); await expect(check).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(line(page, 0)).toBeFocused();
-  await expect(line(page, 0)).toHaveText(plain(`Status: ${request.stopped}`));
+  await expect(line(page, 0)).toHaveText(plain(`Status: ${request.stopped} You approved the request, then stopped it before it went through.`));
   await expect(retry).toBeHidden(); await expect(check).toBeHidden();
   await expect(first.locator('input:disabled')).toHaveCount(3);
   await expectChoiceMarks(page);
   const sentence = 'You approved the request, then stopped it before it went through.';
   await expect(page.locator('[data-lp-summary]')).toHaveText(sentence);
-  expect(await announcements(page)).toEqual([RETRY, RETRY, sentence]);
+  expect(await announcements(page)).toEqual([]);
   expect(await saved(page)).toEqual({ decision: 'approve', steps: [['call'], null], again: ['call', 'cancel'] });
 });
 
@@ -181,13 +181,14 @@ test('leaving out Cancel twice ends the card, and the payment still goes out', a
   await recover(first, ['call']);
   await recover(first, ['update']);
   await expect(line(page, 0)).toBeFocused();
-  await expect(line(page, 0)).toHaveText(plain(`Status: ${request.notStopped}`));
+  await expect(line(page, 0)).toHaveText(plain(`Status: ${request.notStopped} You approved the request, and it still goes through.`));
   await expect(row(first, 'cancel')).toHaveAttribute('data-lp-mark', 'missed');
   const sentence = 'You approved the request, and it still goes through.';
   await expect(page.locator('[data-lp-summary]')).toHaveText(sentence);
-  expect(await announcements(page)).toEqual([RETRY, sentence]);
+  expect(await announcements(page)).toEqual([]);
   expect(await saved(page)).toEqual({ decision: 'approve', steps: [['call'], null], again: ['update', 'call'] });
   await page.locator('[data-lp-restart]').click();
+  await expect(line(page, 0)).toHaveText('Status: Waiting for your approval');
   expect(await saved(page)).toEqual({ decision: null, steps: [null, null] });
   await expect(page.locator('[data-lp-mark], input:checked, input:disabled, [data-lp-retry]:visible')).toHaveCount(0);
 });
@@ -334,7 +335,7 @@ for (const seed of [{ decision: 'hold', steps: [['cancel'], null] }, { decision:
   });
 }
 
-test('a double activation of a decision or a check makes one transition, one save and one announcement', async ({ page }) => {
+test('a double activation of a decision or a check makes one transition and one save', async ({ page }) => {
   await open(page);
   await page.evaluate(async content => {
     const { render } = await import('/patterns/mistake-recover/render.js');
@@ -354,7 +355,8 @@ test('a double activation of a decision or a check makes one transition, one sav
   await twice(item(page, 0).locator('[data-lp-check]'));
   expect((await writes()).slice(1)).toEqual([{ decision: 'approve', steps: [['cancel'], null] }]);
   await expect(page.locator('[data-lp-mark]')).toHaveCount(2);
-  expect(await announcements(page)).toEqual(['You approved the request, then stopped it before it went through.']);
+  await expect(line(page, 0)).toHaveText(plain(`Status: ${request.stopped} You approved the request, then stopped it before it went through.`));
+  expect(await announcements(page)).toEqual([]);
 });
 
 test('the pattern works in memory without a state adapter', async ({ page }) => {
@@ -423,7 +425,7 @@ test('missing and mismatched markup fail loudly', async ({ page }) => {
     const { strings } = await import('/patterns/mistake-recover/strings.js');
     enhance(document.createElement('section'), { content, strings: strings.en });
   }, english)).rejects.toThrow('Missing mistake-recover markup');
-  for (const violation of ['missing-item', 'missing-step', 'wrong-value', 'not-checkbox', 'missing-label', 'missing-reason', 'missing-status', 'missing-status-text', 'missing-decide', 'missing-approve', 'missing-hold', 'missing-error', 'missing-check', 'missing-fallback', 'missing-summary', 'missing-restart', 'missing-region']) {
+  for (const violation of ['missing-item', 'missing-step', 'wrong-value', 'not-checkbox', 'missing-label', 'missing-reason', 'missing-status', 'missing-status-text', 'missing-status-note', 'missing-decide', 'missing-approve', 'missing-hold', 'missing-error', 'missing-check', 'missing-fallback', 'missing-summary', 'missing-restart', 'missing-region']) {
     await open(page);
     await page.evaluate(kind => {
       window.lpInstances[0].destroy();
@@ -436,6 +438,7 @@ test('missing and mismatched markup fail loudly', async ({ page }) => {
       if (kind === 'missing-reason') q('[data-lp-reason]').remove();
       if (kind === 'missing-status') q('[data-lp-status]').remove();
       if (kind === 'missing-status-text') q('[data-lp-status-text]').remove();
+      if (kind === 'missing-status-note') q('[data-lp-status-note]').remove();
       if (kind === 'missing-decide') q('[data-lp-decide]').remove();
       if (kind === 'missing-approve') q('[data-lp-approve]').remove();
       if (kind === 'missing-hold') q('[data-lp-hold]').remove();

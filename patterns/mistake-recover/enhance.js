@@ -38,6 +38,7 @@ export function enhance(root, { content, strings, state }) {
     return {
       section, recovery, fieldset, boxes, rows, status, decision, fallbacks,
       text: required(status, '[data-lp-status-text]'),
+      note: required(status, '[data-lp-status-note]'),
       reasons: rows.map(row => required(row, '[data-lp-reason]')),
       hint: required(fieldset, '.lp-small[id]'),
       error: required(fieldset, '[data-lp-error]'),
@@ -100,13 +101,15 @@ export function enhance(root, { content, strings, state }) {
   }
   /** @param {number} n */
   function settled(n) {
-    const now = paint(), line = items[n].status, view = root.ownerDocument.defaultView;
+    const now = paint(), { status: line, note, retry } = items[n], view = root.ownerDocument.defaultView;
+    const message = now.stage === 'done' ? total.textContent : retry.hidden ? '' : retry.textContent;
+    note.textContent = message && ` ${message}`;
+    status.textContent = '';
     line.focus({ preventScroll: true });
     const marked = items[n].rows.filter(row => row.dataset.lpMark).at(-1);
     if (view && marked && marked.getBoundingClientRect().bottom > view.innerHeight) {
       line.scrollIntoView({ block: 'start', behavior: view.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     } else reveal(line);
-    status.textContent = now.stage === 'done' ? total.textContent : items[n].retry.hidden ? '' : items[n].retry.textContent;
     save();
   }
   function reset() {
@@ -114,6 +117,7 @@ export function enhance(root, { content, strings, state }) {
     for (const item of items) {
       item.unlock?.(); item.unlock = null;
       clearError(item);
+      item.note.textContent = '';
       for (const box of item.boxes) box.checked = false;
     }
     paint();
