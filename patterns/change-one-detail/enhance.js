@@ -3,6 +3,7 @@ import { frenchTypography } from '../../lib/html.js';
 import { clearChoice, markChoice } from '../../lib/choice-mark.js';
 import { lock } from '../../lib/lock.js';
 import { reveal } from '../../lib/reveal.js';
+import { clearFocusMessage, focusWithMessage } from '../../lib/focus-message.js';
 import { focusQuestion } from '../../lib/question-errors.js';
 
 /** @type {WeakMap<HTMLElement, { destroy(): void }>} */
@@ -76,9 +77,9 @@ export function enhance(root, { content, strings, state }) {
     }
     const next = last ? result : parts[i + 1].section;
     if (!announce) { next.hidden = false; return; }
-    feedback.focus({ preventScroll: true });
+    status.textContent = '';
+    focusWithMessage(feedback, last ? `${total.textContent} ${text(content.rule)}` : '');
     reveal(next);
-    status.textContent = last ? `${total.textContent} ${text(content.rule)}` : '';
   }
   function reset() {
     for (const unlock of unlocks) unlock();
@@ -89,6 +90,7 @@ export function enhance(root, { content, strings, state }) {
       for (const radio of part.radios) radio.checked = false;
       for (const row of part.rows) clearChoice(row);
       part.feedback.hidden = true;
+      clearFocusMessage(part.feedback);
       part.verdict.textContent = '';
       if (i) part.section.hidden = true;
     });

@@ -3,6 +3,7 @@ import { frenchTypography } from '../../lib/html.js';
 import { clearChoice, markChoice } from '../../lib/choice-mark.js';
 import { lock } from '../../lib/lock.js';
 import { reveal } from '../../lib/reveal.js';
+import { clearFocusMessage, focusWithMessage } from '../../lib/focus-message.js';
 
 /** @type {WeakMap<HTMLElement, { destroy(): void }>} */
 const instances = new WeakMap();
@@ -122,6 +123,7 @@ export function enhance(root, { content, strings, state }) {
     unlockFirst?.(); unlockFollowUp?.();
     unlockFirst = unlockFollowUp = null;
     current = start();
+    clearFocusMessage(feedback);
     for (const part of [first, followUp]) {
       clearError(part);
       for (const radio of part.radios) { radio.checked = false; radio.disabled = false; }
@@ -163,9 +165,9 @@ export function enhance(root, { content, strings, state }) {
     if (!chosen) { showError(followUp); return; }
     current = tryFollowUp(content, current, chosen.value);
     paint();
-    feedback.focus({ preventScroll: true });
+    status.textContent = '';
+    focusWithMessage(feedback, total.textContent ?? '');
     reveal(result);
-    status.textContent = total.textContent;
     save();
   }, { signal: lifetime.signal });
   restart.addEventListener('click', () => {

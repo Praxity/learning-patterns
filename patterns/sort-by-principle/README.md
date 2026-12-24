@@ -118,7 +118,7 @@ const instance = enhance(document.querySelector('[data-lp-pattern="sort-by-princ
 - Each case is a native radio group whose legend is the question. A choice's name holds the principle's name, then its rule. Arrow keys choose; Tab reaches "Check my answer".
 - Checking with nothing chosen shows "Choose a principle" in the group, links it as the group's description and focuses the first option.
 - Every check moves focus to the feedback under the choices. It starts with a visually hidden "Correct." or "Incorrect. Correct answer: …", then the feedback. The status region stays empty, so the result is read once. Tab goes on to "Next case".
-- After the last case, focus still moves to its feedback, and the status region announces the score and each mixed-up pair once.
+- After the last case, focus still moves to its feedback, which ends with the score and each mixed-up pair as visually hidden text, so a screen reader says all of it.
 - "Next case" moves focus to the new case's heading, "Case 2 of 4". "Start over" moves focus to the first case's heading and announces "Answers cleared."
 - Checked choices are disabled and keep their marks: "Correct", "Incorrect", or "Correct answer" on the correct principle the learner did not choose.
 - A new case fades in over 200 ms, and appears at once under reduced motion. When it does not fit the view, the page scrolls it to the top.

@@ -17,6 +17,7 @@ await copyInto('lib/html.js');
 await copyInto('lib/choice-mark.js');
 await copyInto('lib/lock.js');
 await copyInto('lib/reveal.js');
+await copyInto('lib/focus-message.js');
 await copyInto('lib/record.js');
 await copyInto('lib/text-limits.js');
 await copyInto('lib/icons.js');

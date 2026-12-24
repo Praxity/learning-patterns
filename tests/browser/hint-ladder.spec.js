@@ -117,7 +117,6 @@ test('keyboard journey: error, a wrong try, a hint, the right answer, the questi
   await page.keyboard.press('Space'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
   const feedback = two.locator('[data-lp-feedback]');
   await expect(feedback).toBeFocused();
-  await expect(feedback).toHaveText(`Incorrect. Correct answer: Tuesday. ${english.followUp.explanation}`);
   await expect(row(two, 'friday')).toHaveAttribute('data-lp-mark', 'wrong');
   await expect(row(two, 'tuesday')).toHaveAttribute('data-lp-mark', 'missed');
   await expect(two.locator('[data-lp-mark]')).toHaveCount(2);
@@ -125,7 +124,8 @@ test('keyboard journey: error, a wrong try, a hint, the right answer, the questi
   await expect(page.locator('[data-lp-check]:visible')).toHaveCount(0);
   const summary = 'First question: correct in 2 tries, with 1 hint. Question without hints: incorrect.';
   await expect(page.locator('[data-lp-summary]')).toHaveText(summary);
-  expect(await announcements(page)).toEqual([wrong, summary]);
+  await expect(feedback).toHaveText(`Incorrect. Correct answer: Tuesday. ${english.followUp.explanation} ${summary}`);
+  expect(await announcements(page)).toEqual([wrong]);
   expect(await saved(page)).toEqual({ tries: ['monday', 'wednesday'], opened: 1, followUp: 'friday' });
   await expectChoiceMarks(page);
 
@@ -136,6 +136,7 @@ test('keyboard journey: error, a wrong try, a hint, the right answer, the questi
   await expect(page.locator('input:checked, input:disabled, [data-lp-mark], .lp-choice-mark')).toHaveCount(0);
   await expect(page.locator('[data-lp-reason]:visible, [data-lp-steps]:visible, [data-lp-feedback]:visible')).toHaveCount(0);
   await expect(two).toBeHidden(); await expect(page.locator('[data-lp-result]')).toBeHidden();
+  await expect(page.locator('[data-lp-focus-message]')).toHaveCount(0);
   await expect(one.locator('[data-lp-check]')).toBeVisible();
   await expect(hintButton(page)).toHaveText('Show hint 1 of 2');
   expect((await announcements(page)).at(-1)).toBe('Answers cleared.');
@@ -206,11 +207,11 @@ for (const [lang, content, labels] of [
     await check(two, 'tuesday');
     await expect(two.locator('[data-lp-error]')).toBeHidden();
     await expect(two.locator('[data-lp-feedback]')).toBeFocused();
-    await expect(two.locator('[data-lp-feedback]')).toHaveText(`${labels.correct}${content.followUp.explanation}`);
+    await expect(two.locator('[data-lp-feedback]')).toHaveText(`${labels.correct}${content.followUp.explanation} ${labels.summary}`);
     await expect(two.locator('[data-lp-mark]')).toHaveCount(1);
     await expect(root.locator('[data-lp-summary]')).toHaveText(labels.summary);
     await expect(root.locator('[data-lp-restart]')).toHaveText(labels.restart);
-    expect((await announcements(page)).at(-1)).toBe(labels.summary);
+    await expect(page.locator('[role="status"]')).toHaveText('');
     await expectChoiceMarks(page);
     await root.locator('[data-lp-restart]').click();
     expect((await announcements(page)).at(-1)).toBe(labels.cleared);

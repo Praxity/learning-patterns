@@ -131,7 +131,7 @@ A worked step that comes after one of the learner's steps would give that answer
 - The accent label marks the learner's steps, and its words say the same without colour. The case heading gives the count, such as "You do 1 of the 3 steps."
 - Checking a step with no choice shows an error linked to each option and moves focus to the first option, which reads the error once.
 - After a check, focus moves to the reason under the step. For screen readers that line starts with "Correct." or "Incorrect. Correct answer:" and the correct result. The status region stays empty, so the result is read once, and Tab goes on to the next step or to "Next case".
-- Checking the last step announces the final count once through the status region.
+- After the last step, the reason that takes focus ends with the final count as visually hidden text, so a screen reader says both.
 - "Next case", "Previous case" and "Start over" move focus to the case heading, which holds the case number and how many steps are the learner's.
 - Marks use words, icons and borders. The case change slides for 240 ms and is instant under reduced motion. The facts stack under their labels in narrow containers.
 

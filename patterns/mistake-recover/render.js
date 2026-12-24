@@ -19,7 +19,7 @@ export function render(content, strings, { id, lang }) {
     <dl class="lp-mistake-recover-record">
       ${item.checks.map(check => `<div><dt>${h(`${check.label}:`)}</dt> <dd>${h(check.value)}</dd></div>`).join('\n      ')}
     </dl>
-    <p class="lp-mistake-recover-status" tabindex="-1" data-lp-status hidden><span class="lp-run-in">${h(strings.status)}</span> <span data-lp-status-text></span><span class="lp-visually-hidden" data-lp-status-note></span></p>
+    <p class="lp-mistake-recover-status" tabindex="-1" data-lp-status hidden><span class="lp-run-in">${h(strings.status)}</span> <span data-lp-status-text></span></p>
     ${request ? `<div class="lp-actions" data-lp-decide hidden><button class="lp-button lp-button-secondary" type="button" data-lp-approve>${h(strings.approve)}</button><button class="lp-button lp-button-secondary" type="button" data-lp-hold>${h(strings.hold)}</button></div>` : ''}
     <div class="lp-stack" data-lp-recover hidden>
       <fieldset class="lp-choices" aria-describedby="${html(`${key}-hint`)}">

@@ -3,6 +3,7 @@ import { frenchTypography } from '../../lib/html.js';
 import { clearChoice, markChoice } from '../../lib/choice-mark.js';
 import { lock } from '../../lib/lock.js';
 import { reveal } from '../../lib/reveal.js';
+import { focusWithMessage } from '../../lib/focus-message.js';
 import { answer, emptyState, format, move, nextStep, result, validateContent, validateState } from './logic.js';
 
 /** @type {WeakMap<HTMLElement, { destroy(): void }>} */
@@ -142,10 +143,9 @@ export function enhance(root, { content, strings, state }) {
     showAnswer(c, s, false);
     paint(c);
     reveal(question.feedback);
-    question.feedback.focus({ preventScroll: true });
-    unlocks.push(lock(question.item));
     const outcome = result(content, current);
-    if (outcome.done) status.textContent = display(format(strings.result, { right: outcome.right, total: outcome.total }));
+    focusWithMessage(question.feedback, outcome.done ? display(format(strings.result, { right: outcome.right, total: outcome.total })) : '');
+    unlocks.push(lock(question.item));
     save();
   }
 

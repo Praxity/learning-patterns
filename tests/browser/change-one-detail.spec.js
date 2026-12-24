@@ -89,13 +89,13 @@ test('keyboard journey: error, three locked decisions, one closing announcement 
   await page.keyboard.press('Tab'); await expect(rounds.nth(2).locator('input').first()).toBeFocused();
   await page.keyboard.press('Space'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter');
   await expect(feedback(2)).toBeFocused();
-  await expect(feedback(2)).toHaveText(`Correct. This detail doesn't change the answer. ${english.changes[1].explanation}`);
+  await expect(feedback(2)).toHaveText(`Correct. This detail doesn't change the answer. ${english.changes[1].explanation} You got 2 of 3 right. ${english.rule}`);
   const result = page.locator('[data-lp-result]');
   await expect(result).toBeVisible();
   await expect(result.locator('[data-lp-score]')).toHaveText('You got 2 of 3 right.');
   await expect(result.locator('h3')).toHaveText('What decides the answer');
   await expect(result.locator('h3 + p')).toHaveText(english.rule);
-  expect(await announcements(page)).toEqual([`You got 2 of 3 right. ${english.rule}`]);
+  expect(await announcements(page)).toEqual([]);
   expect(await page.evaluate(() => window.lpSaved)).toEqual({ picks: ['billing', 'billing', 'billing'] });
   await expect(page.locator('input:disabled')).toHaveCount(9);
   await expect(page.locator('[data-lp-check]:visible')).toHaveCount(0);
@@ -110,7 +110,8 @@ test('keyboard journey: error, three locked decisions, one closing announcement 
   await expect(rounds.nth(1)).toBeHidden(); await expect(rounds.nth(2)).toBeHidden();
   await expect(feedback(0)).toBeHidden(); await expect(result).toBeHidden(); await expect(page.locator('[data-lp-restart]')).toBeHidden();
   await expect(rounds.nth(0).locator('[data-lp-check]')).toBeVisible();
-  expect(await announcements(page)).toEqual([`You got 2 of 3 right. ${english.rule}`, 'Answers cleared.']);
+  await expect(page.locator('[data-lp-focus-message]')).toHaveCount(0);
+  expect(await announcements(page)).toEqual(['Answers cleared.']);
   expect(await page.evaluate(() => window.lpSaved)).toEqual({ picks: [] });
   await decide(page, 0, 'security');
   await expect(feedback(0)).toHaveText(`Incorrect. Correct answer: Billing. ${english.explanation}`);
@@ -153,7 +154,7 @@ for (const [lang, content, labels] of [
       else await expect(section.locator('.lp-quote + .lp-small')).toHaveCount(0);
       await expect(section.getByRole('group', { name: typeset(content.question) })).toBeVisible();
       await decide(root, i + 1, change.correct);
-      await expect(section.locator('[data-lp-feedback]')).toHaveText(`${labels.correct}${change.correct === content.correct ? labels.stays : labels.moves} ${typeset(change.explanation)}`);
+      await expect(section.locator('[data-lp-feedback]')).toHaveText(`${labels.correct}${change.correct === content.correct ? labels.stays : labels.moves} ${typeset(change.explanation)}${i === content.changes.length - 1 ? ` ${labels.summary} ${typeset(content.rule)}` : ''}`);
       await expect(section.locator('[data-lp-feedback] strong')).toHaveText(change.correct === content.correct ? labels.stays : labels.moves);
     }
     await expect(root.locator('[data-lp-mark="correct"]')).toHaveCount(3);
@@ -161,7 +162,7 @@ for (const [lang, content, labels] of [
     await expect(root.locator('[data-lp-score]')).toHaveText(labels.summary);
     await expect(root.locator('[data-lp-result] h3')).toHaveText(labels.rule);
     await expect(root.locator('[data-lp-restart]')).toHaveText(labels.restart);
-    expect(await announcements(page)).toEqual([`${labels.summary} ${typeset(content.rule)}`]);
+    expect(await announcements(page)).toEqual([]);
     await expectChoiceMarks(page);
     await root.locator('[data-lp-restart]').click();
     expect((await announcements(page)).at(-1)).toBe(labels.cleared);

@@ -3,6 +3,7 @@ import { frenchTypography } from '../../lib/html.js';
 import { clearChoice, markChoice } from '../../lib/choice-mark.js';
 import { lock } from '../../lib/lock.js';
 import { reveal } from '../../lib/reveal.js';
+import { focusWithMessage } from '../../lib/focus-message.js';
 import { focusQuestion } from '../../lib/question-errors.js';
 
 const ENTER = 'lp-sort-by-principle-enter';
@@ -140,13 +141,10 @@ export function enhance(root, { content, strings, state }) {
       picks.push(chosen.value);
       mark(c);
       reveal(c === last ? part.feedback : part.actions);
-      part.feedback.focus({ preventScroll: true });
+      status.textContent = '';
+      focusWithMessage(part.feedback, c === last ? finish() : '');
       unlocks.push(lock(part.panel));
-      if (c === last) {
-        const said = finish();
-        reveal(result);
-        status.textContent = said;
-      } else status.textContent = '';
+      if (c === last) reveal(result);
       save();
     }, options);
     part.next?.addEventListener('click', () => {

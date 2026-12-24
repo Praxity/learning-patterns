@@ -164,7 +164,9 @@ for (const keyboard of [false, true]) test(`whole journey by ${keyboard ? 'keybo
   await answerStep(page, 2, 2, 2, keyboard);
 
   await expect(last.locator('[data-lp-result]')).toHaveText('You got 3 of your 4 steps right.');
-  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['You got 3 of your 4 steps right.']);
+  await expect(step(page, 2, 2).locator('[data-lp-feedback]')).toBeFocused();
+  await expect(step(page, 2, 2).locator('[data-lp-feedback]')).toHaveText('Correct. The invoice differs from the order, so you hold it until the supplier corrects it. You got 3 of your 4 steps right.');
+  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([]);
   await expect(last.getByRole('button')).toHaveText(['Start over', 'Previous case']);
   await expect(last.locator('input:disabled')).toHaveCount(8);
   expect(await page.evaluate(() => window.lpSaved)).toEqual({ at: 2, picks: [[null, null, null], [null, null, 0], [1, 0, 2]] });
@@ -219,7 +221,8 @@ test('French journey uses French labels, feedback, marks and typography', async 
   for (const [s, option] of [1, 0, 2].entries()) await answerStep(page, 2, s, option);
   await expect(step(page, 2, 0).locator('[data-lp-feedback] .lp-visually-hidden')).toHaveText('Correct.');
   await expect(panel(page, 2).locator('[data-lp-result]')).toHaveText('Vous avez réussi 3 de vos 4 étapes.');
-  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['Vous avez réussi 3 de vos 4 étapes.']);
+  await expect(page.locator('[data-lp-feedback]:focus')).toContainText('Vous avez réussi 3 de vos 4 étapes.');
+  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([]);
   await expect(panel(page, 2).getByRole('button')).toHaveText(['Recommencer', 'Cas précédent']);
   expect(await axe(page)).toEqual([]);
 });

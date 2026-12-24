@@ -425,7 +425,7 @@ test('missing and mismatched markup fail loudly', async ({ page }) => {
     const { strings } = await import('/patterns/mistake-recover/strings.js');
     enhance(document.createElement('section'), { content, strings: strings.en });
   }, english)).rejects.toThrow('Missing mistake-recover markup');
-  for (const violation of ['missing-item', 'missing-step', 'wrong-value', 'not-checkbox', 'missing-label', 'missing-reason', 'missing-status', 'missing-status-text', 'missing-status-note', 'missing-decide', 'missing-approve', 'missing-hold', 'missing-error', 'missing-check', 'missing-fallback', 'missing-summary', 'missing-restart', 'missing-region']) {
+  for (const violation of ['missing-item', 'missing-step', 'wrong-value', 'not-checkbox', 'missing-label', 'missing-reason', 'missing-status', 'missing-status-text', 'missing-decide', 'missing-approve', 'missing-hold', 'missing-error', 'missing-check', 'missing-fallback', 'missing-summary', 'missing-restart', 'missing-region']) {
     await open(page);
     await page.evaluate(kind => {
       window.lpInstances[0].destroy();
@@ -438,7 +438,6 @@ test('missing and mismatched markup fail loudly', async ({ page }) => {
       if (kind === 'missing-reason') q('[data-lp-reason]').remove();
       if (kind === 'missing-status') q('[data-lp-status]').remove();
       if (kind === 'missing-status-text') q('[data-lp-status-text]').remove();
-      if (kind === 'missing-status-note') q('[data-lp-status-note]').remove();
       if (kind === 'missing-decide') q('[data-lp-decide]').remove();
       if (kind === 'missing-approve') q('[data-lp-approve]').remove();
       if (kind === 'missing-hold') q('[data-lp-hold]').remove();
