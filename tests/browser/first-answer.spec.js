@@ -290,6 +290,12 @@ test('2000 characters accepted; programmatically overlong text refused without w
   expect((await page.evaluate(() => window.lpSaved)).first.text.length).toBe(2000);
 });
 
+test('a French answer saved on the first of a month reads "1er"', async ({ page }) => {
+  await page.addInitScript(value => { window.lpSeed = value; }, { ...seed, first: { ...seed.first, savedAt: '2026-10-01T12:00:00.000Z' } });
+  await open(page, '/first-answer/fr.html');
+  await expect(page.locator('[data-lp-panel-first-date]')).toHaveText(/^Enregistrée le 1er oct\. 2026/);
+});
+
 for (const [lang, savedNote, summary] of [['en', 'It stays as you wrote it.', 'You ticked 1 of 3 improvements.'], ['fr', "Elle reste telle que vous l’avez écrite.", 'Améliorations cochées : 1 sur 3.']]) {
   test(`restore valid state silently with localized dates (${lang})`, async ({ page }) => {
     await page.addInitScript(value => { window.lpSeed = value; }, seed);

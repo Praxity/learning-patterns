@@ -5,3 +5,5 @@ export function escapeHtml(value: string, lang?: string, { literal }?: {
 }): string;
 /** @param {string} value @param {string} [lang] @returns {string} */
 export function frenchTypography(value: string, lang?: string): string;
+/** @param {Intl.DateTimeFormat} format @param {Date} date @returns {string} */
+export function dateText(format: Intl.DateTimeFormat, date: Date): string;

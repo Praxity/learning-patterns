@@ -104,6 +104,10 @@ test('calendar scheduling survives DST and date display does not shift time zone
     assert.deepEqual(JSON.parse(result), ['2026-03-14', '2026-11-07', 'October 13, 2026']);
   }
   assert.equal(logic.formatDate('2028-02-29', 'fr-CA'), '29 février 2028');
+  assert.equal(logic.formatDate('2030-01-01', 'fr'), '1er janvier 2030');
+  assert.equal(logic.formatDate('2030-01-11', 'fr'), '11 janvier 2030');
+  assert.equal(logic.formatDate('2030-01-01', 'en'), 'January 1, 2030');
+  assert.equal(logic.formatShortDate('2030-01-01', 'fr'), 'mar. 1er janv.');
 });
 
 test('date guards reject impossible dates, invalid source dates and overflow', () => {

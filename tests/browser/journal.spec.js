@@ -540,7 +540,7 @@ for (const lang of ['en', 'fr']) test(`restored entry heading uses its saved dat
   const savedAt = await page.evaluate(() => window.lpSaved.savedAt);
   const expected = await page.evaluate(({ savedAt, lang }) => {
     const date = new Date(savedAt);
-    return { day: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`, label: new Intl.DateTimeFormat(lang === 'fr' ? 'fr-CA' : 'en-CA', { dateStyle: 'long' }).format(date) };
+    return { day: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`, label: new Intl.DateTimeFormat(lang === 'fr' ? 'fr-CA' : 'en-CA', { dateStyle: 'long' }).format(date).replace(/^1 /, lang === 'fr' ? '1er ' : '1 ') };
   }, { savedAt, lang });
   await expect(page.locator('[data-lp-date]')).toHaveAttribute('datetime', expected.day);
   await expect(page.locator('[data-lp-date]')).toHaveText(expected.label);

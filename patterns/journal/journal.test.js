@@ -113,3 +113,7 @@ test('Save is the main action; the suggestion is secondary', () => {
   assert.match(markup, /<button class="lp-button" type="button" data-lp-save>/);
   assert.match(markup, /<button class="lp-button lp-button-secondary" type="button" data-lp-suggest>/);
 });
+
+test('a French entry dated the first of a month reads "1er"', () => {
+  assert.match(render(content, strings.fr, { id: 'one', lang: 'fr', date: new Date(2030, 0, 1) }), /data-lp-date>1er janvier 2030</);
+});

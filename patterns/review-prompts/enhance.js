@@ -1,4 +1,4 @@
-import { frenchTypography } from '../../lib/html.js';
+import { dateText, frenchTypography } from '../../lib/html.js';
 import { isoDate, scheduleReview, validateContent, validateState } from './logic.js';
 
 /** @type {WeakMap<HTMLElement, { destroy(): void }>} */
@@ -53,7 +53,7 @@ export function enhance(root, { content, strings, state }) {
   }
   /** @param {typeof blocks[number]} block @param {import('./logic.js').Review} record @returns {string} */
   function show(block, record) {
-    const date = format.format(new Date(`${record.reviewOn}T00:00:00Z`));
+    const date = dateText(format, new Date(`${record.reviewOn}T00:00:00Z`));
     const time = root.ownerDocument.createElement('time');
     time.dateTime = record.reviewOn; time.textContent = frenchTypography(date, root.lang);
     const chunks = strings.nextReview.split('{date}');

@@ -298,6 +298,12 @@ test('French root, answer and date use French strings and fr-CA formatting', asy
   expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['Révisez de nouveau le vendredi 9 octobre 2026']);
 });
 
+test('a French review date on the first of a month reads "1er"', async ({ page }) => {
+  await page.addInitScript(id => { window.lpSeed = { results: { [id]: { result: 'remembered', reviewOn: '2030-01-01' } } }; }, french.parts[0].id);
+  await open(page, '/review-prompts/fr.html');
+  await expect(part(page).locator('[data-lp-review]')).toHaveText('Révisez de nouveau le mardi 1er janvier 2030');
+});
+
 test('valid saved dates restore exactly, open rated parts, and do not announce', async ({ page }) => {
   await page.addInitScript(() => { window.lpSeed = { results: { stonewalling: { result: 'forgot', reviewOn: '2025-01-02' }, return: { result: 'remembered', reviewOn: '2028-02-29' } } }; });
   await open(page, undefined, multiple);
