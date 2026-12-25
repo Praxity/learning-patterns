@@ -230,7 +230,7 @@ for (const [lang, example] of [['en', content], ['fr', french]]) {
     assert.equal((output.match(/<button[^>]*data-lp-(check|hint)[^>]* hidden>/g) || []).length, 3);
     assert.equal((output.match(/data-lp-reason hidden>/g) || []).length, 3);
     assert.match(output, /<ol class="lp-hint-ladder-steps" role="list" data-lp-steps hidden>/);
-    assert.equal((output.match(/<li tabindex="-1" hidden>/g) || []).length, 3);
+    assert.equal((output.match(/<li hidden>/g) || []).length, 3);
     assert.match(output, /data-lp-gate hidden>/); assert.match(output, /data-lp-feedback hidden>/); assert.match(output, /data-lp-result hidden>/);
     assert.match(output, /<div class="lp-section" data-lp-follow-up>/);
     assert.equal((output.match(/<details class="lp-details"/g) || []).length, 4);

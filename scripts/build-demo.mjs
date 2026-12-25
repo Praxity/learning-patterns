@@ -33,6 +33,7 @@ await copyInto('proxy/logic/20-faq.js');
 await copyInto('proxy/logic/21-sections.js');
 await copyInto('proxy/logic/02-live.js');
 await copyInto('lib/focus-after-layout.js');
+await copyInto('lib/focus-whole.js');
 await copyInto('lib/pending-check.js');
 await copyInto('lib/browser-state.js');
 await copyInto('lib/question-errors.js');

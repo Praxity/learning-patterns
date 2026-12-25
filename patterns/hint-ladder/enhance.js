@@ -1,6 +1,7 @@
 import { format, openHelp, progress, start, summarize, tryFirst, tryFollowUp, validateContent, validateState } from './logic.js';
 import { frenchTypography } from '../../lib/html.js';
 import { clearChoice, markChoice } from '../../lib/choice-mark.js';
+import { clearFocusWhole, focusWhole } from '../../lib/focus-whole.js';
 import { lock } from '../../lib/lock.js';
 import { reveal } from '../../lib/reveal.js';
 import { clearFocusMessage, focusWithMessage } from '../../lib/focus-message.js';
@@ -114,8 +115,13 @@ export function enhance(root, { content, strings, state }) {
     total.textContent = now.done ? text(summarize(content, current, strings)) : '';
     return now;
   }
+  /** @param {HTMLElement} item */
+  function focusStep(item) {
+    const [label, body] = [...item.querySelectorAll('p')].map(part => part.textContent);
+    focusWhole(item, `${item === worked ? workedVerdict.textContent : ''}${label}. ${body}`);
+  }
   function closeFirst() {
-    worked.focus({ preventScroll: true });
+    focusStep(worked);
     reveal(followUp.section);
     status.textContent = '';
   }
@@ -124,6 +130,7 @@ export function enhance(root, { content, strings, state }) {
     unlockFirst = unlockFollowUp = null;
     current = start();
     clearFocusMessage(feedback);
+    clearFocusWhole(root);
     for (const part of [first, followUp]) {
       clearError(part);
       for (const radio of part.radios) { radio.checked = false; radio.disabled = false; }
@@ -152,7 +159,7 @@ export function enhance(root, { content, strings, state }) {
     current = openHelp(content, current);
     if (paint().first === 'open') {
       const opened = items[current.opened - 1];
-      opened.focus({ preventScroll: true });
+      focusStep(opened);
       reveal(opened);
       status.textContent = '';
     } else closeFirst();
