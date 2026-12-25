@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { frenchTypography } from '../../lib/html.js';
 import { expectChoiceMarks } from './choice-marks.js';
+import { observeMessages } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/prolific-questions/examples/en.json', import.meta.url), 'utf8'));
 const french = JSON.parse(await readFile(new URL('../../patterns/prolific-questions/examples/fr.json', import.meta.url), 'utf8'));
@@ -12,16 +13,6 @@ async function open(page, lang = 'en', saved = seed()) {
   await page.addInitScript(value => { window.lpSeed = value; }, saved);
   await page.goto(`/prolific-questions/${lang}.html`);
   await page.waitForFunction(() => window.lpReady);
-}
-
-async function observeStatus(page) {
-  await page.evaluate(() => {
-    window.lpAnnouncements = [];
-    new MutationObserver(() => {
-      const text = document.querySelector('[role="status"]').textContent;
-      if (text) window.lpAnnouncements.push(text);
-    }).observe(document.querySelector('[role="status"]'), { childList: true, characterData: true, subtree: true });
-  });
 }
 
 async function choose(page, picks, keyboard = false) {
@@ -42,7 +33,7 @@ async function choose(page, picks, keyboard = false) {
 }
 
 for (const keyboard of [false, true]) test(`complete check and new set using ${keyboard ? 'keyboard' : 'pointer'}`, async ({ page }) => {
-  await open(page); await observeStatus(page);
+  await open(page); await observeMessages(page);
   const facts = page.locator('[data-lp-fact]');
   await expect(facts.nth(0).locator('legend')).toHaveText(english.cases[0][2].text);
   await choose(page, [2, 1, 1], keyboard);
@@ -163,7 +154,7 @@ test('French results keep singular wording for one answer and zero cumulative pl
 });
 
 test('missing answers describe only unanswered groups and announce once per check', async ({ page }) => {
-  await open(page); await observeStatus(page);
+  await open(page); await observeMessages(page);
   const check = page.locator('[data-lp-check]');
   await check.click();
   await expect(page.locator('[data-lp-fact] input').first()).toBeFocused();
@@ -258,7 +249,7 @@ test('invalid saved state is ignored, enhancement and destruction are idempotent
   await expect(page.locator('[data-lp-fallback]')).toBeVisible();
   await page.evaluate(() => { window.lpEnhance(); window.lpInstances[0].destroy(); });
   await expect(page.locator('[data-lp-practice]')).toBeVisible();
-  await observeStatus(page); await choose(page, [0, 0, 0]);
+  await observeMessages(page); await choose(page, [0, 0, 0]);
   await page.locator('[data-lp-check]').click();
   await expect(page.locator('[data-lp-next]')).toBeFocused();
   expect(await page.evaluate(() => window.lpAnnouncements)).toHaveLength(1);

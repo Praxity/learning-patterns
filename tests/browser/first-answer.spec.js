@@ -1,22 +1,12 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { observeEveryChange, openPage, scan } from './pattern-page.js';
 
 const FIRST = '2026-10-06T09:05:00.000Z';
 const END = '2026-10-07T09:40:00.000Z';
 const checks = { specific: false, behaviour: false, view: false };
 const seed = { first: { text: 'Stop interrupting me.', savedAt: FIRST }, now: { text: 'When you cut in, I lose my thread. What is happening for you?', savedAt: END }, checks: { ...checks, view: true } };
 
-async function open(page, path = '/first-answer/en.html') {
-  await page.goto(path); await page.waitForFunction(() => window.lpReady);
-}
-async function observe(page) {
-  await page.evaluate(() => {
-    window.lpAnnouncements = [];
-    new MutationObserver(records => {
-      for (const record of records) window.lpAnnouncements.push(record.target.textContent);
-    }).observe(document.querySelector('[role="status"]'), { childList: true, characterData: true, subtree: true });
-  });
-}
+const open = (page, path = '/first-answer/en.html') => openPage(page, path);
 async function saveFirst(root) {
   await root.locator('[data-lp-first-input]').fill('Stop interrupting me.');
   await root.locator('[data-lp-save-first]').click();
@@ -57,9 +47,6 @@ for (const width of [1280, 390, 320]) {
 async function compare(root) {
   await root.locator('[data-lp-now-input]').fill('When you cut in, I lose my thread. What is happening for you?');
   await root.locator('[data-lp-compare]').click();
-}
-async function scan(page) {
-  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
 }
 async function mount(page, stages, value = undefined, mode = '') {
   await open(page);
@@ -117,7 +104,7 @@ for (const [lang, day, end] of [
 }
 
 test('comparison locks the current answer and refuses another Compare activation', async ({ page }) => {
-  await mount(page, ['both']); await observe(page);
+  await mount(page, ['both']); await observeEveryChange(page);
   await saveFirst(page); await page.locator('[data-lp-skip]').click(); await compare(page);
   await expect(page.locator('[data-lp-now-input]')).toHaveAttribute('readonly', '');
   await expect(page.locator('[data-lp-compare]')).toBeHidden();
@@ -135,7 +122,7 @@ test('Try again unlocks the draft silently and saves only on the next Compare', 
   await mount(page, ['both']); await saveFirst(page); await page.locator('[data-lp-skip]').click(); await compare(page);
   await page.getByRole('checkbox').nth(2).check();
   const before = await page.evaluate(() => window.lpSaved);
-  await observe(page);
+  await observeEveryChange(page);
   await page.getByRole('button', { name: 'Try again', exact: true }).click();
   await expect(page.locator('[data-lp-now-input]')).toBeEditable();
   await expect(page.locator('[data-lp-now-input]')).toBeFocused();
@@ -156,7 +143,7 @@ test('Try again unlocks the draft silently and saves only on the next Compare', 
 });
 
 test('restoring now locks the comparison silently and reset clears the lock', async ({ page }) => {
-  await mount(page, ['both'], seed); await observe(page);
+  await mount(page, ['both'], seed); await observeEveryChange(page);
   await expect(page.locator('[data-lp-now-input]')).toHaveAttribute('readonly', '');
   await expect(page.locator('[data-lp-now-input]')).toHaveValue(seed.now.text);
   await expect(page.locator('[data-lp-compare]')).toBeHidden();
@@ -188,7 +175,7 @@ for (const [lang, legend, announcement, retry] of [
 }
 
 test('keyboard journey links blank errors and announces successful submissions once without moving feedback focus', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   const first = page.locator('[data-lp-first-input]'); const save = page.locator('[data-lp-save-first]');
   await page.keyboard.press('Tab'); await expect(first).toBeFocused();
   await page.keyboard.press('Tab'); await expect(save).toBeFocused(); await page.keyboard.press('Enter');
@@ -280,7 +267,7 @@ for (const [lang, savedNote, summary] of [['en', 'It stays as you wrote it.', 'Y
 
 for (const value of [{}, 'not JSON', { ...seed, checks: { ...checks, view: 'yes' } }, { ...seed, first: { text: 'Stop.', savedAt: 'yesterday' } }]) {
   test(`invalid state visibly reported and no write until reset: ${JSON.stringify(value)}`, async ({ page }) => {
-    await mount(page, ['both'], value); await observe(page);
+    await mount(page, ['both'], value); await observeEveryChange(page);
     await expect(page.locator('[data-lp-storage-error]')).toHaveText("Your saved answers couldn't be read. Start over to replace them.");
     await expect(page.locator('[data-lp-first-quote]')).toBeHidden();
     await saveFirst(page); expect(await page.evaluate(() => window.lpWrites)).toBe(0);
@@ -303,7 +290,7 @@ test('thrown host reads block writes; a deliberate reset recovers', async ({ pag
 });
 
 test('failed save, compare, checkbox and reset preserve record and expose visible errors', async ({ page }) => {
-  await mount(page, ['both'], undefined, 'write'); await observe(page); await saveFirst(page);
+  await mount(page, ['both'], undefined, 'write'); await observeEveryChange(page); await saveFirst(page);
   await expect(page.locator('[data-lp-first-input]')).toBeVisible();
   await expect(page.locator('[data-lp-storage-error]')).toHaveText("Your last change couldn't be saved. Make it again.");
   await expect(page.locator('[role="status"]')).toHaveText("Your last change couldn't be saved. Make it again.");
@@ -325,7 +312,7 @@ test('failed save, compare, checkbox and reset preserve record and expose visibl
 });
 
 test('end only allows a current answer with no saved first; reset focuses current textarea', async ({ page }) => {
-  await mount(page, ['end']); await observe(page);
+  await mount(page, ['end']); await observeEveryChange(page);
   await expect(page.locator('[data-lp-skip]')).toHaveCount(0); await expect(page.locator('[data-lp-missing]')).toBeVisible();
   await expect(page.locator('[data-lp-now-input]')).toBeVisible(); await scan(page); await compare(page);
   expect((await page.evaluate(() => window.lpSaved)).first).toBeNull();
@@ -359,7 +346,7 @@ test('stale instances cannot replace the first answer; reread preserves latest c
 });
 
 test('enhance twice keeps nodes and one listener; destroy restores baseline and can reenhance', async ({ page }) => {
-  await mount(page, ['both']); await observe(page);
+  await mount(page, ['both']); await observeEveryChange(page);
   expect(await page.evaluate(() => { window.lpTextarea = document.querySelector('[data-lp-first-input]'); return window.lpEnhance() === window.lpInstances[0]; })).toBe(true);
   await saveFirst(page); expect(await page.evaluate(() => window.lpWrites)).toBe(1);
   expect(await page.evaluate(() => window.lpTextarea === document.querySelector('[data-lp-first-input]'))).toBe(true);
@@ -524,7 +511,7 @@ test('at the end of the course the first answer shows once, under the new answer
 
 for (const cancel of ['Keep', 'Escape']) {
   test(`Start over asks before deleting; ${cancel} preserves state and returns focus`, async ({ page }) => {
-    await mount(page, ['both'], seed); await observe(page);
+    await mount(page, ['both'], seed); await observeEveryChange(page);
     await page.locator('[data-lp-restart]').click();
     const question = page.locator('.lp-first-answer-confirm-question');
     await expect(question).toHaveText("Delete both answers? This can't be undone.");
@@ -546,7 +533,7 @@ for (const cancel of ['Keep', 'Escape']) {
 }
 
 test('Delete clears saved answers, announces the reset and focuses the first field', async ({ page }) => {
-  await mount(page, ['both'], seed); await observe(page);
+  await mount(page, ['both'], seed); await observeEveryChange(page);
   await page.locator('[data-lp-restart]').click();
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   expect(await page.evaluate(() => window.lpSaved)).toEqual({ first: null, now: null, checks });

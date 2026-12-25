@@ -1,19 +1,16 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { expectChoiceMarks } from './choice-marks.js';
 import { frenchTypography } from '../../lib/html.js';
 import { strings } from '../../patterns/answer-with-confidence/strings.js';
+import { observeEveryChange, openPage, scan } from './pattern-page.js';
 
 const NAME = 'answer-with-confidence';
 const english = JSON.parse(await readFile(new URL(`../../patterns/${NAME}/examples/en.json`, import.meta.url)));
 const french = JSON.parse(await readFile(new URL(`../../patterns/${NAME}/examples/fr.json`, import.meta.url)));
 const TEXT_SPACING = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
 
-async function open(page, path = `/${NAME}/en.html`) {
-  await page.goto(path);
-  await page.waitForFunction(() => window.lpReady);
-}
+const open = (page, path = '/answer-with-confidence/en.html') => openPage(page, path);
 async function mount(page, content, { lang = 'en', seed } = {}) {
   await open(page, `/${NAME}/${lang}.html`);
   await page.evaluate(async ({ content, lang, seed }) => {
@@ -26,17 +23,8 @@ async function mount(page, content, { lang = 'en', seed } = {}) {
     enhance(document.querySelector('[data-lp-pattern]'), { content, strings: strings[lang], state: { read: () => seed, write: value => { window.lpSaved = value; } } });
   }, { content, lang, seed });
 }
-async function observe(page) {
-  await page.evaluate(() => {
-    window.lpAnnouncements = [];
-    new MutationObserver(records => {
-      for (const record of records) window.lpAnnouncements.push(record.target.textContent);
-    }).observe(document.querySelector('[role="status"]'), { childList: true, characterData: true, subtree: true });
-  });
-}
 const whole = box => box.locator('[data-lp-whole]');
 const announced = page => page.evaluate(() => window.lpAnnouncements.filter(Boolean));
-const scan = async page => expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
 const question = (root, n) => root.locator('[data-lp-question]').nth(n);
 async function answer(root, n, option, how) {
   const q = question(root, n);
@@ -55,7 +43,7 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
   const s = strings[lang], t = value => frenchTypography(value, lang);
 
   test(`keyboard journey: one submit control, feedback in its place, summary and Start over (${lang})`, async ({ page }) => {
-    await open(page, `/${NAME}/${lang}.html`); await observe(page);
+    await open(page, `/${NAME}/${lang}.html`); await observeEveryChange(page);
     const first = question(page, 0), second = question(page, 1), third = question(page, 2);
     await expect(page.locator('.lp-scene-title')).toHaveText(t(content.title));
     await expect(page.locator('[data-lp-intro]')).toHaveText(t(s.intro));
@@ -143,7 +131,7 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
   });
 
   test(`submitting with nothing chosen links one message and focuses the first option (${lang})`, async ({ page }) => {
-    await open(page, `/${NAME}/${lang}.html`); await observe(page);
+    await open(page, `/${NAME}/${lang}.html`); await observeEveryChange(page);
     const second = question(page, 1), message = second.locator('[data-lp-question-error]');
     await expect(message).toBeHidden();
     await answer(page, 1, null, 'sure');
@@ -163,7 +151,7 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
   });
 
   test(`"Don't know" is a third segment that needs no option and shows the correct answer (${lang})`, async ({ page }) => {
-    await mount(page, { ...content, dontKnow: true }, { lang }); await observe(page);
+    await mount(page, { ...content, dontKnow: true }, { lang }); await observeEveryChange(page);
     const first = question(page, 0);
     await expect(first.getByRole('radio')).toHaveCount(3);
     await expect(first.getByRole('group').getByRole('button')).toHaveText([s.sure, s.unsure, s.dontKnow]);
@@ -332,7 +320,7 @@ test('every result has its own verdict, and feedback text is the chosen option\'
 
 test('saved answers restore silently without certainty; the rest of the set still collects it', async ({ page }) => {
   await page.addInitScript(() => { window.lpSeed = { answers: { 'reply-all': 'sender', percent: 'lower' } }; });
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   const s = strings.en, first = question(page, 0);
   await expect(page.locator('body')).toBeFocused();
   await expect(page.getByRole('status')).toHaveText('');
@@ -372,7 +360,7 @@ for (const seed of [{ answers: { 'reply-all': 'lower' } }, { answers: { 'reply-a
 
 test('one question: context, then the question as the card heading, and no summary', async ({ page }) => {
   const { title, ...untitled } = english;
-  await mount(page, { ...untitled, questions: english.questions.slice(0, 1) }); await observe(page);
+  await mount(page, { ...untitled, questions: english.questions.slice(0, 1) }); await observeEveryChange(page);
   await expect(page.locator('.lp-answer-with-confidence-question-number, .lp-scene')).toHaveCount(0);
   await expect(page.locator('[data-lp-pattern]').getByRole('heading')).toHaveText([english.questions[0].text]);
   const order = await page.locator('[data-lp-pattern]').evaluate(card => ['.lp-context', '[data-lp-intro]', 'legend h2'].map(selector => card.querySelector(selector).getBoundingClientRect().top));

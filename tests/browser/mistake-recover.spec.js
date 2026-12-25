@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { expectChoiceMarks } from './choice-marks.js';
+import { mountPattern, observeEveryChange, openPage, scan } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/mistake-recover/examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('../../patterns/mistake-recover/examples/fr.json', import.meta.url)));
@@ -10,21 +10,9 @@ const plain = value => value.replace(/\s+/g, ' ').trim();
 const RETRY = 'Change your steps, then check them one more time.';
 const request = english.request, dana = english.colleague;
 
-async function open(page, path = '/mistake-recover/en.html') {
-  await page.goto(path);
-  await page.waitForFunction(() => window.lpReady);
-}
-async function observe(page) {
-  await page.evaluate(() => {
-    window.lpAnnouncements = [];
-    new MutationObserver(records => {
-      for (const record of records) window.lpAnnouncements.push(record.target.textContent);
-    }).observe(document.querySelector('[role="status"]'), { childList: true, characterData: true, subtree: true });
-  });
-}
+const open = (page, path = '/mistake-recover/en.html') => openPage(page, path);
 const announcements = async page => (await page.evaluate(() => window.lpAnnouncements)).map(plain).filter(Boolean);
 const saved = page => page.evaluate(() => window.lpSaved);
-const scan = async page => expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
 const item = (root, n) => root.locator(`[data-lp-item="${n}"]`);
 const line = (root, n) => item(root, n).locator('[data-lp-status]');
 const row = (section, value) => section.locator(`label:has(input[value="${value}"])`);
@@ -34,20 +22,10 @@ async function recover(section, values) {
 }
 const approve = section => section.locator('[data-lp-approve]').click();
 const hold = section => section.locator('[data-lp-hold]').click();
-async function mount(page, content, { lang = 'en', state } = {}) {
-  await open(page, `/mistake-recover/${lang}.html`);
-  await page.evaluate(async ({ content, lang, state }) => {
-    const { render } = await import('/patterns/mistake-recover/render.js');
-    const { enhance } = await import('/patterns/mistake-recover/enhance.js');
-    const { strings } = await import('/patterns/mistake-recover/strings.js');
-    window.lpInstances.forEach(instance => instance.destroy());
-    document.querySelector('main').innerHTML = render(content, strings[lang], { id: 'custom', lang });
-    enhance(document.querySelector('[data-lp-pattern]'), { content, strings: strings[lang], state: state === undefined ? undefined : { read: () => state, write: () => {} } });
-  }, { content, lang, state });
-}
+const mount = (page, content, options) => mountPattern(page, 'mistake-recover', content, options);
 
 test('keyboard journey: approve, an empty check, recovery, the result and Start over', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   const first = item(page, 0);
   await expect(item(page, 1)).toBeHidden();
   for (const fallback of await page.locator('[data-lp-fallback]').all()) await expect(fallback).toBeHidden();
@@ -107,7 +85,7 @@ test('keyboard journey: approve, an empty check, recovery, the result and Start 
 });
 
 test('holding the request opens the payment the colleague approved, and recovering it ends the card', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
   await expect(item(page, 0).locator('[data-lp-hold]')).toBeFocused();
   await page.keyboard.press('Enter');
@@ -139,7 +117,7 @@ test('holding the request opens the payment the colleague approved, and recoveri
 });
 
 test('leaving out Cancel keeps the ticks for one more check, by keyboard, and adding it stops the payment', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   const first = item(page, 0), check = first.locator('[data-lp-check]'), retry = first.locator('[data-lp-retry]');
   await approve(first);
   await expect(retry).toBeHidden();
@@ -175,7 +153,7 @@ test('leaving out Cancel keeps the ticks for one more check, by keyboard, and ad
 });
 
 test('leaving out Cancel twice ends the card, and the payment still goes out', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   const first = item(page, 0);
   await approve(first);
   await recover(first, ['call']);
@@ -346,7 +324,7 @@ test('a double activation of a decision or a check makes one transition and one 
     window.lpWrites = [];
     enhance(document.querySelector('[data-lp-pattern]'), { content, strings: strings.en, state: { read: () => undefined, write: value => window.lpWrites.push(value) } });
   }, english);
-  await observe(page);
+  await observeEveryChange(page);
   const writes = () => page.evaluate(() => window.lpWrites);
   const twice = locator => locator.evaluate(button => { button.click(); button.click(); });
   await twice(item(page, 0).locator('[data-lp-approve]'));

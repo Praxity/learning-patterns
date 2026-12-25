@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { expectChoiceMarks } from './choice-marks.js';
+import { mountPattern, observeEveryChange, openPage, scan } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/which-is-better/examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('../../patterns/which-is-better/examples/fr.json', import.meta.url)));
@@ -11,20 +11,8 @@ const CLEAR = 'rgba(0, 0, 0, 0)';
 const TRANSPARENT = /^rgba\(\d+, \d+, \d+, 0\)$/;
 const sentences = (content, version) => content.versions[version].body.flat();
 
-async function open(page, path = '/which-is-better/en.html') {
-  await page.goto(path);
-  await page.waitForFunction(() => window.lpReady);
-}
-async function observe(page) {
-  await page.evaluate(() => {
-    window.lpAnnouncements = [];
-    new MutationObserver(records => {
-      for (const record of records) window.lpAnnouncements.push(record.target.textContent);
-    }).observe(document.querySelector('[role="status"]'), { childList: true, characterData: true, subtree: true });
-  });
-}
+const open = (page, path = '/which-is-better/en.html') => openPage(page, path);
 const announcements = page => page.evaluate(() => window.lpAnnouncements);
-const scan = async page => expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
 const groupName = (progress, question) => new RegExp(`^${progress} ?, ${question.replace(/\s+/g, ' ').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
 const pick = (root, value) => root.locator(`[data-lp-pick="${value}"]`);
 async function decide(root, value, { next = true } = {}) {
@@ -48,20 +36,10 @@ async function expectSentenceMarks(page) {
   for (const { kind, actual, expected } of marks) expect(actual, `${kind} sentence mark`).toBe(expected);
   await expect(page.locator('.lp-which-is-better-body .lp-choice-mark')).toHaveCount(marks.length);
 }
-async function mount(page, content, { lang = 'en', state } = {}) {
-  await open(page, `/which-is-better/${lang}.html`);
-  await page.evaluate(async ({ content, lang, state }) => {
-    const { render } = await import('/patterns/which-is-better/render.js');
-    const { enhance } = await import('/patterns/which-is-better/enhance.js');
-    const { strings } = await import('/patterns/which-is-better/strings.js');
-    window.lpInstances.forEach(instance => instance.destroy());
-    document.querySelector('main').innerHTML = render(content, strings[lang], { id: 'custom', lang });
-    enhance(document.querySelector('[data-lp-pattern]'), { content, strings: strings[lang], state: state === undefined ? undefined : { read: () => state, write: () => {} } });
-  }, { content, lang, state });
-}
+const mount = (page, content, options) => mountPattern(page, 'which-is-better', content, options);
 
 test('keyboard journey: error, one choice per question, arrow keys, focus on each result, the summary and Start over', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   const question = page.locator('[data-lp-question]');
   const feedback = page.locator('[data-lp-feedback]');
   const b = sentences(english, 'b');
@@ -295,7 +273,7 @@ for (const [lang, content, labels] of [
   const typeset = value => lang === 'fr' ? value.replace(/ (?=[:$»])/g, ' ').replace(/ (?=[?!;])/g, ' ').replace(/« /g, '« ') : value;
 
   test(`card order, names and an all-correct run (${lang})`, async ({ page }) => {
-    await open(page, `/which-is-better/${lang}.html`); await observe(page);
+    await open(page, `/which-is-better/${lang}.html`); await observeEveryChange(page);
     const root = page.locator('[data-lp-pattern]');
     await expect(root).toHaveAttribute('lang', lang);
     await expect(root.locator('> h2.lp-heading')).toHaveText(content.title);

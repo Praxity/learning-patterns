@@ -4,13 +4,12 @@ import { readFile } from 'node:fs/promises';
 import { frenchTypography } from '../../lib/html.js';
 import { render } from '../../patterns/draw-your-guess/render.js';
 import { strings } from '../../patterns/draw-your-guess/strings.js';
+import { observeMessages, openPage } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/draw-your-guess/examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('../../patterns/draw-your-guess/examples/fr.json', import.meta.url)));
 
-async function open(page, path = '/draw-your-guess/en.html') {
-  await page.goto(path); await page.waitForFunction(() => window.lpReady);
-}
+const open = (page, path = '/draw-your-guess/en.html') => openPage(page, path);
 async function keyboardGuess(page) {
   const sliders = page.getByRole('slider');
   await sliders.first().focus();
@@ -19,17 +18,10 @@ async function keyboardGuess(page) {
     await page.keyboard.press('ArrowLeft'); await page.keyboard.press('Tab');
   }
 }
-async function observe(page) {
-  await page.evaluate(() => {
-    window.lpAnnouncements = [];
-    const status = document.querySelector('[role=status]');
-    new MutationObserver(() => { if (status.textContent) window.lpAnnouncements.push(status.textContent); }).observe(status, { childList: true, characterData: true, subtree: true });
-  });
-}
 
 for (const [lang, content] of [['en', english], ['fr', french]]) {
   test(`keyboard check, one announcement, locking and Start over (${lang})`, async ({ page }) => {
-    await open(page, `/draw-your-guess/${lang}.html`); await observe(page);
+    await open(page, `/draw-your-guess/${lang}.html`); await observeMessages(page);
     const sliders = page.getByRole('slider');
     for (let i = 0; i < 4; i++) {
       await expect(sliders.nth(i)).toHaveAccessibleName(content.future[i].name);
@@ -71,7 +63,7 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
 }
 
 test('missing points show one error and one announcement; changing a value clears the error', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeMessages(page);
   await page.locator('[data-lp-check]').click();
   await expect(page.locator('[data-lp-error]')).toContainText('April, May, June and July');
   const errorId = await page.locator('[data-lp-error]').getAttribute('id');
@@ -93,7 +85,7 @@ test('missing points show one error and one announcement; changing a value clear
 });
 
 test('pointer taps and a drag across columns set points and preserve keyboard continuation', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeMessages(page);
   let area = await page.locator('[data-lp-future]').boundingBox();
   const x = i => area.x + area.width * (i + .5) / 4;
   const y = area.y + area.height / 2;
@@ -182,7 +174,7 @@ test('invalid state is ignored; repeated enhancement and destroy preserve the fa
   await expect(page.locator('[data-lp-fallback]')).toBeVisible(); await expect(page.getByRole('slider')).toHaveCount(0);
   await expect(page.getByRole('group', { name: english.question })).not.toHaveAttribute('aria-describedby');
   await page.locator('body').evaluate(body => { body.tabIndex = -1; body.focus(); });
-  await observe(page); await page.evaluate(() => { window.lpEnhance(); });
+  await observeMessages(page); await page.evaluate(() => { window.lpEnhance(); });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   await expect(page.locator('[data-lp-result]')).toBeVisible();
   await expect(page.getByRole('slider').first()).toBeDisabled();

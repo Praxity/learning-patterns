@@ -2,13 +2,12 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { expectChoiceMarks } from './choice-marks.js';
+import { openPage } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/test-out/examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('../../patterns/test-out/examples/fr.json', import.meta.url)));
 const mixed = ['attendees', 'read-back', 'actions'];
-async function open(page, path = '/test-out/en.html') {
-  await page.goto(path); await page.waitForFunction(() => window.lpReady);
-}
+const open = (page, path = '/test-out/en.html') => openPage(page, path);
 async function pick(root, values = mixed) {
   await root.locator('[data-lp-start]').click();
   for (const [index, value] of values.entries()) {
@@ -375,7 +374,6 @@ for (const width of [1280, 390, 320]) {
     await expect(page.locator('[data-lp-outline-heading]')).toHaveText("What you'll cover");
   });
 }
-
 
 for (const lang of ['en', 'fr']) test(`one section has a real singular summary (${lang})`, async ({ page }) => {
   await open(page, `/test-out/${lang}.html`);

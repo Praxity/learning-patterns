@@ -1,9 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { openPage } from './pattern-page.js';
 
-async function open(page, name) {
-  await page.goto(`/${name}/en.html`);
-  await page.waitForFunction(() => window.lpReady);
-}
+const open = (page, name) => openPage(page, `/${name}/en.html`);
 const events = page => page.evaluate(() => window.lpEvents);
 
 test('hint ladder: each check in the page reports one answer, with its try and hints', async ({ page }) => {

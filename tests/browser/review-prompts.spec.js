@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
+import { observeEveryChange, scan } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/review-prompts/examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('../../patterns/review-prompts/examples/fr.json', import.meta.url)));
@@ -22,18 +22,7 @@ async function open(page, path = '/review-prompts/en.html', content) {
     window.lpInstances = [window.lpEnhance()];
   }, content);
 }
-async function observe(page) {
-  await page.evaluate(() => {
-    window.lpObserver?.disconnect();
-    window.lpAnnouncements = [];
-    window.lpObserver = new MutationObserver(records => {
-      for (const record of records) window.lpAnnouncements.push(record.target.textContent);
-    });
-    window.lpObserver.observe(document.querySelector('[role="status"]'), { childList: true, characterData: true, subtree: true });
-  });
-}
 const part = page => page.locator('[data-lp-part]').first();
-const scan = async page => expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
 
 test('article header includes an authored title and computed reading time', async ({ page }) => {
   await open(page);
@@ -43,7 +32,7 @@ test('article header includes an authored title and computed reading time', asyn
 });
 
 test('progress counts distinct ratings without announcing progress', async ({ page }) => {
-  await open(page, undefined, multiple); await observe(page);
+  await open(page, undefined, multiple); await observeEveryChange(page);
   const root = page.locator('[data-lp-pattern]');
   const progress = root.locator('[data-lp-progress]');
   await expect(progress).toHaveText('0 of 3 questions reviewed');
@@ -141,7 +130,7 @@ for (const restored of [false, true]) {
 }
 
 test('rating toggles keep their labels, use the v2 accent and add a calendar review chip', async ({ page }) => {
-  await open(page); await observe(page); await part(page).locator('[data-lp-commit]').click();
+  await open(page); await observeEveryChange(page); await part(page).locator('[data-lp-commit]').click();
   const remembered = part(page).getByRole('button', { name: 'I remembered', exact: true });
   const forgot = part(page).getByRole('button', { name: 'I forgot', exact: true });
   for (const button of [remembered, forgot]) {
@@ -169,7 +158,7 @@ test('rating toggles keep their labels, use the v2 accent and add a calendar rev
 });
 
 test('keyboard commitment focuses the answer, updates dates, saves state and announces once', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   const first = part(page), commit = first.getByRole('button', { name: 'I have my answer' });
   const answer = first.getByRole('region', { name: 'Answer', includeHidden: true });
   const remembered = first.getByRole('button', { name: 'I remembered' });
@@ -203,7 +192,7 @@ test('keyboard commitment focuses the answer, updates dates, saves state and ann
 });
 
 test('each submitted choice announces once, including repeated choices and separate parts', async ({ page }) => {
-  await open(page, undefined, multiple); await observe(page);
+  await open(page, undefined, multiple); await observeEveryChange(page);
   await part(page).locator('[data-lp-commit]').click();
   await part(page).getByRole('button', { name: 'I remembered' }).click();
   await part(page).getByRole('button', { name: 'I remembered' }).click();
@@ -214,7 +203,7 @@ test('each submitted choice announces once, including repeated choices and separ
 });
 
 test('closed answers ignore programmatic ratings and host writes cannot mutate earlier results', async ({ page }) => {
-  await open(page, undefined, multiple); await observe(page);
+  await open(page, undefined, multiple); await observeEveryChange(page);
   await part(page).locator('[data-lp-result="remembered"]').evaluate(button => button.click());
   await expect(page.locator('time')).toHaveCount(0);
   expect(await page.evaluate(() => window.lpSaved)).toBeUndefined();
@@ -287,7 +276,7 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
 }
 
 test('French root, answer and date use French strings and fr-CA formatting', async ({ page }) => {
-  await open(page, '/review-prompts/fr.html'); await observe(page);
+  await open(page, '/review-prompts/fr.html'); await observeEveryChange(page);
   await expect(page.locator('[data-lp-pattern]')).toHaveAttribute('lang', 'fr');
   await part(page).getByRole('button', { name: "J’ai ma réponse", exact: true }).click();
   await expect(part(page).getByRole('region', { name: 'Réponse' })).toBeFocused();
@@ -339,7 +328,7 @@ test('two instances have unique ids and independent results', async ({ page }) =
 });
 
 test('enhance is idempotent, destroy restores native details and old destroy is harmless', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   expect(await page.evaluate(() => window.lpEnhance() === window.lpInstances[0])).toBe(true);
   await part(page).locator('[data-lp-commit]').click(); await part(page).getByRole('button', { name: 'I remembered' }).click();
   expect(await page.evaluate(() => window.lpAnnouncements.length)).toBe(1);
@@ -355,7 +344,7 @@ test('enhance is idempotent, destroy restores native details and old destroy is 
   await expect(part(page).locator('[data-lp-rating]')).toBeHidden();
   await page.evaluate(() => { window.lpEnhance(); window.lpOld.destroy(); });
   await expect(part(page).locator('[data-lp-rating]')).toBeVisible();
-  await observe(page); await part(page).getByRole('button', { name: 'I forgot' }).click();
+  await observeEveryChange(page); await part(page).getByRole('button', { name: 'I forgot' }).click();
   expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['Review again on Wednesday, October 7, 2026']);
 });
 

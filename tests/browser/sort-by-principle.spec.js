@@ -1,31 +1,23 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { frenchTypography } from '../../lib/html.js';
 import { expectChoiceMarks } from './choice-marks.js';
+import { observeMessages, overflowing, scan } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/sort-by-principle/examples/en.json', import.meta.url), 'utf8'));
 const french = JSON.parse(await readFile(new URL('../../patterns/sort-by-principle/examples/fr.json', import.meta.url), 'utf8'));
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 const TEXT_SPACING = '.lp, .lp * { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } .lp p { margin-bottom: 2em !important; }';
 const ROWS = ['name', 'ask', 'agree'];
+
+const TEXT = 'label, legend, button, li, p, h2, h3, summary, .lp-choice-mark';
 
 async function open(page, lang = 'en', saved) {
   if (saved !== undefined) await page.addInitScript(value => { window.lpSeed = value; }, saved);
   await page.goto(`/sort-by-principle/${lang}.html`);
   await page.waitForFunction(() => window.lpReady);
 }
-async function observeStatus(page) {
-  await page.evaluate(() => {
-    window.lpAnnouncements = [];
-    const status = document.querySelector('[role="status"]');
-    new MutationObserver(() => { if (status.textContent) window.lpAnnouncements.push(status.textContent); })
-      .observe(status, { childList: true, characterData: true, subtree: true });
-  });
-}
 const announcements = page => page.evaluate(() => window.lpAnnouncements);
 const panel = (page, c) => page.locator('[data-lp-case]').nth(c);
-const axe = async page => (await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations;
 const feedback = (page, c) => panel(page, c).locator('[data-lp-feedback]');
 
 async function answer(page, c, id) {
@@ -45,19 +37,8 @@ async function answerAll(page, picks) {
   }
 }
 
-async function overflowing(page) {
-  return page.evaluate(() => {
-    const clipped = [...document.querySelectorAll('.lp :is(label, legend, button, li, p, h2, h3, summary, .lp-choice-mark)')].filter(el => {
-      if (!el.getClientRects().length || el.closest('.lp-visually-hidden')) return false;
-      const rect = el.getBoundingClientRect();
-      return rect.left < 0 || rect.right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 2;
-    }).map(el => el.outerHTML.slice(0, 120));
-    return { page: document.documentElement.scrollWidth - innerWidth, clipped };
-  });
-}
-
 test('keyboard journey: error, a miss, the lure, a hit, the result with mixed-up pairs and Start over', async ({ page }) => {
-  await open(page); await observeStatus(page);
+  await open(page); await observeMessages(page);
   await expect(page.locator('[data-lp-case]:visible')).toHaveCount(1);
   await expect(panel(page, 0).locator('[data-lp-case-heading]')).toHaveText('Case 1 of 4');
   await expect(page.locator('[data-lp-fallback]:visible, [data-lp-result]:visible')).toHaveCount(0);
@@ -131,7 +112,7 @@ test('keyboard journey: error, a miss, the lure, a hit, the result with mixed-up
 });
 
 test('French journey: French marks, feedback, typography, and no pairs when every case is right', async ({ page }) => {
-  await open(page, 'fr'); await observeStatus(page);
+  await open(page, 'fr'); await observeMessages(page);
   await expect(panel(page, 0).locator('[data-lp-case-heading]')).toHaveText('Cas 1 sur 4');
   await answer(page, 0, 'ask');
   await expect(feedback(page, 0)).toHaveText(frenchTypography(`Incorrect. Bonne réponse : Convenir de la prochaine action. ${french.cases[0].looksLike} ${french.cases[0].decides}`, 'fr'));
@@ -155,7 +136,7 @@ test('French journey: French marks, feedback, typography, and no pairs when ever
 });
 
 test('saved answers restore silently on the first open case', async ({ page }) => {
-  await open(page, 'en', { picks: ['agree', 'name'] }); await observeStatus(page);
+  await open(page, 'en', { picks: ['agree', 'name'] }); await observeMessages(page);
   await expect(page.locator('[data-lp-case]:visible')).toHaveCount(1);
   await expect(panel(page, 2)).toBeVisible();
   await expect(panel(page, 2).locator('input:checked, [data-lp-mark]')).toHaveCount(0);
@@ -195,7 +176,7 @@ test('without JavaScript every case shows with its choices, and each answer open
     await page.locator('summary').nth(1).click();
     const answerText = lang === 'en' ? 'Correct answer: Name the behaviour.' : 'Bonne réponse : Nommer le comportement.';
     await expect(page.locator('details').nth(1).locator('p')).toHaveText([answerText, `${content.cases[1].looksLike} ${content.cases[1].decides}`].map(text => frenchTypography(text, lang)));
-    expect(await overflowing(page)).toEqual({ page: 0, clipped: [] });
+    expect(await overflowing(page, TEXT)).toEqual({ page: 0, clipped: [] });
   }
   await context.close();
 });
@@ -205,17 +186,17 @@ for (const path of ['/sort-by-principle/en.html', '/sort-by-principle/fr.html', 
     await page.goto(path); await page.waitForFunction(() => window.lpReady);
     const root = page.locator('[data-lp-pattern]').first();
     const open_ = c => root.locator('[data-lp-case]').nth(c);
-    expect(await axe(page)).toEqual([]);
+    await scan(page);
     await open_(0).locator('[data-lp-check]').click();
-    expect(await axe(page)).toEqual([]);
+    await scan(page);
     for (const [c, id] of ['ask', 'agree', 'name', 'ask'].entries()) {
       await open_(c).locator(`input[value="${id}"]`).check();
       await open_(c).locator('[data-lp-check]').click();
-      if (c === 0) expect(await axe(page)).toEqual([]);
+      if (c === 0) await scan(page);
       if (c < 3) await open_(c).locator('[data-lp-next]').click();
     }
     await expect(root.locator('[data-lp-result]')).toBeVisible();
-    expect(await axe(page)).toEqual([]);
+    await scan(page);
   });
 }
 
@@ -224,10 +205,10 @@ for (const lang of ['en', 'fr']) for (const textSpacing of [false, true]) {
     await page.setViewportSize({ width: 320, height: 900 });
     await open(page, lang);
     if (textSpacing) await page.addStyleTag({ content: TEXT_SPACING });
-    expect(await overflowing(page)).toEqual({ page: 0, clipped: [] });
+    expect(await overflowing(page, TEXT)).toEqual({ page: 0, clipped: [] });
     await answerAll(page, ['ask', 'agree', 'agree', 'ask']);
     await expect(page.locator('[data-lp-result]')).toBeVisible();
-    expect(await overflowing(page)).toEqual({ page: 0, clipped: [] });
+    expect(await overflowing(page, TEXT)).toEqual({ page: 0, clipped: [] });
   });
 }
 
@@ -425,7 +406,7 @@ test('enhance is idempotent and destroy restores the no-JavaScript view', async 
   await expect(page.locator('button:visible, [data-lp-feedback]:visible, [data-lp-mark], input:checked, input:disabled')).toHaveCount(0);
   await expect(page.locator('[role="status"]')).toHaveText('');
   for (const summary of await page.locator('summary').all()) await summary.click();
-  expect(await axe(page)).toEqual([]);
+  await scan(page);
   await page.evaluate(() => { window.lpInstances = [window.lpEnhance()]; });
   await expect(page.locator('[data-lp-case]:visible')).toHaveCount(1);
   await expect(panel(page, 1)).toBeVisible();

@@ -2,6 +2,7 @@ import { frenchTypography } from '../../lib/html.js';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
+import { openPage } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/self-check/examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('../../patterns/self-check/examples/fr.json', import.meta.url)));
@@ -55,7 +56,6 @@ for (const [lang, content] of [['en', english], ['fr', french]]) test(`every che
   await row.locator('span').first().click(); await expect(box).toBeChecked();
   await box.focus(); await page.keyboard.press('Space'); await expect(box).not.toBeChecked();
 });
-
 
 for (const [lang, placeholder] of [
   ['en', 'Hi Sam,\n\nType your message here…'],
@@ -165,10 +165,7 @@ test('number keys stay at the first line of long part labels, and badges too unt
   }
 });
 
-async function open(page, path = '/self-check/en.html') {
-  await page.goto(path);
-  await page.waitForFunction(() => window.lpReady);
-}
+const open = (page, path = '/self-check/en.html') => openPage(page, path);
 
 for (const [lang, answerLabel, empty, check, show, whole, summary, restart] of [
   ['en', 'Your answer', 'Write your answer first.', 'Check my answer', 'Show feedback', 'Applies to the whole answer', 'You ticked 1 of 2 parts.', 'Start over'],
