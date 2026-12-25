@@ -1,4 +1,4 @@
-# Native radio contract spike
+# Native radio contract
 
 `radio-group.js` owns eight sourced expectations. `radio-group-runner.js` checks
 those expectations unchanged against a binding. `radio-contract.spec.js` binds
@@ -18,8 +18,8 @@ interaction included, with and without JavaScript.
 Tab checks use temporary buttons immediately before and after the fieldset. They
 check group mechanics, while existing workflow tests still check page focus order.
 Reverse entry is checked with a selected option. The APG radio keyboard section
-explicitly notes variation in native reverse entry when nothing is selected; the
-spike does not prescribe a reverse-entry target for that case. There are no
+explicitly notes variation in native reverse entry when nothing is selected; this
+contract does not prescribe a reverse-entry target for that case. There are no
 engine-specific exceptions for reverse Tab entry.
 
 WebKit's native arrow keys stop at the first/last radio. Chromium and Firefox
@@ -32,11 +32,8 @@ A numbered legend's complete authored name is matched with an anchored expressio
 Only whitespace around the caption/comma boundary and between words can vary.
 No word, punctuation or question number is omitted. See the CSS-dependent joining
 note in [AccName 4.3.2](https://www.w3.org/TR/accname-1.2/#computation-steps).
-In [run 42706338771](https://github.com/Praxity/learning-patterns/actions/runs/42706338771),
-Chromium, Firefox and WebKit all computed `Question 1 of 3 , What is an emergency fund for?`
-and `Question 1 sur 3 , À quoi sert un fonds d’urgence ?`, with and without
-JavaScript. The extra space comes from the absolutely positioned hidden comma and
-changes nothing a listener hears.
+Browsers add a space before the absolutely positioned hidden comma, which changes
+nothing a listener hears.
 
 The bindings register one test per pattern, language and scripting mode: 24 tests
 across three engines. Each test loads six question/selection fixtures and runs all
@@ -61,14 +58,6 @@ ring that shows without focus. Its fixture hides the input and draws the ring on
 the label, as the patterns do. Each rejection must match its
 assertion, so an unrelated setup exception is not accepted as proof of detection.
 `tests/radio-contract.test.js` checks the contract data with node:test.
-
-## Assertions replaced
-
-- `dont-know.spec.js`: native radio count, native selection assertion, and the
-  individual accessible-name assertion in the decorative-letter test. The latter
-  retains its CSS and browse-text snapshot checks.
-- `section-test-out.spec.js`: native radio count and selection action in the
-  no-JavaScript test. Its fallback answers and explanation checks remain.
 
 ## Origin and scope
 
