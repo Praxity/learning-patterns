@@ -24,7 +24,6 @@ The proxy accepts learner fields and asks server-owned questions. These rules re
   Evidence: the code comment this replaced (commit 66fc86dc5f9a90f2dc243d6bdc90b75e2583cffa); not independently verified.
 - `proxy/logic/13-journal.js`, `DISTRESS`: Keep the distress threshold below the met threshold: missing a support line costs more than showing one needlessly.
 - `proxy/logic/16-fixture-data.js`, `FIXTURES`: Expected labels authored before live calls. Met for blame means a mistake.
-- `proxy/logic/16-fixture-data.js`, `summarizeParity`: `summarizeParity` compares paired English and French predicate results. Agreements require equal definite labels. Unequal labels count as disagreements; either unsure result also counts as an uncertain pair, so these counts can overlap. Per-criterion results include pair counts, language matches and raw language means. Empty means are null. Means describe yes probability, never answer quality.
 - `proxy/logic/20-faq.js`, `selectLookup`: Validate a complete Choice distribution, then choose at most two authored entries. `none` winning always suppresses suggestions. Inclusive gates permit a split decision.
 - `proxy/logic/question-set.js`, `validateSets`: Provider wording and thresholds can differ; outcome meanings must agree.
 - `proxy/logic/question-set.js`, `requestQuestions`: Proxy enumeration keeps numeric IDs in authored order when JSON.stringify builds the request.
@@ -51,7 +50,7 @@ The proxy accepts learner fields and asks server-owned questions. These rules re
 - `proxy/src/cost-guard.js`, `fetch`: Identical in-flight requests share a charge; unrelated keys run independently.
 - `proxy/src/cost-guard.js`, `ask`: Check and reserve both daily counters and spend in one transaction. Persist the bound before external I/O. A timeout or object restart keeps it charged, since the provider may have billed a request whose response the proxy never received.
 - `proxy/src/cost-guard.js`, `ask`: A provider 429 refuses the request before inference, so nothing was billed.
-- `proxy/src/demos/01-rubric.js`, `clefQuestions`: One candidate wording for both Clef models, also inherited by demos 16 and 17.
+- `proxy/src/demos/01-rubric.js`, `clefQuestions`: One candidate wording for both Clef models, also inherited by demo 16.
 - `proxy/src/demos/07-explain-back.js`, `questions`: The original pause question outperformed shorter variants on 27B train rows.
 - `proxy/src/demos/20-faq.js`, `CATALOGUE`: The proxy owns the catalogue and wording. Browser requests contain only learner text.
 - `proxy/src/perplexity.js`, `perplexityRequest`: Preserve the authored Jev wording. Decisions requires string instructions.
