@@ -24,7 +24,7 @@ function matches(value, rule) {
     if (rule['x-uniqueBy'] && new Set(value.map(item => item?.id)).size !== value.length) return false;
     return value.every(item => matches(item, rule.items));
   }
-  return typeof value === 'string' && value.trim().length >= rule.minLength && [...value].length <= rule.maxLength && (!rule.pattern || new RegExp(rule.pattern).test(value));
+  return typeof value === 'string' && value.length >= rule.minLength && [...value].length <= rule.maxLength && (!rule.pattern || new RegExp(rule.pattern).test(value));
 }
 
 test('the examples share ids and answers, and stay short', () => {
