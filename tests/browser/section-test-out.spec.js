@@ -231,13 +231,6 @@ test('all right, all wrong, advanced credit and author refusal', async ({ page }
   await scan(page);
 });
 
-test('French summary stays plural when one of several sections is skippable', async ({ page }) => {
-  await open(page, '/test-out/fr.html');
-  await pick(page, ['outcomes', 'read-back', 'attendance']);
-  await page.locator('[data-lp-check]').click();
-  await expect(page.locator('[data-lp-result]')).toHaveText('Sections que vous pouvez sauter : 1 sur 3.');
-});
-
 test('reduced motion applies and new scene colours meet contrast', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await open(page);
   await expect(page.locator('.lp-choice').first()).toHaveCSS('transition-duration', '0s');

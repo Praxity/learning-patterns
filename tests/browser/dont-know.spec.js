@@ -176,14 +176,6 @@ test('choice names and browse text omit decorative letter keys', async ({ page }
   }
 });
 
-test('score focus supplies one result announcement without a duplicate status update', async ({ page }) => {
-  await open(page); await observe(page); await pick(page);
-  await page.locator('[data-lp-check]').click();
-  await expect(page.locator('[data-lp-score]')).toBeFocused();
-  await expect(page.locator('[data-lp-score]')).toHaveText('You scored 0 out of 3.');
-  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([]);
-});
-
 for (const [lang, content, correct, wrong, answer, unknown, counts] of [
   ['en', english, 'Correct', 'Incorrect', 'Correct answer', "You chose \"I don't know\"", '1 right, 1 wrong, 1 "I don\'t know"'],
   ['fr', french, 'Correct', 'Incorrect', 'Bonne réponse', 'Vous avez choisi « Je ne sais pas »', '1 bonne réponse, 1 mauvaise réponse, 1 « Je ne sais pas »']

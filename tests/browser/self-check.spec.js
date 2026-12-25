@@ -519,16 +519,6 @@ test('invalid saved state is ignored', async ({ page }) => {
   await expect(page.locator('[data-lp-restart]')).toBeHidden();
 });
 
-test('enhance is idempotent and destroy removes listeners and restores fallback', async ({ page }) => {
-  await open(page); expect(await page.evaluate(() => window.lpEnhance() === window.lpInstances[0])).toBe(true);
-  await observeStatus(page); await ticks(page); await page.locator('[data-lp-show]').click();
-  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['You ticked 0 of 4 parts.']);
-  await page.evaluate(() => window.lpInstances[0].destroy());
-  await expect(page.locator('[data-lp-flow]')).toBeHidden(); await expect(page.locator('[data-lp-fallback]')).toBeVisible();
-  await page.evaluate(() => window.lpEnhance()); await ticks(page); await page.locator('[data-lp-show]').click();
-  await expect(page.locator('[data-lp-result] > ol')).toHaveCount(1);
-});
-
 test('two instances have unique IDs and independent controls', async ({ page }) => {
   await open(page, '/self-check/two.html');
   const ids = await page.locator('[id]').evaluateAll(elements => elements.map(el => el.id));

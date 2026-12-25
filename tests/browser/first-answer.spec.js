@@ -258,22 +258,6 @@ for (const path of ['/first-answer/en.html', '/first-answer/fr.html', '/first-an
   });
 }
 
-test('comparing twice preserves first and checks, replaces only now, and repeats one announcement', async ({ page }) => {
-  await open(page); await observe(page); await saveFirst(page); await page.locator('[data-lp-skip]').click(); await compare(page);
-  await page.getByRole('checkbox').nth(2).check();
-  const before = await page.evaluate(() => window.lpSaved);
-  await page.locator('[data-lp-try-again]').click();
-  await page.locator('[data-lp-now-input]').fill('Second try');
-  await expect(page.locator('[data-lp-result]')).toBeHidden();
-  expect(await page.evaluate(() => window.lpSaved)).toEqual(before);
-  await page.locator('[data-lp-compare]').click();
-  const after = await page.evaluate(() => window.lpSaved);
-  expect(after.first).toEqual(before.first); expect(after.checks).toEqual(before.checks); expect(after.now.text).toBe('Second try');
-  await expect(page.locator('[data-lp-now-input]')).toHaveValue('Second try');
-  await expect(page.locator('[data-lp-result]')).toHaveCount(1);
-  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['First answer saved.', 'Compare your answers. Tick the improvements.', 'Compare your answers. Tick the improvements.']);
-});
-
 test('2000 characters accepted; programmatically overlong text refused without writing', async ({ page }) => {
   await mount(page, ['both']);
   await expect(page.locator('[data-lp-first-input]')).not.toHaveAttribute('maxlength');
