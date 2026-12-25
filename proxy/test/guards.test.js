@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 import { blocks as demos } from "../src/registry.js";
 import { CostGuard } from "../src/cost-guard.js";
 import { buildRequest } from "../src/worker.js";
+import { labelAnswers } from "../logic/rubric.js";
 
 function setup(t) {
 	const calls = { verify: 0, model: 0, limiter: 0, inputTokens: 1000, fail: false, hostname: "demo.example", status: 200, verifyFails: false };
@@ -519,7 +520,7 @@ test('Perplexity is the default, keeps Jev questions and settles only reported i
   assert.equal(result.tokens, 1500);
   assert.equal(result.costUsd, 0.00003);
   assert.equal(s.db.prepare('SELECT nano_usd FROM spend').get().nano_usd, 30000);
-  assert.equal(demos['16-fixtures'].outcome(result.answers, result.model).work_deadline, 'unsure');
+  assert.equal(labelAnswers(result.answers, result.model).work_deadline, 'unsure');
   assert.equal((await (await s.ask()).json()).costUsd, 0);
   assert.equal(s.calls.model, 1);
 });
@@ -938,8 +939,9 @@ test('public errors never echo input or provider details and all API content use
   const response = await s.ask();
   assert.equal(response.status, 502);
   assert.deepEqual(await response.json(), { error: 'Live checks are unavailable. Please try again later.' });
-  for (const path of ['config', 'prices.js', 'limits.js', 'unknown']) {
+  for (const [path, status] of [['config', 200], ['prices.js', 404], ['limits.js', 404], ['unknown', 404]]) {
     const response = await worker.fetch(new Request(`https://demo.example/api/patterns/${path}`), s.env);
+    assert.equal(response.status, status);
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
   }
 });

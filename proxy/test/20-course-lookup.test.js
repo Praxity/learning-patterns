@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { buildRequest } from '../src/worker.js';
-import { blocks } from '../src/registry.js';
+import { faqLookup } from '../logic/20-faq.js';
+import { sectionLookup } from '../logic/21-sections.js';
 import { perplexity, perplexityRequest } from '../src/perplexity.js';
 import { readAnswers } from '../src/answers.js';
 import { lookup } from '../../patterns/course-lookup/logic.js';
 
-for (const [id, file] of [['20-faq','en.json'],['21-sections','en-sections.json']]) {
+for (const [id, file, decide] of [['20-faq','en.json',faqLookup],['21-sections','en-sections.json',sectionLookup]]) {
   test(`${id} questions and catalogue are server-owned, bounded and unchanged by caller fields`, async t => {
     const content = JSON.parse(await readFile(new URL(`../../patterns/course-lookup/examples/${file}`,import.meta.url)));
     const request=buildRequest({block:id,fields:{question:'How do I say no to more work?'}});
@@ -34,7 +35,7 @@ for (const [id, file] of [['20-faq','en.json'],['21-sections','en-sections.json'
     });
     const result=await perplexity('test-key',request.state,request.questions);
     const answers=readAnswers(result.answers,request.questions);
-    assert.deepEqual(blocks[id].outcome(answers).ids,lookup(content,answers).map(entry=>entry.id));
+    assert.deepEqual(decide(answers).ids,lookup(content,answers).map(entry=>entry.id));
     const wire=perplexityRequest(buildRequest({block:id,fields:{question:'\u0000'.repeat(500)}}).state,request.questions);
     const bytes=Buffer.byteLength(JSON.stringify(wire))+1024;
     assert.ok(bytes<=8192,`${id}: ${bytes}`);

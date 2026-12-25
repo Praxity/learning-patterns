@@ -153,18 +153,17 @@ export function coverageMessage(content, options) {
 export function validateState(content, value) {
   validateContent(content);
   if (!object(value) || typeof value.shown !== 'boolean' || !Array.isArray(value.options) || value.options.length !== content.count) return null;
-  const legacy = Object.keys(value).length === 2 && !Object.hasOwn(value, 'answer') && !Object.hasOwn(value, 'hadIt');
-  if (!legacy && (Object.keys(value).length !== 4 || typeof value.answer !== 'string'
+  if (Object.keys(value).length !== 4 || typeof value.answer !== 'string'
     || (value.hadIt !== null && typeof value.hadIt !== 'boolean')
-    || (value.hadIt !== null && !value.answer.trim()) || (value.shown && value.hadIt === null))) return null;
+    || (value.hadIt !== null && !value.answer.trim()) || (value.shown && value.hadIt === null)) return null;
   const known = new Set(['', OTHER, ...content.misconceptions.map(item => item.id)]);
   if (!value.options.every(item => isOption(item) && known.has(item.misconception))) return null;
   const options = /** @type {LearnerOption[]} */ (value.options);
   const oversizedOptions = options.some(item => item.text.length > MAX_OPTION || item.custom.length > MAX_CUSTOM);
   if (value.shown && !oversizedOptions && !validateOptions(content, options).ok) return null;
-  const answer = legacy ? '' : /** @type {string} */ (value.answer);
+  const answer = value.answer;
   const checked = validateAnswer(answer);
-  const resetAnswer = legacy || (!checked.ok && checked.error === 'longAnswer');
+  const resetAnswer = !checked.ok && checked.error === 'longAnswer';
   return {
     answer,
     hadIt: resetAnswer ? null : /** @type {boolean | null} */ (value.hadIt),

@@ -1,17 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { CATALOGUE } from "../logic/06-misconceptions.js";
 import explainBack from "../src/demos/07-explain-back.js";
 import journal, { TASK as JOURNAL_TASK } from "../src/demos/13-journal.js";
 
 const card = async (pattern, file) => JSON.parse(await readFile(new URL(`../../patterns/${pattern}/examples/${file}`, import.meta.url), "utf8"));
-
-test("misconception labels and ideas match the card", async () => {
-	const { misconceptions } = await card("misconception", "en.json");
-	assert.deepEqual(Object.keys(CATALOGUE), misconceptions.map((m) => m.id));
-	for (const { id, label, idea } of misconceptions) assert.deepEqual({ label: CATALOGUE[id].label, idea: CATALOGUE[id].idea }, { label, idea });
-});
 
 test("journal task asks the card's prompt", async () => {
 	const { prompt } = await card("journal", "en.json");

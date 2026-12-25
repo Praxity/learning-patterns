@@ -2,8 +2,7 @@ import { blocks } from "./registry.js";
 import { clearance, developmentMisconfigured } from "./turnstile.js";
 import { sha256 } from "./hash.js";
 import { json } from "./http.js";
-import { DEFAULT_MODEL, CLEF_MODEL, JEV_MODEL, browserPrices } from "./prices.js";
-import { CAP_MESSAGES } from "./limits.js";
+import { DEFAULT_MODEL, CLEF_MODEL, JEV_MODEL } from "./prices.js";
 import { noticeConfig } from "../../lib/data-notice.js";
 export { CostGuard } from "./cost-guard.js";
 
@@ -14,8 +13,6 @@ export default {
 	async fetch(request, env) {
 		const url = new URL(request.url);
 		if (!url.pathname.startsWith("/api/patterns/")) return env.ASSETS.fetch(request);
-		if (url.pathname === "/api/patterns/prices.js") return new Response(browserPrices(), { headers: { "content-type": "text/javascript; charset=utf-8", "x-content-type-options": "nosniff" } });
-		if (url.pathname === "/api/patterns/limits.js") return new Response(`export const CAP_MESSAGES = Object.freeze(${JSON.stringify(CAP_MESSAGES)});`, { headers: { "content-type": "text/javascript; charset=utf-8", "x-content-type-options": "nosniff" } });
 		if (developmentMisconfigured(url.hostname, env)) return json({ error: "Live checks are misconfigured." }, 503);
 		const provider = env.MODEL_PROVIDER ?? "perplexity";
 		if (!['perplexity', 'clef', 'jev'].includes(provider)) return json({ error: "Invalid model provider." }, 503);

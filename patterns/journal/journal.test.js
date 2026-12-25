@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { feedback, validateContent, validateAnswer, validateState, savedEntry, ANSWER_LIMIT } from './logic.js';
 import { render } from './render.js';
 import { strings } from './strings.js';
-import { blocks } from '../../proxy/src/registry.js';
+import { journalDecision } from '../../proxy/logic/13-journal.js';
 
 const content = {
   prompt: 'What did you notice this week when you tried to be assertive?',
@@ -22,8 +22,8 @@ const content = {
 };
 const answers = (values = [1, 1, 1, 1, 0]) => Object.fromEntries(['situation', 'action', 'next_step', 'when', 'distress'].map((key, i) => [key, { noul: values[i] }]));
 
-test('the proxy returns a complete decision and journal content owns its wording', () => {
-  assert.deepEqual(blocks['13-journal'].outcome(answers()), { kind: 'complete' });
+test('the shared rule returns a complete decision and journal content owns its wording', () => {
+  assert.deepEqual(journalDecision(answers()), { kind: 'complete' });
   const custom = { ...content, complete: 'You have described every part.' };
   assert.deepEqual(feedback(custom, answers()), { kind: 'complete', text: 'You have described every part.' });
 });

@@ -1,6 +1,5 @@
 import { MET } from "./shared.js";
 
-export const JOURNAL_KEY = "jev-demos:13-journal";
 export const ANSWER_LIMIT = 1500;
 export const NUDGE_KEYS = /** @type {const} */ (["situation", "action", "next_step", "when"]);
 export const DISTRESS = 0.5;

@@ -8,7 +8,6 @@ export function journalDecision(answers: Record<string, {
     kind: "nudge";
     key: (typeof NUDGE_KEYS)[number];
 };
-export const JOURNAL_KEY: "jev-demos:13-journal";
 export const ANSWER_LIMIT: 1500;
 export const NUDGE_KEYS: readonly ["situation", "action", "next_step", "when"];
 export const DISTRESS: 0.5;

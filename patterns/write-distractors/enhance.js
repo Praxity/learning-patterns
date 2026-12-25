@@ -1,6 +1,6 @@
 import { validateContent, validateAnswer, validateOptions, validateState, coverage, coverageMessage, optionKey, OTHER, MAX_ANSWER, MAX_OPTION, MAX_CUSTOM } from './logic.js';
 import { escapeHtml as html, frenchTypography } from '../../lib/html.js';
-import { icons } from '../../lib/write-distractors-icons.js';
+import { icons } from '../../lib/icons.js';
 import { renderQuestionPreview } from './render.js';
 import { reveal } from '../../lib/reveal.js';
 

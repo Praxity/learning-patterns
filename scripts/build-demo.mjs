@@ -23,7 +23,6 @@ await copyInto('lib/text-limits.js');
 await copyInto('lib/icons.js');
 await copyInto('lib/course-lookup-icons.js');
 await copyInto('lib/conversation-icons.js');
-await copyInto('lib/write-distractors-icons.js');
 await copyInto('lib/base.css');
 await copyInto('lib/data-notice.js');
 await copyInto('lib/notice-ui.js');
@@ -42,7 +41,6 @@ await copyInto('proxy/logic/06-misconceptions.js');
 await copyInto('proxy/logic/03-contract.js');
 await copyInto('proxy/logic/13-journal.js');
 await copyInto('proxy/logic/shared.js');
-await copyInto('proxy/logic/rubric.js');
 const FONTS = ['source-sans-3-latin-400-normal', 'source-sans-3-latin-600-normal', 'source-serif-4-latin-400-normal', 'source-serif-4-latin-600-normal'];
 await mkdir(join(output, 'fonts'), { recursive: true });
 for (const font of FONTS) {

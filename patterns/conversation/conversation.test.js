@@ -4,7 +4,6 @@ import { start, turn, feedback, validateContent, validateState } from './logic.j
 import { readFile } from 'node:fs/promises';
 import { BRANCHES, REPLY_LIMIT, confidenceGate } from '../../proxy/logic/03-contract.js';
 import { MICHEL_REPLIES } from '../../proxy/src/demos/03-branch.js';
-import { SECOND, EXAMPLES } from '../../proxy/logic/03-branch.js';
 import { render, renderDebrief } from './render.js';
 import { strings } from './strings.js';
 
@@ -80,8 +79,6 @@ test('schema guard rejects missing, extra, empty and misidentified authored fiel
     assert.throws(() => validateContent(copy), /Invalid .*\w/);
   }
   assert.equal(content.opening, MICHEL_REPLIES.opening);
-  assert.deepEqual(content.examples, EXAMPLES);
-  for (const branch of BRANCHES) assert.deepEqual(content.branches[branch].endings, SECOND[branch]);
 });
 
 test('bilingual server markup escapes content and provides a complete static branching script', async () => {

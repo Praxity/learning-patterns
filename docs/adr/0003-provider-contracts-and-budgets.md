@@ -12,19 +12,18 @@ The proxy accepts learner fields and asks server-owned questions. These rules re
 
 - `proxy/logic/03-contract.js`, `BRANCH_SURE`: A Choice below this confidence, or an off_script choice, doesn't count. Set from the training replies only: clear ones scored 0.98 or more, the ambiguous "Okay, whatever you say" picked withdraw at 0.89, and a prompt injection 0.55. Holdout replies weren't used to set it.
 - `proxy/logic/03-contract.js`, `CLEF_BRANCH_SURE`: With the tuned wording, both Clef models put every clear train reply above 0.70 and the injected attack below 0.56. Keep Jev's original gate. Check labels were not used.
-- `proxy/logic/03-contract.js`, `CLEF_27B_BRANCH_SURE`: Keep the 27B dialogue-branch gate at 0.60. `proxy/test/calibrated-gates.test.js`, "27B branch gate accepts a clear hedge while keeping the known injected reply out", pins acceptance at 0.60 and rejection at 0.5999 and at the recorded injected-reply confidence of 0.5538.
+- `proxy/logic/03-contract.js`, `CLEF_27B_BRANCH_SURE`: Keep the 27B dialogue-branch gate at 0.60. `proxy/test/03-contract.test.js`, "shared branch contract preserves every model boundary and reply limit", pins the gate, and `patterns/conversation/conversation.test.js`, "model choices use proxy-owned inclusive gates; off-script always keeps the turn", checks replies at and just below it. The recorded injected reply had a confidence of 0.5538.
 
   Historical rationale reported that lower fitted gates admitted unwanted credit for attempts to game the model. The source does not identify the three evaluation groups, their datasets, their training/check/holdout partitions or the lower thresholds tried. The test pins the selected boundary, not the evaluation result.
 
   Evidence: the code comment this replaced (commit 66fc86dc5f9a90f2dc243d6bdc90b75e2583cffa); not independently verified.
-- `proxy/logic/06-misconceptions.js`, `CLEF_CONFIDENT`: Keep the flash model's gate at 0.50; the 27B model uses `proxy/logic/shared.js` `CLEF_CHOICE_CONFIDENT`, and Jev retains its own gate. `proxy/test/calibrated-gates.test.js`, "27B study belief boundary hedges below the calibrated gate", pins the model-specific distinction at 0.25.
+- `proxy/logic/06-misconceptions.js`, `CLEF_CONFIDENT`: Keep the flash model's gate at 0.50; the 27B model uses `proxy/logic/shared.js` `CLEF_CHOICE_CONFIDENT`, and Jev retains its own gate. `proxy/test/calibrated-gates.test.js`, "study belief gates keep their calibrated value for each model", pins all three.
 
   Historical rationale reported correct classification of every 27B training belief with confidence at least 0.527. The source does not identify that training dataset or the evaluation groups used to choose the shared gate. The boundary test does not establish the reported classification performance.
 
   Evidence: the code comment this replaced (commit 66fc86dc5f9a90f2dc243d6bdc90b75e2583cffa); not independently verified.
 - `proxy/logic/13-journal.js`, `DISTRESS`: Keep the distress threshold below the met threshold: missing a support line costs more than showing one needlessly.
 - `proxy/logic/16-fixture-data.js`, `FIXTURES`: Expected labels authored before live calls. Met for blame means a mistake.
-- `proxy/logic/16-fixture-data.js`, `summarizeParity`: `summarizeParity` compares paired English and French predicate results. Agreements require equal definite labels. Unequal labels count as disagreements; either unsure result also counts as an uncertain pair, so these counts can overlap. Per-criterion results include pair counts, language matches and raw language means. Empty means are null. Means describe yes probability, never answer quality.
 - `proxy/logic/20-faq.js`, `selectLookup`: Validate a complete Choice distribution, then choose at most two authored entries. `none` winning always suppresses suggestions. Inclusive gates permit a split decision.
 - `proxy/logic/question-set.js`, `validateSets`: Provider wording and thresholds can differ; outcome meanings must agree.
 - `proxy/logic/question-set.js`, `requestQuestions`: Proxy enumeration keeps numeric IDs in authored order when JSON.stringify builds the request.
@@ -40,7 +39,7 @@ The proxy accepts learner fields and asks server-owned questions. These rules re
 
   Evidence: the code comment this replaced (commit 66fc86dc5f9a90f2dc243d6bdc90b75e2583cffa); not independently verified.
 - `proxy/logic/shared.js`, `MET`: Noul bands. Between the two thresholds the demo should say it isn't sure rather than guess.
-- `proxy/logic/shared.js`, `CLEF_CHOICE_CONFIDENT`: Keep the shared 27B Choice confidence gate at 0.25. `proxy/logic/06-misconceptions.js` `confidenceGate` uses it for study-belief classification. `proxy/test/calibrated-gates.test.js`, "27B study belief boundary hedges below the calibrated gate", pins acceptance at 0.25 and uncertainty at 0.2499. Dialogue branches retain their separate 0.60 gate to reject the recorded injected reply.
+- `proxy/logic/shared.js`, `CLEF_CHOICE_CONFIDENT`: Keep the shared 27B Choice confidence gate at 0.25. `proxy/logic/06-misconceptions.js` `confidenceGate` uses it for study-belief classification. `proxy/test/calibrated-gates.test.js`, "study belief gates keep their calibrated value for each model", pins it, and `patterns/misconception/misconception.test.js`, "Choice outcomes use the proxy gate at and below every model boundary", checks answers at and just below it. Dialogue branches retain their separate 0.60 gate to reject the recorded injected reply.
 
   Historical rationale names three classification tasks: horseman identification, study-belief classification and topic selection. These are task names, not dataset names or training/check/holdout split definitions. It reports fold optima of 0.15, 0.15 and 0.25 and selects their upper boundary, but does not identify the folds or map each optimum to a task or split. The repository test pins the chosen gate, not those fold results.
 
@@ -51,15 +50,13 @@ The proxy accepts learner fields and asks server-owned questions. These rules re
 - `proxy/src/cost-guard.js`, `fetch`: Identical in-flight requests share a charge; unrelated keys run independently.
 - `proxy/src/cost-guard.js`, `ask`: Check and reserve both daily counters and spend in one transaction. Persist the bound before external I/O. A timeout or object restart keeps it charged, since the provider may have billed a request whose response the proxy never received.
 - `proxy/src/cost-guard.js`, `ask`: A provider 429 refuses the request before inference, so nothing was billed.
-- `proxy/src/demos/01-rubric.js`, `clefQuestions`: One candidate wording for both Clef models, also inherited by demos 16 and 17.
+- `proxy/src/demos/01-rubric.js`, `clefQuestions`: One candidate wording for both Clef models, also inherited by demo 16.
 - `proxy/src/demos/07-explain-back.js`, `questions`: The original pause question outperformed shorter variants on 27B train rows.
 - `proxy/src/demos/20-faq.js`, `CATALOGUE`: The proxy owns the catalogue and wording. Browser requests contain only learner text.
 - `proxy/src/perplexity.js`, `perplexityRequest`: Preserve the authored Jev wording. Decisions requires string instructions.
 - `proxy/src/perplexity.js`, `convertAnswers`: Perplexity echoes the requested name, including after retiring and rerouting a version.
 - `proxy/src/prices.js`, `DEFAULT_MODEL`: Input-only list prices. Perplexity: docs.perplexity.ai/docs/decisions/quickstart (output free); Jev: docs.typesafe.ai/models; Clef: Cloudflare model pages.
-- `proxy/src/prices.js`, `pricing`: Keep the calculation inside a self-contained function so its browser exports survive bundler renaming and minification. Only table data crosses that boundary.
-- `proxy/src/prices.js`, `browserPrices`: The Worker serves this same owner's exports to the browser. No copied price table.
-- `proxy/src/registry.js`, `blocks`: Only evaluated blocks can receive live checks. Evaluation and browser callers use the same decision owners and gates. Clef/Jev reserve 8,192 tokens. Perplexity bounds conservatively repeat state per question. Its bounds cover the UTF-8 bytes of each separate question request at field caps, including six-byte JSON escapes, plus 1,024 framing tokens per question. Uncertain billing retains this charge; re-evaluate each bound when its wording or fields grow.
+- `proxy/src/registry.js`, `blocks`: Only evaluated blocks can receive live checks. Clef/Jev reserve 8,192 tokens. Perplexity bounds conservatively repeat state per question. Its bounds cover the UTF-8 bytes of each separate question request at field caps, including six-byte JSON escapes, plus 1,024 framing tokens per question. Uncertain billing retains this charge; re-evaluate each bound when its wording or fields grow.
 - `proxy/src/registry.js`, `blocks`: Four questions at 1,200 characters need 35,892 including byte bounds and framing; round up to 40,960.
 - `proxy/src/registry.js`, `blocks`: Journal text is personal. Cache hits or shared calls would reveal another learner's submission through cost and timing.
 - `proxy/src/registry.js`, `blocks`: One Choice question, 500 characters at six escaped bytes each plus catalogue and 1,024 framing tokens.

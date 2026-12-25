@@ -31,9 +31,8 @@ test('02-live uses the original task, question wording and inclusive Jev gates',
     }
   });
   assert.equal(request.maxInputTokens, 40960);
-  assert.equal(entry.outcome, liveFeedback);
   for (const [value, state] of [[0, 'missed'], [.35, 'missed'], [.3501, 'unsure'], [.6499, 'unsure'], [.65, 'met'], [1, 'met']]) {
     const answers = Object.fromEntries(Object.keys(request.questions).map(key => [key, { noul: value }]));
-    assert.deepEqual(entry.outcome(answers).items.map(item => item.state), Array(4).fill(state));
+    assert.deepEqual(liveFeedback(answers).items.map(item => item.state), Array(4).fill(state));
   }
 });
