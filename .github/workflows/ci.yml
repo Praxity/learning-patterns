@@ -8,8 +8,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  fast:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,16 +23,53 @@ jobs:
       - run: npm run typecheck
       - run: npm run types:check
       - run: npm run budget
-      - run: npx playwright install --with-deps
+
+  browser:
+    name: browser (${{ matrix.browser }} ${{ matrix.shard }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chromium, shard: 1/2 }
+          - { browser: chromium, shard: 2/2 }
+          - { browser: webkit, shard: 1/3 }
+          - { browser: webkit, shard: 2/3 }
+          - { browser: webkit, shard: 3/3 }
+          - { browser: firefox, shard: 1/3 }
+          - { browser: firefox, shard: 2/3 }
+          - { browser: firefox, shard: 3/3 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       # The print tests read the PDF with pdfinfo and pdftotext; the runner image lacks them.
       - run: sudo apt-get install -y --no-install-recommends poppler-utils
       - run: npm run demo
-      - run: npm run test:browser
+      - run: npm run test:browser -- --project=${{ matrix.browser }} --shard=${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
         if: failure()
         # The account's artifact storage can be full; a failed upload must not hide the test result.
         continue-on-error: true
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}-${{ strategy.job-index }}
           path: playwright-report/
           retention-days: 3
+
+  check:
+    needs: [fast, browser]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - env:
+          FAST: ${{ needs.fast.result }}
+          BROWSER: ${{ needs.browser.result }}
+        run: |
+          echo "fast: $FAST, browser: $BROWSER"
+          test "$FAST" = success && test "$BROWSER" = success
