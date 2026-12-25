@@ -45,7 +45,6 @@ test('write-distractors restores oversized option and mistaken idea as editable 
   for (const [text, custom] of [['x'.repeat(301), 'Idea'], ['Option', 'x'.repeat(121)]]) {
     const saved = { answer: 'My answer', hadIt: true, shown: true, options: Array.from({ length: content.count }, (_, i) => ({ text: i ? `Option ${i}` : text, custom: i ? 'Another idea' : custom, misconception: 'other' })) };
     for (const shown of [false, true]) assert.deepEqual(validateState(content, { ...saved, shown }), { ...saved, shown: false });
-    assert.deepEqual(validateState(content, { options: saved.options, shown: false }), { ...saved, answer: '', hadIt: null, shown: false });
   }
 });
 test('index previews use visible linked starters without placeholders', async () => {

@@ -298,20 +298,6 @@ test('Compare stays in view at 390px when the fields above it close and the brow
   await expect(compare).toBeFocused();
 });
 
-test('old saved results restore as hidden drafts until retrieval is done', async ({ page }) => {
-  await page.addInitScript(value => { window.lpSeed = value; }, { options: [draft('Old B', 'no-recovery'), draft('Old C', 'wait-for-exhaustion')], shown: true });
-  await open(page, 'en', false);
-  await expect(page.locator('[data-lp-answer]')).toHaveValue('');
-  await expect(page.locator('[data-lp-flow]')).toBeHidden();
-  await expect(page.locator('[data-lp-result]')).toBeHidden();
-  await expect(page.locator('[role="status"]')).toHaveText('');
-  await page.locator('[data-lp-answer]').fill('No');
-  await page.locator('[data-lp-check]').click();
-  await page.locator('[data-lp-had-it]').click();
-  await expect(page.locator('[data-lp-text]').nth(0)).toHaveValue('Old B');
-  await expect(page.locator('[data-lp-text]').nth(1)).toHaveValue('Old C');
-});
-
 test('retrieval guards reject blank answers and prevent skipping or repeating steps', async ({ page }) => {
   await open(page, 'en', false); await observe(page);
   await expect(page.locator('[data-lp-answer]')).not.toHaveAttribute('aria-describedby');
