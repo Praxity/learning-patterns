@@ -38,6 +38,7 @@ A result line next to an answer, a summary list at the end, an error, a notice a
 - When a notice describes a button, such as a notice that an answer is sent to a model, link it to the button with `aria-describedby`.
 - Keep exactly one status region per activity, empty in server HTML. To announce a message while focus stays where it is, a script sets the region's text once. Nothing is announced at page load.
 - When a script moves focus to the control a message is about, such as a text box with an error linked by `aria-describedby`, screen readers read the message there. Leave the status region alone then, or learners hear the message twice. WCAG 2.2 success criterion 4.1.3, Status Messages, covers messages that appear without a focus change.
+- When a script moves focus to a result and has more to say, such as a final score, call `focusWithMessage(element, message)` from `lib/focus-message.js`. It adds the message to the focused element as visually hidden text, so both are read. VoiceOver can drop the result if the status region changes at the same moment.
 - To show hidden feedback, patterns call `reveal(element)` from `lib/reveal.js`, which unhides it and scrolls it into view.
 
 [en.html](en.html) and [fr.html](fr.html) show a result line, a summary list, a notice and an error.
@@ -55,6 +56,7 @@ A result line next to an answer, a summary list at the end, an error, a notice a
 - `lib/base.css`: the result, error, notice and hidden-text styles.
 - `lib/icons.js`, if your server or a script writes the icons. Otherwise copy the SVGs from the example.
 - `lib/reveal.js`, if a script shows hidden feedback.
+- `lib/focus-message.js`, if a script moves focus to a result and adds a message to it.
 
 Patterns that send answers to a model write their notice and daily-limit message with `lib/notice-ui.js`. Copy it only with one of those patterns.
 

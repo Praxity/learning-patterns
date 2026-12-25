@@ -120,7 +120,7 @@ The highlight colour is `--lp-change-one-detail-mark`. Keep at least 4.5:1 contr
 - The change does not rely on colour. The old wording is struck through and the new wording is heavier. In forced colours the new wording is underlined.
 - Checking with nothing chosen shows "Choose an answer" in the question group, links it as the group's description and focuses the first option.
 - Checking a decision moves focus to its feedback, which starts with a visually hidden "Correct." or "Incorrect. Correct answer: …". Reading on from there reaches the next change. The status region stays empty, so the result is read once.
-- After the last decision, focus moves to that decision's feedback and the status region announces the score and the rule once.
+- After the last decision, focus moves to that decision's feedback, which ends with the score and the rule as visually hidden text. A screen reader says the result, the reason, the score and the rule in one reading.
 - "Start over" focuses the first option of the first case and announces "Answers cleared."
 - Checked options are disabled and keep their marks: "Correct", "Incorrect", or "Correct answer" on a correct option the learner did not choose.
 

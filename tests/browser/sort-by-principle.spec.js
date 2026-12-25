@@ -111,7 +111,9 @@ test('keyboard journey: error, a miss, the lure, a hit, the result with mixed-up
   await expect(result.locator('h3')).toHaveText('Principles you mixed up');
   await expect(result.locator('li')).toHaveText(['Name the behaviour and Agree on the next action: 2 cases', 'Name the behaviour and Ask an open question: 1 case']);
   await expect(result.locator('li em')).toHaveText(['Name the behaviour', 'Agree on the next action', 'Name the behaviour', 'Ask an open question']);
-  expect(await announcements(page)).toEqual(['You got 1 of 4 cases right. Principles you mixed up: Name the behaviour and Agree on the next action: 2 cases. Name the behaviour and Ask an open question: 1 case.']);
+  await expect(feedback(page, 3)).toContainText('You got 1 of 4 cases right. Principles you mixed up: Name the behaviour and Agree on the next action: 2 cases. Name the behaviour and Ask an open question: 1 case.');
+  await expect(feedback(page, 3)).toHaveText(/^Incorrect\. Correct answer: /);
+  expect(await announcements(page)).toEqual([]);
   expect(await page.evaluate(() => window.lpSaved)).toEqual({ picks: ['name', 'agree', 'ask', 'ask'] });
   await expect(page.locator('[data-lp-next]:visible, [data-lp-check]:visible')).toHaveCount(0);
   await expectChoiceMarks(page);
@@ -148,7 +150,8 @@ test('French journey: French marks, feedback, typography, and no pairs when ever
   await answerAll(page, ['agree', 'name', 'ask', 'name']);
   await expect(page.locator('[data-lp-score]')).toHaveText('Vous avez réussi 4 cas sur 4.');
   await expect(page.locator('[data-lp-pairs]')).toBeHidden();
-  expect((await announcements(page)).at(-1)).toBe('Vous avez réussi 4 cas sur 4.');
+  await expect(feedback(page, 3)).toContainText('Vous avez réussi 4 cas sur 4.');
+  await expect(page.locator('[role="status"]')).toHaveText('');
 });
 
 test('saved answers restore silently on the first open case', async ({ page }) => {

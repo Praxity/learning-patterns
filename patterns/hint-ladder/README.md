@@ -152,7 +152,7 @@ const instance = enhance(document.querySelector('[data-lp-pattern="hint-ladder"]
 - While the worked answer waits for a checked answer, its button stays focusable, is marked unavailable, and has the visible line "The worked answer opens after you check an answer." as its description.
 - A wrong check leaves focus on "Check my answer", and moves it there if the option being closed held it. The status region announces "Incorrect." and the reason once. The option is disabled and keeps its mark and reason.
 - When the first question ends, focus moves to the worked answer. It starts with a visually hidden "Correct." or, when the last wrong option was checked, "Incorrect." and that option's reason. Reading on reaches the second question.
-- Checking the second question moves focus to its explanation, which starts with a visually hidden "Correct." or "Incorrect. Correct answer: …". The status region then announces the closing sentence once.
+- Checking the second question moves focus to its explanation, which starts with a visually hidden "Correct." or "Incorrect. Correct answer: …". It ends with the closing sentence as visually hidden text, so a screen reader says both.
 - Checking with nothing chosen shows "Choose an answer first." in the question group, links it as the group's description and focuses the first option still open.
 - "Start over" focuses the first option of the first question and announces "Answers cleared."
 - Hints are set apart by space, an icon and a label. Marks use "Correct", "Incorrect", or "Correct answer" on a correct option the learner did not choose.

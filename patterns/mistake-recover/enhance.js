@@ -3,6 +3,7 @@ import { frenchTypography } from '../../lib/html.js';
 import { clearChoice, markChoice } from '../../lib/choice-mark.js';
 import { lock } from '../../lib/lock.js';
 import { reveal } from '../../lib/reveal.js';
+import { clearFocusMessage, focusWithMessage } from '../../lib/focus-message.js';
 
 /** @type {WeakMap<HTMLElement, { destroy(): void }>} */
 const instances = new WeakMap();
@@ -100,13 +101,13 @@ export function enhance(root, { content, strings, state }) {
   }
   /** @param {number} n */
   function settled(n) {
-    const now = paint(), line = items[n].status, view = root.ownerDocument.defaultView;
-    line.focus({ preventScroll: true });
+    const now = paint(), { status: line, retry } = items[n], view = root.ownerDocument.defaultView;
+    status.textContent = '';
+    focusWithMessage(line, (now.stage === 'done' ? total.textContent : retry.hidden ? '' : retry.textContent) ?? '');
     const marked = items[n].rows.filter(row => row.dataset.lpMark).at(-1);
     if (view && marked && marked.getBoundingClientRect().bottom > view.innerHeight) {
       line.scrollIntoView({ block: 'start', behavior: view.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     } else reveal(line);
-    status.textContent = now.stage === 'done' ? total.textContent : items[n].retry.hidden ? '' : items[n].retry.textContent;
     save();
   }
   function reset() {
@@ -114,6 +115,7 @@ export function enhance(root, { content, strings, state }) {
     for (const item of items) {
       item.unlock?.(); item.unlock = null;
       clearError(item);
+      clearFocusMessage(item.status);
       for (const box of item.boxes) box.checked = false;
     }
     paint();
