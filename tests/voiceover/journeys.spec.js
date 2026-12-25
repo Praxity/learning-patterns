@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { startSession } from './session.js';
 
-const patterns = ['dont-know', 'first-answer', 'highlight', 'retrieval-sheet', 'review-prompts', 'self-check', 'test-out', 'write-distractors'];
+const patterns = ['dont-know', 'draw-your-guess', 'estimate-magnitude', 'first-answer', 'highlight', 'mistake-recover', 'prolific-questions', 'retrieval-sheet', 'review-prompts', 'self-check', 'split-by-proportion', 'test-out', 'write-distractors'];
 for (const pattern of patterns) for (const lang of ['en', 'fr']) {
   test(`${pattern} ${lang}`, async ({ page, browser }, info) => {
     await page.goto(`/${pattern}/${lang}.html`);
@@ -39,7 +39,41 @@ async function journey(s, page, pattern, lang, content) {
     await s.key('Space', `${label}: confirm`);
     assert.equal(await inputs.nth(index).isChecked(), true, `${label}: intended radio answer not selected`);
   }
-  if (pattern === 'dont-know') {
+  if (['draw-your-guess', 'estimate-magnitude', 'split-by-proportion'].includes(pattern)) {
+    const sliders = page.locator('[data-lp-pattern] :is([role="slider"], input[type="range"]):visible');
+    await s.activate('[data-lp-check]', 'Check before moving anything'); await s.snapshot('incomplete');
+    for (let i = 0; i < await sliders.count(); i++) {
+      await s.seek(`[id="${await sliders.nth(i).getAttribute('id')}"]`, `Slider ${i + 1}`);
+      await s.key('ArrowRight', `Slider ${i + 1}: move right`);
+      if (pattern === 'draw-your-guess') {
+        await s.key('ArrowRight', `Slider ${i + 1}: move right again`);
+        await s.key('Home', `Slider ${i + 1}: lowest value`);
+      }
+    }
+    await s.activate('[data-lp-check]', 'Check answers'); await s.snapshot('checked');
+    await s.read('Results and reasons');
+    await s.activate('[data-lp-try-again]', 'Start over');
+  } else if (pattern === 'prolific-questions') {
+    await s.activate('[data-lp-check]', 'Check with no answers'); await s.snapshot('incomplete');
+    const facts = page.locator('[data-lp-fact]');
+    for (let i = 0; i < await facts.count(); i++) await choose(facts.nth(i).locator('input'), 1, `Fact ${i + 1}`);
+    await s.activate('[data-lp-check]', 'Check answers');
+  } else if (pattern === 'mistake-recover') {
+    const [first, second] = [content.request.steps, content.colleague.steps];
+    const tick = async (id, label) => { await s.seek(`input[type="checkbox"][value="${id}"]:visible`, label); await s.key('Space', label); };
+    await s.activate('[data-lp-approve]', 'Approve');
+    await tick(first.find(step => !step.correct).id, 'Tick a step that does not help');
+    await s.activate('[data-lp-check]:visible', 'First check without the stopping step'); await s.snapshot('retry');
+    await s.read('Marks and the instruction to change the steps');
+    await tick(first.find(step => step.stops).id, 'Tick the stopping step');
+    await s.activate('[data-lp-check]:visible', 'Second check'); await s.snapshot('stopped');
+    await s.activate('[data-lp-restart]', 'Start over');
+    await s.activate('[data-lp-hold]', 'Hold the request'); await s.snapshot('second-payment');
+    await tick(second.find(step => !step.correct).id, 'Second payment: tick a step that does not help');
+    await s.activate('[data-lp-check]:visible', 'Second payment: first check');
+    await tick(second.find(step => step.correct && !step.stops).id, 'Second payment: tick a step that helps but does not stop it');
+    await s.activate('[data-lp-check]:visible', 'Second payment: last check');
+  } else if (pattern === 'dont-know') {
     await s.activate('[data-lp-check]', 'Incomplete submit'); await s.snapshot('incomplete');
     for (let q = 0; q < content.questions.length; q++) {
       const inputs = page.locator('fieldset').nth(q).locator('input');
@@ -82,6 +116,7 @@ async function journey(s, page, pattern, lang, content) {
       await s.seek(`[id="${await box.getAttribute('id')}"]`, 'Improvement checkbox'); await s.key('Space', 'Tick improvement');
     }
   } else if (pattern === 'highlight') {
+    await s.activate('[data-lp-check]', 'Check with nothing highlighted'); await s.snapshot('empty');
     await s.seek('[data-lp-chunk]', 'First passage chunk');
     await s.key('Space', 'Mark wrong passage'); await s.key('Tab', 'Next passage at limit');
     await s.key('Space', 'Attempt second mark at limit'); await s.snapshot('limit');
@@ -117,6 +152,13 @@ async function journey(s, page, pattern, lang, content) {
       assert.equal(await date.inputValue(), `${typed}${rest}`, `${cycle}: intended date not recovered`);
       await s.key('Tab', `${cycle}: leave recovered date`);
     }
+    await s.seek('[data-lp-tab][aria-selected="true"]', 'Past date: leave Date field');
+    await s.key('Shift+Tab', 'Past date: return to year segment');
+    await s.type(String(year - 2), 'Past date: type an earlier year');
+    await s.key('Tab', 'Past date: leave the field'); await s.snapshot('past-date');
+    await s.key('Shift+Tab', 'Past date: return to the field with its error');
+    await s.type(String(year + 1), 'Past date: type a later year');
+    await s.key('Tab', 'Past date: leave the corrected field');
     await s.seek('[data-lp-tab="front"]', 'Front tab');
     await s.key('ArrowRight', 'Back tab'); await s.key('ArrowLeft', 'Front tab');
     await s.key('End', 'Back tab End'); await s.key('Home', 'Front tab Home');
@@ -150,5 +192,10 @@ async function journey(s, page, pattern, lang, content) {
       await s.key('Enter', 'Commit misconception');
     }
     await s.activate('[data-lp-compare]', 'Compare valid options');
+    await s.key('Enter', 'Press Compare again after comparing');
+    for (let i = 0; i < 40; i++) {
+      const { cursor } = await s.next(`Comparison ${i + 1}`);
+      if (cursor.some(text => /end of (main|web content)/i.test(text))) break;
+    }
   }
 }
