@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readBranch } from "../logic/03-branch.js";
-import { misconceptionFeedback } from "../logic/06-misconceptions.js";
+import { confidenceGate, misconceptionFeedback } from "../logic/06-misconceptions.js";
 import { labelAnswers } from "../logic/16-fixture-data.js";
 const model = "@cf/cloudflare/clef";
 
@@ -19,6 +19,11 @@ test('27B study belief boundary hedges below the calibrated gate', () => {
  assert.equal(misconceptionFeedback({choice:'correct',confidence:0.2499},model).sure,false);
  assert.equal(misconceptionFeedback({choice:'none',confidence:0.25},model).log,true);
  for (const other of [undefined,'jev-1.13.0','@cf/cloudflare/clef-flash']) assert.equal(misconceptionFeedback({choice:'correct',confidence:0.25},other).sure,false);
+});
+test('study belief gates keep their calibrated value for each model', () => {
+ assert.equal(confidenceGate(model),0.25);
+ assert.equal(confidenceGate('@cf/cloudflare/clef-flash'),0.5);
+ for (const other of [undefined,'jev-1.13.0','pplx-decider-v1.2']) assert.equal(confidenceGate(other),0.65);
 });
 test('27B fixture calibration preserves inclusive positive and negative boundaries', () => {
  const a = Object.fromEntries(['work_deadline','reason','new_date','impact','agreement','blame'].map(key => [key,{noul:0}]));
