@@ -34,6 +34,7 @@ async function observe(page) {
     }).observe(document.querySelector('[role="status"]'), { childList: true, characterData: true, subtree: true });
   });
 }
+const whole = box => box.locator('[data-lp-whole]');
 const announced = page => page.evaluate(() => window.lpAnnouncements.filter(Boolean));
 const scan = async page => expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
 const question = (root, n) => root.locator('[data-lp-question]').nth(n);
@@ -73,13 +74,15 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Enter');
     const box = first.locator('[data-lp-feedback="sender"]');
-    await expect(box).toBeFocused();
+    await expect(whole(box)).toBeFocused();
     await expect(first.locator('[data-lp-feedback]:visible')).toHaveCount(1);
     await expect(box.locator('[data-lp-verdict]:visible')).toHaveText([t(s.verdictSureWrong)]);
     await expect(box).toContainText(t(s.correctAnswer.replace('{option}', content.questions[0].options[1].text)));
     await expect(box).toContainText(t(content.questions[0].options[0].feedback));
     await expect(box.locator('[data-lp-right-when]')).toBeVisible();
     await expect(box.locator('[data-lp-right-when]')).toHaveText(t(`${s.rightWhen} ${content.questions[0].options[0].rightWhen}`));
+    const [picked, right] = content.questions[0].options;
+    await expect(whole(box)).toHaveText(t(`${s.verdictSureWrong}. ${s.correctAnswer.replace('{option}', right.text)} ${picked.feedback} ${s.rightWhen} ${picked.rightWhen}`));
     await expect(box.locator('svg[aria-hidden="true"]')).toHaveCount(1);
     await expect(group).toBeHidden();
     await expect(first.locator('input:disabled')).toHaveCount(3);
@@ -91,20 +94,25 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
     await expect(page.locator('[data-lp-result]')).toBeHidden();
     expect(await page.evaluate(() => window.lpSaved)).toEqual({ answers: { 'reply-all': 'sender' } });
 
+    await expect(box).toHaveCSS('outline-width', '3px');
+    await whole(box).dispatchEvent('blur');
+    await expect(whole(box)).toBeFocused();
     await page.keyboard.press('Tab'); await expect(second.locator('input').first()).toBeFocused();
+    await expect(whole(box)).toHaveCount(0);
+    await expect(box).toHaveCSS('outline-style', 'none');
     await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');
     await expect(second.locator('input[value="lower"]')).toBeChecked();
     await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
     await expect(second.locator('[data-lp-certainty="unsure"]')).toBeFocused();
     await page.keyboard.press('Space');
-    await expect(second.locator('[data-lp-feedback="lower"]')).toBeFocused();
+    await expect(whole(second.locator('[data-lp-feedback="lower"]'))).toBeFocused();
     await expect(second.locator('[data-lp-verdict]:visible')).toHaveText([t(s.verdictUnsureRight)]);
     await expect(second.locator('[data-lp-mark]')).toHaveCount(1);
-    await expect(second.locator('[data-lp-feedback="lower"] .lp-visually-hidden')).toHaveCount(0);
+    await expect(second.locator('[data-lp-feedback="lower"] .lp-visually-hidden:not([data-lp-whole])')).toHaveCount(0);
 
     await answer(page, 2, 'covered', 'unsure');
     const last = third.locator('[data-lp-feedback="covered"]');
-    await expect(last).toBeFocused();
+    await expect(whole(last)).toBeFocused();
     await expect(last.locator('[data-lp-verdict]:visible')).toHaveText([t(s.verdictUnsureWrong)]);
     await expect(last.locator('[data-lp-right-when]')).toBeHidden();
 
@@ -115,7 +123,10 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
     await expect(lists.locator('h3')).toHaveText([t(s.verdictSureWrong), t(s.verdictUnsureRight)]);
     await expect(lists.locator('[data-lp-review-hint]')).toHaveText([t(s.sureWrongOne), t(s.unsureRightOne)]);
     await expect(lists.getByRole('button')).toHaveText([t(content.questions[0].text), t(content.questions[1].text)]);
-    expect(await announced(page)).toEqual([`${sentence} ${t(s.listCount.replace('{heading}', s.verdictSureWrong).replace('{count}', 1))} ${t(s.listCount.replace('{heading}', s.verdictUnsureRight).replace('{count}', 1))}`]);
+    const [answerText, chosen] = content.questions[2].options;
+    await expect(whole(last)).toHaveText(t([`${s.verdictUnsureWrong}.`, s.correctAnswer.replace('{option}', answerText.text), chosen.feedback, s.summaryOne.replace('{right}', 1).replace('{total}', 3),
+      ...[s.verdictSureWrong, s.verdictUnsureRight].map(heading => s.listCount.replace('{heading}', heading).replace('{count}', 1))].join(' ')));
+    expect(await announced(page)).toEqual([]);
     expect(await page.evaluate(() => window.lpSaved)).toEqual({ answers: { 'reply-all': 'sender', percent: 'lower', redact: 'covered' } });
     await expect(page.locator('input:disabled')).toHaveCount(9);
 
@@ -127,7 +138,8 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
     await expect(page.locator('[data-lp-submit]:visible')).toHaveCount(3);
     await expect(result).toBeHidden();
     expect(await page.evaluate(() => window.lpSaved)).toEqual({ answers: {} });
-    expect(await announced(page)).toEqual([expect.any(String), t(s.cleared)]);
+    await expect(page.locator('[data-lp-whole]')).toHaveCount(0);
+    expect(await announced(page)).toEqual([t(s.cleared)]);
   });
 
   test(`submitting with nothing chosen links one message and focuses the first option (${lang})`, async ({ page }) => {
@@ -159,7 +171,7 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
     await expect(first.locator('[data-lp-question-error]')).toHaveText(t(s.chooseOrDontKnow));
     await answer(page, 0, 'sender', 'dont-know');
     const box = first.locator('[data-lp-feedback="dont-know"]');
-    await expect(box).toBeFocused();
+    await expect(whole(box)).toBeFocused();
     await expect(first.locator('[data-lp-feedback]:visible')).toHaveCount(1);
     await expect(box.locator('[data-lp-verdict]:visible')).toHaveText([t(s.verdictDontKnow)]);
     await expect(box).toContainText(t(content.questions[0].options[1].feedback));
@@ -171,7 +183,9 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
     await answer(page, 1, 'lower', 'sure'); await answer(page, 2, 'still-there', 'sure');
     await expect(page.locator('[data-lp-summary]')).toHaveText(t(s.summaryMany.replace('{right}', 2).replace('{total}', 3)));
     await expect(page.locator('[data-lp-review]:visible')).toHaveCount(0);
-    expect(await announced(page)).toEqual([t(s.summaryMany.replace('{right}', 2).replace('{total}', 3))]);
+    const last = content.questions[2].options[0];
+    await expect(whole(page.locator('[data-lp-feedback="still-there"]'))).toHaveText(t(`${s.verdictSureRight}. ${last.feedback} ${s.summaryMany.replace('{right}', 2).replace('{total}', 3)}`));
+    expect(await announced(page)).toEqual([]);
     await scan(page);
   });
 
@@ -366,7 +380,7 @@ test('one question: context, then the question as the card heading, and no summa
   await expect(page.locator('legend h2')).toHaveCSS('font-size', '21px');
   await expect(page.getByRole('group', { name: strings.en.submitGroup, exact: true })).toBeVisible();
   await answer(page, 0, 'to-cc', 'unsure');
-  await expect(page.locator('[data-lp-feedback="to-cc"]')).toBeFocused();
+  await expect(whole(page.locator('[data-lp-feedback="to-cc"]'))).toBeFocused();
   await expect(page.locator('[data-lp-restart]')).toBeVisible();
   await expect(page.locator('[data-lp-summary]:visible, [data-lp-review]:visible')).toHaveCount(0);
   expect(await announced(page)).toEqual([]);
@@ -491,7 +505,7 @@ test('forced colours keep the segments, the feedback box and focus rings visible
   expect(ring.slice(0, 2)).toEqual(['3px', 'solid']); expect(ring[2]).not.toBe('rgba(0, 0, 0, 0)');
   await page.keyboard.press('Enter');
   const box = question(page, 0).locator('[data-lp-feedback="sender"]');
-  await expect(box).toBeFocused();
+  await expect(whole(box)).toBeFocused();
   await expect(question(page, 0).locator('[data-lp-stage]')).toHaveCSS('border-top-width', '0px');
   await expect(box).toHaveCSS('outline-width', '3px');
   await expect(question(page, 0).locator('[data-lp-mark]').first()).toHaveCSS('border-style', 'double');

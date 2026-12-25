@@ -27,8 +27,8 @@ export function render(content, strings, { id, lang }) {
   <div class="lp-stack" data-lp-first>
     ${question('first', content.question, content.options)}
     <ol class="lp-hint-ladder-steps" role="list" data-lp-steps hidden>
-      ${hints.map((hint, n) => `<li tabindex="-1" hidden>${icons.bulb}<p class="lp-run-in">${hintLabel(n)}</p><p>${h(hint)}</p></li>`).join('\n      ')}
-      <li tabindex="-1" hidden><span class="lp-visually-hidden" data-lp-verdict></span>${icons['list-details']}<p class="lp-run-in">${h(strings.workedLabel)}</p><p>${h(content.worked)}</p></li>
+      ${hints.map((hint, n) => `<li hidden>${icons.bulb}<p class="lp-run-in">${hintLabel(n)}</p><p>${h(hint)}</p></li>`).join('\n      ')}
+      <li hidden><span class="lp-visually-hidden" data-lp-verdict></span>${icons['list-details']}<p class="lp-run-in">${h(strings.workedLabel)}</p><p>${h(content.worked)}</p></li>
     </ol>
     <div class="lp-actions">${check}<button class="lp-button lp-button-secondary" type="button" data-lp-hint hidden>${icons.bulb}<span data-lp-hint-label>${h(format(strings.showHint, { number: 1, total: hints.length }))}</span></button></div>
     <p class="lp-small lp-hint-ladder-gate" id="${html(`${id}-gate`)}" data-lp-gate hidden>${h(strings.gate)}</p>

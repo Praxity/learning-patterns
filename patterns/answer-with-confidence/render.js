@@ -15,7 +15,7 @@ export function render(content, strings, { id, lang }) {
   /** @param {string} answer @param {'right' | 'wrong' | 'unknown'} result
    * @param {[string, string][]} verdicts @param {import('./logic.js').Option} shown
    * @param {import('./logic.js').Option} correct */
-  const box = (answer, result, verdicts, shown, correct) => `<div class="lp-outcome lp-answer-with-confidence-feedback" data-lp-feedback="${html(answer)}" data-lp-outcome="${result}" tabindex="-1">
+  const box = (answer, result, verdicts, shown, correct) => `<div class="lp-outcome lp-answer-with-confidence-feedback" data-lp-feedback="${html(answer)}" data-lp-outcome="${result}">
         ${icons[result === 'right' ? 'check' : result === 'wrong' ? 'x' : 'question-mark']}
         <p class="lp-outcome-word lp-answer-with-confidence-verdict ${result === 'right' ? 'lp-met' : result === 'wrong' ? 'lp-missed' : 'lp-neutral'}">${verdicts.map(([certainty, text]) => `<span data-lp-verdict="${certainty}">${h(text)}</span>`).join('')}</p>
         ${result === 'right' ? '' : `<p class="lp-visually-hidden">${h(format(strings.correctAnswer, { option: correct.text }))}</p>`}

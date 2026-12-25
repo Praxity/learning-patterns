@@ -1,4 +1,5 @@
 import { clearChoice, markChoice } from '../../lib/choice-mark.js';
+import { clearFocusWhole, focusWhole } from '../../lib/focus-whole.js';
 import { frenchTypography } from '../../lib/html.js';
 import { lock } from '../../lib/lock.js';
 import { focusQuestion, questionLinks } from '../../lib/question-errors.js';
@@ -63,9 +64,9 @@ export function enhance(root, { content, strings, state }) {
     fieldset.removeAttribute('aria-describedby');
     for (const radio of radios) radio.removeAttribute('aria-invalid');
   }
-  /** @param {typeof questions[number]} item @param {boolean} focus */
-  function show(item, focus) {
-    const { q, section, stage, radios, rows, boxes } = item;
+  /** @param {typeof questions[number]} item */
+  function show(item) {
+    const { q, stage, radios, rows, boxes } = item;
     const answer = answers[q.id];
     const outcome = feedback(content, q.id, answer, certainties[q.id]);
     radios.forEach((radio, n) => {
@@ -81,13 +82,16 @@ export function enhance(root, { content, strings, state }) {
     box.toggleAttribute('data-lp-shown', true);
     stage.toggleAttribute('data-lp-answered', true);
     clearError(item);
-    if (focus) box.focus();
-    item.unlock = lock(section, { focus: false });
+    return box;
   }
-  /** @param {boolean} announce */
-  function finish(announce) {
+  /** @param {HTMLElement} box */
+  function spokenFeedback(box) {
+    const [verdict, ...rest] = [...box.querySelectorAll('[data-lp-verdict][data-lp-shown], p:not(.lp-outcome-word, [data-lp-right-when]), [data-lp-right-when][data-lp-shown]')].map(part => part.textContent);
+    return [`${verdict}.`, ...rest].join(' ');
+  }
+  function finish() {
     const outcome = summarize(content, answers, certainties);
-    if (outcome.unanswered.length) return;
+    if (outcome.unanswered.length) return '';
     const single = new Intl.PluralRules(/^fr(?:-|$)/i.test(root.lang) ? 'fr' : 'en').select(outcome.right.length) === 'one';
     const spoken = [text(format(single ? strings.summaryOne : strings.summaryMany, { right: outcome.right.length, total: outcome.total }))];
     summary.textContent = spoken[0];
@@ -101,11 +105,11 @@ export function enhance(root, { content, strings, state }) {
       questionLinks(panel, listed.map(({ q, fieldset }) => ({ fieldset, text: text(q.text), focus: () => fieldset.focus() })));
       spoken.push(text(format(strings.listCount, { heading, count: listed.length })));
     }
-    if (!announce) { result.hidden = false; return; }
-    reveal(result);
-    if (several) status.textContent = spoken.join(' ');
+    result.hidden = false;
+    return several ? spoken.join(' ') : '';
   }
   function reset() {
+    clearFocusWhole(root);
     for (const item of questions) {
       item.unlock();
       item.unlock = () => {};
@@ -137,8 +141,12 @@ export function enhance(root, { content, strings, state }) {
       status.textContent = '';
       answers[item.q.id] = picked && !dontKnow ? picked.value : DONT_KNOW;
       if (!dontKnow) certainties[item.q.id] = /** @type {import('./logic.js').Certainty} */ (button.getAttribute('data-lp-certainty'));
-      show(item, true);
-      finish(true);
+      const box = show(item);
+      const summaryText = finish();
+      reveal(box);
+      focusWhole(box, `${spokenFeedback(box)} ${summaryText}`.trim());
+      item.unlock = lock(item.section, { focus: false });
+      if (!result.hidden) reveal(result);
       save();
     }, { signal: lifetime.signal });
   }
@@ -155,8 +163,11 @@ export function enhance(root, { content, strings, state }) {
   for (const { stage } of questions) stage.hidden = false;
   if (saved) {
     Object.assign(answers, saved.answers);
-    for (const item of questions) if (Object.hasOwn(answers, item.q.id)) show(item, false);
-    finish(false);
+    for (const item of questions) if (Object.hasOwn(answers, item.q.id)) {
+      show(item);
+      item.unlock = lock(item.section, { focus: false });
+    }
+    finish();
   }
   const instance = {
     destroy() {

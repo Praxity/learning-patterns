@@ -28,6 +28,8 @@ const first = root => root.locator('[data-lp-first]');
 const followUp = root => root.locator('[data-lp-follow-up]');
 const row = (section, value) => section.locator(`label:has(input[value="${value}"])`);
 const steps = root => root.locator('[data-lp-steps] > li');
+const TEXT = 'p:not([data-lp-whole])';
+const whole = item => item.locator('[data-lp-whole]');
 const hintButton = root => root.locator('[data-lp-hint]');
 async function check(section, value) {
   await section.locator(`input[value="${value}"]`).check();
@@ -86,21 +88,26 @@ test('keyboard journey: error, a wrong try, a hint, the right answer, the questi
   await page.keyboard.press('Tab'); await expect(hintButton(page)).toBeFocused();
   await expect(hintButton(page)).toHaveText('Show hint 1 of 2');
   await page.keyboard.press('Enter');
-  await expect(steps(page).nth(0)).toBeFocused();
-  await expect(steps(page).nth(0).locator('p').first()).toHaveText('Hint 1 of 2');
+  await expect(whole(steps(page).nth(0))).toBeFocused();
+  await expect(whole(steps(page).nth(0))).toHaveText(`Hint 1 of 2. ${english.hints[0]}`);
+  await expect(steps(page).nth(0)).toHaveCSS('outline-width', '3px');
+  await expect(steps(page).nth(0).locator(TEXT).first()).toHaveText('Hint 1 of 2');
   await expect(steps(page).nth(0).locator('p').last()).toHaveText(english.hints[0]);
   await expect(steps(page).nth(1)).toBeHidden(); await expect(steps(page).nth(2)).toBeHidden();
   await expect(hintButton(page)).toHaveText('Show hint 2 of 2');
   await expect(page.locator('[role="status"]')).toHaveText('');
   expect(await saved(page)).toEqual({ tries: ['monday'], opened: 1, followUp: null });
   await page.keyboard.press('Tab'); await expect(one.locator('[data-lp-check]')).toBeFocused();
+  await expect(whole(page)).toHaveCount(0);
+  await expect(steps(page).nth(0)).toHaveCSS('outline-style', 'none');
 
   await one.locator('input[value="wednesday"]').check();
   await one.locator('[data-lp-check]').focus(); await page.keyboard.press('Enter');
   const worked = steps(page).nth(2);
-  await expect(worked).toBeFocused();
+  await expect(whole(worked)).toBeFocused();
+  await expect(whole(worked)).toHaveText(`Correct. Worked answer. ${english.worked}`);
   await expect(worked.locator('[data-lp-verdict]')).toHaveText('Correct.');
-  await expect(worked.locator('p').first()).toHaveText('Worked answer');
+  await expect(worked.locator(TEXT).first()).toHaveText('Worked answer');
   await expect(worked.locator('p').last()).toHaveText(english.worked);
   await expect(row(one, 'wednesday')).toHaveAttribute('data-lp-mark', 'correct');
   await expect(one.locator('[data-lp-mark]')).toHaveCount(2);
@@ -165,7 +172,7 @@ for (const [lang, content, labels] of [
       await expect(hintButton(root)).toHaveText(labels.hint(n));
       await expect(hintButton(root)).not.toHaveAttribute('aria-disabled');
       await hintButton(root).click();
-      await expect(steps(root).nth(n - 1).locator('p').first()).toHaveText(labels.hintLabel(n));
+      await expect(steps(root).nth(n - 1).locator(TEXT).first()).toHaveText(labels.hintLabel(n));
       await expect(steps(root).nth(n - 1).locator('p').last()).toHaveText(content.hints[n - 1]);
     }
     const gate = one.locator('[data-lp-gate]');
@@ -189,9 +196,10 @@ for (const [lang, content, labels] of [
     await expect(hintButton(root)).not.toHaveAttribute('aria-disabled'); await expect(hintButton(root)).not.toHaveAttribute('aria-describedby');
     await hintButton(root).click();
     const worked = steps(root).nth(2);
-    await expect(worked).toBeFocused();
+    await expect(whole(worked)).toBeFocused();
+    await expect(whole(worked)).toHaveText(`${labels.worked}. ${content.worked}`);
     await expect(worked.locator('[data-lp-verdict]')).toHaveText('');
-    await expect(worked.locator('p').first()).toHaveText(labels.worked);
+    await expect(worked.locator(TEXT).first()).toHaveText(labels.worked);
     await expect(worked.locator('p').last()).toHaveText(content.worked);
     await expect(row(one, 'wednesday')).toHaveAttribute('data-lp-mark', 'missed');
     await expect(row(one, 'wednesday').locator('.lp-choice-mark')).toHaveText(labels.answer);
@@ -311,7 +319,8 @@ test('when only the correct option is left, the question ends and the worked ans
   await expect(one.locator('input:disabled')).toHaveCount(2);
   await check(one, 'thursday');
   const worked = steps(page).nth(2);
-  await expect(worked).toBeFocused();
+  await expect(whole(worked)).toBeFocused();
+  await expect(whole(worked)).toHaveText(`Incorrect. ${english.options[3].feedback} Worked answer. ${english.worked}`);
   await expect(worked.locator('[data-lp-verdict]')).toHaveText(`Incorrect. ${english.options[3].feedback}`);
   await expect(worked.locator('p').last()).toHaveText(english.worked);
   expect(await announcements(page)).toEqual(['monday', 'tuesday'].map(id => plain(`Incorrect. ${english.options.find(o => o.id === id).feedback}`)));
@@ -374,7 +383,7 @@ for (const width of [1280, 390]) test(`hints, the worked answer and the result c
   const gap = await first(page).evaluate(section => section.querySelector('[data-lp-steps]').getBoundingClientRect().top - section.querySelector('fieldset').getBoundingClientRect().bottom);
   expect(gap).toBeGreaterThanOrEqual(20); expect(gap).toBeLessThanOrEqual(28);
   await check(first(page), 'wednesday');
-  for (const locator of [steps(page).nth(2).locator('p').first(), followUp(page).locator('h3'), followUp(page).locator('[data-lp-check]')]) await expect(locator).toBeInViewport({ ratio: .95 });
+  for (const locator of [steps(page).nth(2).locator(TEXT).first(), followUp(page).locator('h3'), followUp(page).locator('[data-lp-check]')]) await expect(locator).toBeInViewport({ ratio: .95 });
   await check(followUp(page), 'tuesday');
   for (const locator of [followUp(page).locator('[data-lp-feedback]'), page.locator('[data-lp-summary]'), page.locator('[data-lp-restart]')]) await expect(locator).toBeInViewport({ ratio: .95 });
   await page.locator('[data-lp-restart]').click();
@@ -453,13 +462,13 @@ test('three options, one hint and a two-option second question follow the same r
   await expect(steps(page)).toHaveCount(2);
   await expect(hintButton(page)).toHaveText('Show hint 1 of 1');
   await hintButton(page).click();
-  await expect(steps(page).nth(0).locator('p').first()).toHaveText('Hint 1 of 1');
+  await expect(steps(page).nth(0).locator(TEXT).first()).toHaveText('Hint 1 of 1');
   await expect(hintButton(page)).toHaveText('Show the worked answer');
   await expect(hintButton(page)).toHaveAttribute('aria-disabled', 'true');
   await check(one, 'monday');
   await expect(followUp(page)).toBeHidden();
   await check(one, 'tuesday');
-  await expect(steps(page).nth(1)).toBeFocused();
+  await expect(whole(steps(page).nth(1))).toBeFocused();
   await expect(row(one, 'wednesday')).toHaveAttribute('data-lp-mark', 'missed');
   await expect(followUp(page).getByRole('radio')).toHaveCount(2);
   await check(followUp(page), 'tuesday');
@@ -471,7 +480,7 @@ test('three hints count to three before the worked answer', async ({ page }) => 
   for (const n of [1, 2, 3]) {
     await expect(hintButton(page)).toHaveText(`Show hint ${n} of 3`);
     await hintButton(page).click();
-    await expect(steps(page).nth(n - 1).locator('p').first()).toHaveText(`Hint ${n} of 3`);
+    await expect(steps(page).nth(n - 1).locator(TEXT).first()).toHaveText(`Hint ${n} of 3`);
   }
   await expect(hintButton(page)).toHaveText('Show the worked answer');
   await check(first(page), 'wednesday'); await check(followUp(page), 'tuesday');
@@ -621,10 +630,8 @@ test('shared look: one card with no panel inside it, keyed rows, a secondary hin
   await expect(root.locator('[data-lp-restart]')).toHaveClass(/lp-button-quiet/);
   await expect(root.locator('[data-lp-restart] svg[aria-hidden="true"]')).toHaveCount(1);
   await page.keyboard.press('Tab');
-  for (const locator of [steps(root).nth(2), two.locator('[data-lp-feedback]')]) {
-    await locator.focus();
-    await expect(locator).toHaveCSS('outline-width', '3px');
-  }
+  await two.locator('[data-lp-feedback]').focus();
+  await expect(two.locator('[data-lp-feedback]')).toHaveCSS('outline-width', '3px');
 });
 
 test('forced colours keep the marks, the waiting button, the reset and focus distinct', async ({ page, browserName }) => {
@@ -634,15 +641,20 @@ test('forced colours keep the marks, the waiting button, the reset and focus dis
   await hintButton(page).click(); await hintButton(page).click();
   await expect(hintButton(page)).not.toHaveCSS('border-top-width', '0px');
   await expect(one.locator('[data-lp-gate]')).toBeVisible();
-  await check(one, 'tuesday'); await hintButton(page).click(); await check(two, 'monday');
+  await check(one, 'tuesday'); await hintButton(page).focus(); await page.keyboard.press('Enter');
+  const ring = locator => locator.evaluate(el => { const css = getComputedStyle(el); return [css.outlineWidth, css.outlineStyle, css.outlineColor]; });
+  const workedRing = await ring(steps(page).nth(2));
+  expect(workedRing.slice(0, 2)).toEqual(['3px', 'solid']); expect(workedRing[2]).not.toBe('rgba(0, 0, 0, 0)');
+  await check(two, 'monday');
   await expect(one.locator('[data-lp-mark="wrong"]')).toHaveCSS('border-style', 'double');
   await expect(one.locator('[data-lp-mark="missed"]')).toHaveCSS('border-top-style', 'dashed');
   await expect(two.locator('[data-lp-mark="wrong"]')).toHaveCSS('border-style', 'double');
   await expect(page.locator('[data-lp-restart]')).toHaveCSS('text-decoration-line', 'underline');
   await page.keyboard.press('Tab');
-  for (const locator of [page.locator('[data-lp-restart]'), steps(page).nth(2), two.locator('[data-lp-feedback]')]) {
+  for (const locator of [page.locator('[data-lp-restart]'), two.locator('[data-lp-feedback]')]) {
     await locator.focus();
-    const style = await locator.evaluate(el => { const css = getComputedStyle(el); return [css.outlineWidth, css.outlineStyle, css.outlineColor]; });
+    const style = await ring(locator);
     expect(style.slice(0, 2)).toEqual(['3px', 'solid']); expect(style[2]).not.toBe('rgba(0, 0, 0, 0)');
   }
+  expect((await ring(two.locator('[data-lp-feedback]')))[2]).toBe(workedRing[2]);
 });

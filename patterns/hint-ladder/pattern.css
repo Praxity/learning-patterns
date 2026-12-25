@@ -5,7 +5,6 @@
 .lp-hint-ladder-steps > li > .lp-icon { grid-row: 1; block-size: calc(1.4 * var(--lp-type-body)); color: var(--lp-accent-ink); }
 .lp-hint-ladder-steps > li > p { grid-column: 2; }
 .lp-hint-ladder-steps > li > .lp-run-in + p { margin-block-start: var(--lp-gap-hint); }
-.lp-hint-ladder-steps > li:focus-visible { outline-offset: 6px; }
 .lp-hint-ladder .lp-hint-ladder-gate { margin-block-start: var(--lp-gap-label); }
 .lp-hint-ladder .lp-button[aria-disabled="true"]:active { transform: none; }
 .lp-hint-ladder-feedback { margin-block-start: 4px; }

@@ -12,7 +12,7 @@ Patterns must preserve authored meaning, host state and reading order across enh
 
 - `patterns/answer-with-confidence/enhance.js`, `enhance`: Prototype-free, so a question id such as "constructor" or "__proto__" is an ordinary key.
 - `patterns/answer-with-confidence/enhance.js`, `enhance`: Whether the learner was sure lives here only. It is never written through the state adapter.
-- `patterns/answer-with-confidence/enhance.js`, `show`: The pressed button is about to go, so focus moves to the feedback that replaced it, which reads it once.
+- `patterns/answer-with-confidence/enhance.js`, `enhance`: The pressed button is about to go, so focus moves into the feedback that replaced it, which reads it once.
 - `patterns/answer-with-confidence/enhance.js`, `enhance`: Focus on the first option reads the linked message once, so the status region stays silent.
 - `patterns/answer-with-confidence/enhance.js`, `enhance`: Restored answers come back without certainty, so they show the plain result and no summary lists.
 - `patterns/answer-with-confidence/logic.js`, `validateState`: Ignore invalid saved values and copy valid state. Saved state holds answers only, so a value that carries anything else, certainty included, is rejected.
