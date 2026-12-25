@@ -45,6 +45,7 @@ test('the schema and the validator agree that blank prose is invalid', () => {
     ...['text', 'looksLike', 'decides'].map(key => [`cases[0].${key}`, item[key], (c, v) => { c.cases[0][key] = v; }])
   ];
   for (const [path, node, set] of prose) {
+    assert.match('a plain sentence', new RegExp(node.pattern), `schema accepts text in ${path}`);
     for (const blank of [' ', '\t ']) {
       assert.ok(blank.length >= node.minLength && !new RegExp(node.pattern).test(blank), `schema rejects blank ${path}`);
       assert.throws(() => validateContent(edited(c => set(c, blank))), new RegExp(path.replace(/[[\]]/g, '\\$&')));
