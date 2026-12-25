@@ -57,8 +57,6 @@ The proxy accepts learner fields and asks server-owned questions. These rules re
 - `proxy/src/perplexity.js`, `perplexityRequest`: Preserve the authored Jev wording. Decisions requires string instructions.
 - `proxy/src/perplexity.js`, `convertAnswers`: Perplexity echoes the requested name, including after retiring and rerouting a version.
 - `proxy/src/prices.js`, `DEFAULT_MODEL`: Input-only list prices. Perplexity: docs.perplexity.ai/docs/decisions/quickstart (output free); Jev: docs.typesafe.ai/models; Clef: Cloudflare model pages.
-- `proxy/src/prices.js`, `pricing`: Keep the calculation inside a self-contained function so its browser exports survive bundler renaming and minification. Only table data crosses that boundary.
-- `proxy/src/prices.js`, `browserPrices`: The Worker serves this same owner's exports to the browser. No copied price table.
 - `proxy/src/registry.js`, `blocks`: Only evaluated blocks can receive live checks. Clef/Jev reserve 8,192 tokens. Perplexity bounds conservatively repeat state per question. Its bounds cover the UTF-8 bytes of each separate question request at field caps, including six-byte JSON escapes, plus 1,024 framing tokens per question. Uncertain billing retains this charge; re-evaluate each bound when its wording or fields grow.
 - `proxy/src/registry.js`, `blocks`: Four questions at 1,200 characters need 35,892 including byte bounds and framing; round up to 40,960.
 - `proxy/src/registry.js`, `blocks`: Journal text is personal. Cache hits or shared calls would reveal another learner's submission through cost and timing.

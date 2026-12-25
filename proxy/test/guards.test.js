@@ -939,8 +939,9 @@ test('public errors never echo input or provider details and all API content use
   const response = await s.ask();
   assert.equal(response.status, 502);
   assert.deepEqual(await response.json(), { error: 'Live checks are unavailable. Please try again later.' });
-  for (const path of ['config', 'prices.js', 'limits.js', 'unknown']) {
+  for (const [path, status] of [['config', 200], ['prices.js', 404], ['limits.js', 404], ['unknown', 404]]) {
     const response = await worker.fetch(new Request(`https://demo.example/api/patterns/${path}`), s.env);
+    assert.equal(response.status, status);
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
   }
 });
