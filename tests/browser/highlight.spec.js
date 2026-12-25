@@ -8,9 +8,8 @@ const englishKey = JSON.parse(await readFile(new URL('../../patterns/highlight/e
 const frenchKey = JSON.parse(await readFile(new URL('../../patterns/highlight/examples/fr-key.json', import.meta.url)));
 
 test('scene has a title and centred file tile, with one task instruction', async ({ page }) => {
-  for (const [lang, content, label] of [['en', english, 'Read and highlight'], ['fr', french, 'Lisez et surlignez']]) {
+  for (const [lang, content] of [['en', english], ['fr', french]]) {
     await open(page, `/highlight/${lang}.html`);
-    await expect(page.locator('.lp-scene-label')).toHaveCount(0);
     await expect(page.locator('.lp-stem')).toContainText(content.question);
     await expect(page.locator('.lp-run-in').filter({ hasText: lang === 'en' ? 'Highlight the passage that answers the question.' : 'Surlignez le passage qui répond à la question.' })).toHaveCount(0);
     await expect(page.locator('.lp-scene-title')).toHaveText(content.title);

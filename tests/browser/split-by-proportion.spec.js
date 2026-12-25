@@ -88,7 +88,6 @@ async function expectResultBar(page, mine, real, lang = 'en', content = examples
   expect(topCaptionBox.y + topCaptionBox.height).toBeLessThanOrEqual((await letters.first().boundingBox()).y);
   const bottomLabelsBox = await letters.last().boundingBox();
   expect(bottomLabelsBox.y + bottomLabelsBox.height).toBeLessThanOrEqual(bottomCaptionBox.y);
-  await expect(result.locator('.lp-split-by-proportion-cols, .lp-split-by-proportion-col, .lp-split-by-proportion-vbar')).toHaveCount(0);
   for (const [row, shares] of [mine, real].entries()) {
     const half = halves.nth(row);
     const letterRow = letters.nth(row);

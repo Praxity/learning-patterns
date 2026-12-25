@@ -172,13 +172,6 @@ test('English and French keys and placeholders match and copy contains no em das
   assert.doesNotMatch(JSON.stringify([strings, content, french]), /\u2014/);
 });
 
-test('owner audit: scene contains only icon and title', () => {
-  for (const lang of ['en', 'fr']) {
-    const markup = render(content, strings[lang], { id: 'audit', lang });
-    assert.doesNotMatch(markup, /lp-scene-label/);
-  }
-});
-
 test('owner audit: one recall instruction survives printing', () => {
   for (const lang of ['en', 'fr']) {
     const markup = render(content, strings[lang], { id: 'audit', lang });

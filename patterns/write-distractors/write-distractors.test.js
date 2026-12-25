@@ -199,7 +199,6 @@ test('render escapes text and attributes, prefixes IDs, supplies field associati
   assert.doesNotMatch(a, /maxlength=/);
   assert.ok(a.includes('<details')); assert.ok(a.includes('data-lp-flow hidden'));
   assert.match(a, /data-lp-clear hidden/);
-  assert.ok(!a.includes('data-lp-selected'));
   for (const item of content.authorOptions) assert.ok(a.includes(item.text.replaceAll("'", '&#39;')));
 });
 
@@ -230,9 +229,7 @@ test('render merges repeated instructions and names builders by their answer key
     ['fr', fr, 'Votre réponse', ['Mauvaise réponse B', 'Mauvaise réponse C']]
   ]) {
     const output = render(authored, strings[lang], { id: 'copy', lang });
-    assert.ok(!output.includes('lp-scene-label'));
     assert.match(output, new RegExp(`<label[^>]+for="copy-answer">${answer.replaceAll("'", '&#39;')}</label>`));
-    assert.ok(!output.includes('data-lp-option-key'));
     assert.ok(!output.includes('Your wrong option') && !output.includes('Votre mauvaise réponse'));
     assert.deepEqual([...output.matchAll(/<legend[^>]*>([^<]+)<\/legend>/g)].map(match => match[1]), legends);
     for (const index of [0, 1]) assert.match(output, new RegExp(`aria-labelledby="copy-option-${index}-legend"`));

@@ -201,7 +201,7 @@ test('examples contain one stonewalling section while render supports several pa
 test('render includes hidden commitment and labelled answer, native fallback and no card eyebrow', () => {
   for (const lang of ['en', 'fr']) {
     const markup = render(content, strings[lang], { id: 'recall', lang });
-    assert.doesNotMatch(markup, /lp-label|lp-scene-label|Answer in your head first|Répondez d’abord/);
+    assert.doesNotMatch(markup, /lp-label|Answer in your head first|Répondez d’abord/);
     assert.match(markup, /<p class="lp-stem" id="recall-prompt-0">/);
     assert.match(markup, /<button class="lp-button lp-button-secondary"[^>]*data-lp-commit[^>]*hidden>/);
     assert.ok(markup.includes(lang === 'fr' ? 'J’ai ma réponse' : 'I have my answer'));

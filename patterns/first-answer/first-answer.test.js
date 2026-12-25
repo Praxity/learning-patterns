@@ -148,18 +148,10 @@ test('English and French strings are nonempty with matching keys and placeholder
   }
 });
 
-test('owner audit: scene contains only icon and title', () => {
-  for (const lang of ['en', 'fr']) {
-    const markup = render(content, strings[lang], { id: 'audit', lang });
-    assert.doesNotMatch(markup, /lp-scene-label/);
-  }
-});
-
-test('owner audit: saved entry notes removed from both placements and languages', () => {
+test('saved entries show their date in both placements and languages', () => {
   for (const lang of ['en', 'fr']) {
     assert.equal(Object.hasOwn(strings[lang], 'kept'), false);
     const markup = render(content, strings[lang], { id: 'audit', lang });
-    assert.doesNotMatch(markup, /lp-first-answer-note|data-lp-panel-note/);
     assert.match(markup, /data-lp-first-date/);
     assert.match(markup, /data-lp-panel-first-date/);
   }

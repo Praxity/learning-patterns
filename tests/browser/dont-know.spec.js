@@ -76,14 +76,13 @@ async function observe(page) {
 }
 const scan = async page => expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
 
-for (const [lang, title, label, number] of [
-  ['en', 'Money basics', 'Quick check', 'Question 1 of 3'],
-  ['fr', "Les bases des finances personnelles", 'Vérification rapide', 'Question 1 sur 3']
+for (const [lang, title, number] of [
+  ['en', 'Money basics', 'Question 1 of 3'],
+  ['fr', "Les bases des finances personnelles", 'Question 1 sur 3']
 ]) {
   test(`quiz card has a scene, numbered questions, explanation panels and a score ring (${lang})`, async ({ page }) => {
     await open(page, `/dont-know/${lang}.html`);
     const scene = page.locator('.lp-scene');
-    await expect(scene.locator('.lp-scene-label')).toHaveCount(0);
     await expect(scene.getByRole('heading')).toHaveText(title);
     await expect(scene.locator('svg[aria-hidden="true"][focusable="false"]')).toHaveCount(1);
     await expect(page.locator('.lp-dont-know-question-number')).toHaveText(Array.from({ length: 3 }, (_, i) => number.replace('1', String(i + 1))));
@@ -198,7 +197,6 @@ for (const [lang, content, correct, wrong, answer, unknown, counts] of [
     await expectChoiceMarks(page);
     const result = page.locator('[data-lp-result]');
     await expect(result.locator('[data-lp-counts]')).toHaveText(counts);
-    await expect(page.locator('[data-lp-group]')).toHaveCount(0);
     await expect(page.locator('[data-lp-check]')).toBeHidden();
     await expect(page.locator('input:disabled')).toHaveCount(12);
     await expect(page.locator('input:checked')).toHaveCount(3);

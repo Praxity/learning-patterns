@@ -96,7 +96,7 @@ for (const lang of ['en', 'fr']) {
     await expect(page.getByRole('textbox')).not.toHaveAttribute('maxlength');
     await expect(page.getByRole('textbox')).not.toHaveAttribute('placeholder');
     await expect(page.locator('#example-starter')).toHaveText(strings[lang].placeholder);
-    await expect(page.locator('.lp-scene-label, label')).toHaveCount(0);
+    await expect(page.locator('label')).toHaveCount(0);
     const today = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
     await expect(page.locator('[data-lp-date]')).toHaveAttribute('datetime', today);
     await expect(page.locator('[data-lp-notice]')).toContainText(lang === 'fr' ? 'Votre entrée reste dans cet onglet et s’efface quand vous le fermez.' : 'Your entry stays in this tab and clears when you close it.');

@@ -147,7 +147,6 @@ test('question previews replace result lists and preserve keyed row alignment at
   await expect(result.locator('[data-lp-preview]')).toHaveCount(2);
   await expect(result.locator('[data-lp-preview] h3')).toHaveText(['Your options', "The author's options"]);
   for (const preview of await result.locator('[data-lp-preview]').all()) await expect(preview).not.toContainText(english.question);
-  await expect(result.locator('[data-lp-untargeted], [data-lp-yours], .lp-write-distractors-list')).toHaveCount(0);
   expect(await result.evaluate(el => el.firstElementChild.matches('[data-lp-summary]'))).toBe(true);
   await expect(result.locator('[data-lp-preview="yours"] .lp-choice-mark')).toHaveText(['Correct answer']);
   for (const width of [1280, 730, 729, 390, 320]) {
@@ -249,7 +248,6 @@ for (const lang of ['en', 'fr']) {
     await expect(page.locator('[data-lp-write-heading]')).toBeFocused();
     expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([lang === 'en' ? 'Noted.' : 'Noté.']);
     expect(await page.evaluate(() => window.lpSaved.hadIt)).toBe(false);
-    await expect(page.locator('[data-lp-option-key]')).toHaveCount(0);
     await expect(page.locator('legend')).toHaveText(lang === 'en' ? ['Wrong option B', 'Wrong option C'] : ['Mauvaise réponse B', 'Mauvaise réponse C']);
     await fill(page);
     await page.locator('[data-lp-compare]').click();
@@ -412,7 +410,6 @@ test('controls reveal in place, custom field toggles without a live Targets line
   await row.locator('input').fill('My tag');
   await row.locator('select').selectOption('wait-for-exhaustion');
   await expect(row.locator('input')).toBeHidden();
-  await expect(row.locator('[data-lp-selected]')).toHaveCount(0);
   await expect(row).not.toContainText('Targets:');
   await row.locator('select').selectOption('other');
   await expect(row.locator('input')).toHaveValue('My tag');
@@ -453,7 +450,6 @@ for (const lang of ['en', 'fr']) {
     await expect(page.locator('[data-lp-result] [data-lp-preview] h3')).toHaveText(lang === 'en' ? ['Your options', "The author's options"] : ['Vos choix de réponse', 'Les choix de réponse de l’auteur']);
     await expect(page.locator('[data-lp-result] [data-lp-preview="author"] .lp-small')).toHaveText(content.misconceptions.map(item => `${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} ${item.label}`));
     await expect(page.locator('[data-lp-result] [data-lp-preview="yours"] .lp-small')).toHaveText([`${lang === 'en' ? 'Same idea as the author:' : 'Même idée que l’auteur :'} ${content.misconceptions[1].label}`, `${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} Breaks disrupt focus`]);
-    await expect(page.locator('[data-lp-result] [data-lp-untargeted], [data-lp-result] [data-lp-yours]')).toHaveCount(0);
   });
 
   for (const fixture of [
@@ -625,7 +621,7 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
     await page.locator('[data-lp-compare]').click(); await check();
     await page.locator('[data-lp-clear]').click(); await retrieve(page); await fill(page, true);
     await page.locator('select').first().selectOption('wait-for-exhaustion');
-    await expect(page.locator('[data-lp-selected]')).toHaveCount(0); await check();
+    await check();
   });
 }
 

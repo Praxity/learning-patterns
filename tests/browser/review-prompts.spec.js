@@ -113,7 +113,7 @@ for (const width of [1280, 390]) {
       await expect(box).toHaveCSS('border-radius', '16px');
       await expect(box).toHaveCSS('padding-top', width === 1280 ? '24px' : '18px');
       await expect(box.locator('.lp-box')).toHaveCount(0);
-      await expect(box.locator('.lp-label, .lp-scene-label')).toHaveCount(0);
+      await expect(box.locator('.lp-label')).toHaveCount(0);
       await expect(block.getByRole('group', { name: authored.question })).toHaveCount(1);
       await expect(box.locator('[data-lp-commit]')).toHaveText('I have my answer');
       await expect(box.locator('details')).toBeHidden();

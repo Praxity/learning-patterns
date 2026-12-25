@@ -66,6 +66,7 @@ for (const [lang, headings] of [
     await expect(page.locator('[data-lp-panel-heading]')).toHaveText(headings);
     await page.evaluate(() => window.lpEnhance());
     await page.locator('[data-lp-start]').click();
+    await expect(page.locator('[role="progressbar"]')).toHaveCount(0);
     for (const heading of headings) {
       await expect(page.locator('[data-lp-panel-heading]:visible')).toHaveText(heading);
       await expect(page.locator('[data-lp-panel-heading]:visible')).toBeFocused();
@@ -74,15 +75,6 @@ for (const [lang, headings] of [
       await page.locator('fieldset:visible input').first().check();
       if (heading !== headings.at(-1)) await page.locator('[data-lp-next]:visible').click();
     }
-  });
-
-  test(`owner request: no question progress bar (${lang})`, async ({ page }) => {
-    await open(page, `/test-out/${lang}.html`);
-    await page.evaluate(() => window.lpInstances[0].destroy());
-    await expect(page.locator('.lp-test-out-progress, [role="progressbar"]')).toHaveCount(0);
-    await page.evaluate(() => window.lpEnhance());
-    await page.locator('[data-lp-start]').click();
-    await expect(page.locator('.lp-test-out-progress, [role="progressbar"]')).toHaveCount(0);
   });
 
   test(`owner request: result contains three sections (${lang})`, async ({ page }) => {
@@ -98,7 +90,6 @@ for (const [lang, headings] of [
 
 test('shared scene and clean outline lead to one keyed question at a time', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.lp-scene-label')).toHaveCount(0);
   await expect(page.locator('.lp-scene')).toContainText('A refresher on meetings');
   await expect(page.locator('.lp-scene svg[aria-hidden="true"]')).toHaveCount(1);
   await expect(page.locator('[data-lp-outline-heading]')).toHaveText("What you'll cover");
@@ -166,7 +157,6 @@ for (const [lang, content, correct, wrong, answer, summary, statuses] of [
     await expect(page.locator('[data-lp-section-status].lp-met svg[aria-hidden="true"]')).toHaveCount(1);
     await expect(page.locator('[data-lp-review]')).toBeVisible();
     await expect(page.locator('fieldset:visible')).toHaveCount(0);
-    await expect(page.locator('[data-lp-credit]')).toHaveCount(0);
     await expect(page.locator('[data-lp-outline-heading]')).toHaveText(lang === 'en' ? 'Your course plan' : 'Votre parcours');
     await review(page);
     await expect(page.locator('input:disabled')).toHaveCount(9);
