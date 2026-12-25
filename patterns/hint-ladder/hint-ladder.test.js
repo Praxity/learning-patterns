@@ -4,28 +4,12 @@ import { readFile } from 'node:fs/promises';
 import { openHelp, progress, start, summarize, tryFirst, tryFollowUp, validateContent, validateState } from './logic.js';
 import { render } from './render.js';
 import { strings } from './strings.js';
+import { matches } from '../../tests/schema-match.js';
 
 const content = JSON.parse(await readFile(new URL('./examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('./examples/fr.json', import.meta.url)));
 const schema = JSON.parse(await readFile(new URL('./content.schema.json', import.meta.url)));
 const play = (...steps) => steps.reduce((state, step) => step === 'help' ? openHelp(content, state) : tryFirst(content, state, step), start());
-
-function matches(value, rule) {
-  if (rule.type === 'object') {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-    if (rule.required.some(key => !Object.hasOwn(value, key))) return false;
-    if (Object.keys(value).some(key => !Object.hasOwn(rule.properties, key))) return false;
-    if (!Object.entries(rule.properties).every(([key, child]) => !Object.hasOwn(value, key) || matches(value[key], child))) return false;
-    if (rule['x-optionReference'] && !value.options.some(option => option.id === value.correct)) return false;
-    return !rule.properties.options?.['x-feedbackUnlessCorrect'] || value.options.every(option => Object.hasOwn(option, 'feedback') !== (option.id === value.correct));
-  }
-  if (rule.type === 'array') {
-    if (!Array.isArray(value) || value.length < rule.minItems || value.length > rule.maxItems) return false;
-    if (rule['x-uniqueBy'] && new Set(value.map(item => item?.id)).size !== value.length) return false;
-    return value.every(item => matches(item, rule.items));
-  }
-  return typeof value === 'string' && value.length >= rule.minLength && [...value].length <= rule.maxLength && (!rule.pattern || new RegExp(rule.pattern).test(value));
-}
 
 test('the examples share ids and answers, and stay short', () => {
   assert.equal(content.title, 'Find the shipping deadline');

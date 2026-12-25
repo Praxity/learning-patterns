@@ -5,27 +5,11 @@ import { deal, factOf, shuffle, score, feedback, validateContent, validateState 
 import { render } from './render.js';
 import { strings } from './strings.js';
 import { escapeHtml } from '../../lib/html.js';
+import { matches } from '../../tests/schema-match.js';
 
 const content = JSON.parse(await readFile(new URL('./examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('./examples/fr.json', import.meta.url)));
 const schema = JSON.parse(await readFile(new URL('./content.schema.json', import.meta.url)));
-
-function matches(value, rule, root = value) {
-  if (Array.isArray(rule.type)) return matches(value, { ...rule, type: value !== null && typeof value === 'object' ? 'object' : 'string' }, root);
-  if (rule.type === 'object') {
-    return value !== null && typeof value === 'object' && !Array.isArray(value)
-      && rule.required.every(key => Object.hasOwn(value, key))
-      && (rule.additionalProperties !== false || Object.keys(value).every(key => Object.hasOwn(rule.properties, key)))
-      && Object.entries(rule.properties).every(([key, child]) => !Object.hasOwn(value, key) || matches(value[key], child, root));
-  }
-  if (rule.type === 'array') {
-    return Array.isArray(value) && value.length >= rule.minItems
-      && (!rule['x-lengthFrom'] || value.length === root[rule['x-lengthFrom']].length)
-      && (!rule['x-uniqueBy'] || new Set(value.map(item => item?.[rule['x-uniqueBy']])).size === value.length)
-      && Array.from(value).every(item => matches(item, rule.items, root));
-  }
-  return typeof value === 'string' && [...value].length >= rule.minLength && [...value].length <= rule.maxLength && new RegExp(rule.pattern).test(value);
-}
 
 test('each case is dealt once per round, with no repeat across round boundaries', () => {
   for (const random of [() => 0, () => 1 - Number.EPSILON, Math.random]) {

@@ -4,24 +4,11 @@ import { readFile } from 'node:fs/promises';
 import { compare, format, snap, trends, validateContent, validateState } from './logic.js';
 import { render } from './render.js';
 import { strings } from './strings.js';
+import { matches } from '../../tests/schema-match.js';
 
 const content = JSON.parse(await readFile(new URL('./examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('./examples/fr.json', import.meta.url)));
 const schema = JSON.parse(await readFile(new URL('./content.schema.json', import.meta.url)));
-
-function matches(value, rule, root = value) {
-  if (rule.$ref) rule = schema.$defs.point;
-  if (rule.type === 'object') return value !== null && typeof value === 'object' && !Array.isArray(value)
-    && rule.required.every(key => Object.hasOwn(value, key))
-    && Object.keys(value).every(key => Object.hasOwn(rule.properties, key))
-    && Object.entries(rule.properties).every(([key, child]) => !Object.hasOwn(value, key) || matches(value[key], child, root));
-  if (rule.type === 'array') return Array.isArray(value) && value.length >= rule.minItems && value.length <= rule.maxItems && value.every(item => matches(item, rule.items, root));
-  if (rule.type === 'string') return typeof value === 'string' && [...value].length >= rule.minLength && [...value].length <= rule.maxLength && new RegExp(rule.pattern).test(value);
-  return typeof value === 'number' && Number.isFinite(value)
-    && (rule.type !== 'integer' || Number.isInteger(value)) && value >= rule.minimum && value <= (rule.maximum ?? Infinity)
-    && (!rule['x-maximumField'] || value <= root[rule['x-maximumField']])
-    && (!rule['x-dividesField'] || root[rule['x-dividesField']] % value === 0);
-}
 
 test('English and French content match the schema and use identical interface keys', () => {
   for (const value of [content, french]) { validateContent(value); assert.equal(matches(value, schema), true); }

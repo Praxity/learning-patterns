@@ -5,6 +5,7 @@ import { validateContent, validateOptions, validateState, coverage, coverageMess
 import { render, renderQuestionPreview } from './render.js';
 import { strings } from './strings.js';
 import * as logic from './logic.js';
+import { matches } from '../../tests/schema-match.js';
 
 const content = JSON.parse(await readFile(new URL('./examples/en.json', import.meta.url)));
 const fr = JSON.parse(await readFile(new URL('./examples/fr.json', import.meta.url)));
@@ -55,23 +56,6 @@ test('quiz keys reserve A for the answer and continue after Z', () => {
   assert.deepEqual([0, 1, 2, 25, 26, 27, 51, 52].map(optionKey), ['A', 'B', 'C', 'Z', 'AA', 'AB', 'AZ', 'BA']);
   for (const index of [-1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1, '1', null]) assert.throws(() => optionKey(index), /Invalid option index/);
 });
-
-function matches(value, rule, root = value) {
-  if (rule.type === 'object') {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-    return rule.required.every(key => Object.hasOwn(value, key))
-      && Object.keys(value).every(key => rule.additionalProperties !== false || Object.hasOwn(rule.properties, key))
-      && Object.entries(rule.properties).every(([key, child]) => matches(value[key], child, root));
-  }
-  if (rule.type === 'array') return Array.isArray(value) && value.length >= rule.minItems
-    && (!rule['x-uniqueBy'] || new Set(value.map(item => item?.[rule['x-uniqueBy']])).size === value.length)
-    && value.every(item => matches(item, rule.items, root));
-  if (rule.type === 'integer') return Number.isSafeInteger(value) && value >= rule.minimum && value <= rule.maximum;
-  return typeof value === 'string' && value.length >= rule.minLength
-    && (!rule.pattern || new RegExp(rule.pattern).test(value))
-    && (!rule.not || value !== rule.not.const)
-    && (!rule['x-reference'] || root.misconceptions.some(item => item.id === value));
-}
 
 test('example preserves the demo question, labels and author options with topic IDs', () => {
   assert.equal(content.question, 'How do short breaks affect a day of focused work?');

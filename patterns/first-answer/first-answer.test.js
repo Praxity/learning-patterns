@@ -5,25 +5,13 @@ import { readFile } from 'node:fs/promises';
 import { MAX_LENGTH, validateContent, validateAnswer, validateState, emptyState, withFirstAnswer, withAnswerNow, withChecks } from './logic.js';
 import { render } from './render.js';
 import { strings } from './strings.js';
+import { matches } from '../../tests/schema-match.js';
 
 const content = JSON.parse(await readFile(new URL('./examples/en.json', import.meta.url)));
 const schema = JSON.parse(await readFile(new URL('./content.schema.json', import.meta.url)));
 const FIRST = '2026-10-06T09:05:00.000Z';
 const END = '2026-10-07T09:40:00.000Z';
 const initial = { first: null, now: null, checks: { specific: false, behaviour: false, view: false } };
-
-function matches(value, rule) {
-  if (rule.type === 'object') {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-    if (rule.required.some(key => !Object.hasOwn(value, key))) return false;
-    if (Object.keys(value).some(key => !Object.hasOwn(rule.properties, key))) return false;
-    return Object.entries(rule.properties).every(([key, child]) => matches(value[key], child));
-  }
-  if (rule.type === 'array') {
-    return Array.isArray(value) && value.length >= rule.minItems && new Set(value.map(item => item?.id)).size === value.length && value.every(item => matches(item, rule.items));
-  }
-  return typeof value === 'string' && value.length >= rule.minLength && (!rule.pattern || new RegExp(rule.pattern).test(value));
-}
 
 test('content validator and schema agree on both examples and planted violations', async () => {
   const fr = JSON.parse(await readFile(new URL('./examples/fr.json', import.meta.url)));
