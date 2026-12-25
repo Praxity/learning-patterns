@@ -1,5 +1,5 @@
 import { escapeHtml as html } from '../../lib/html.js';
-import { icons } from '../../lib/write-distractors-icons.js';
+import { icons } from '../../lib/icons.js';
 import { renderChoiceMark } from '../../lib/choice-mark.js';
 import { validateContent, targetOf, optionKey, OTHER } from './logic.js';
 
