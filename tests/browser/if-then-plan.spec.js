@@ -81,8 +81,11 @@ for (const lang of ['en', 'fr']) {
     await expect(page.locator('[data-lp-restart]')).toBeVisible();
 
     await chooseAndAdd(page, 'open');
-    await expect(page.locator('[data-lp-plan]')).toBeFocused();
-    await expect(page.locator('[data-lp-plan]')).toContainText(t(lang, 'planLabel'));
+    const plan = page.locator('[data-lp-plan]'), whole = plan.locator('[data-lp-whole]');
+    await expect(whole).toBeFocused();
+    await expect(whole).toHaveText(frenchTypography(`${strings[lang].planLabel}. ${PLAN[lang]}`, lang));
+    await expect(plan).toHaveCSS('outline-width', '3px');
+    await expect(plan.locator('.lp-label')).toHaveText(t(lang, 'planLabel'));
     await expect(page.locator('[data-lp-plan-text]')).toHaveText(frenchTypography(PLAN[lang], lang));
     await expect(page.locator('[data-lp-steps]')).toBeHidden();
     await expect(add(page)).toBeHidden();
@@ -91,6 +94,8 @@ for (const lang of ['en', 'fr']) {
     expect(await page.evaluate(() => window.announcements)).toEqual([announced]);
     await page.keyboard.press('Tab');
     await expect(page.locator('[data-lp-start]')).toBeFocused();
+    await expect(whole).toHaveCount(0);
+    await expect(plan).toHaveCSS('outline-style', 'none');
     expect(await page.evaluate(() => window.lpSaved)).toEqual({ when: 'problem', will: 'open', start: '' });
   });
 
@@ -346,6 +351,19 @@ for (const [label, seed] of [
     await expect(step(page, 'will')).toBeHidden();
     await expect(page.locator('[data-lp-result]')).toBeHidden();
     await expect(page.locator('[data-lp-pattern] input[type="radio"]:checked')).toHaveCount(0);
+  });
+}
+
+for (const [name, clear] of [['start over', () => document.querySelector('[data-lp-restart]').click()], ['destroy', () => window.lpInstances[0].destroy()]]) {
+  test(`${name} removes the hidden plan while it has focus`, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await open(page);
+    await buildPlan(page);
+    await expect(page.locator('[data-lp-whole]')).toBeFocused();
+    await page.evaluate(clear);
+    await expect(page.locator('[data-lp-whole]')).toHaveCount(0);
+    expect(errors).toEqual([]);
   });
 }
 
