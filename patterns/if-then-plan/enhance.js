@@ -1,5 +1,6 @@
 import { escapeHtml as html, frenchTypography } from '../../lib/html.js';
 import { icons } from '../../lib/icons.js';
+import { clearFocusWhole, focusWhole } from '../../lib/focus-whole.js';
 import { reveal } from '../../lib/reveal.js';
 import { calendarFile, choose, emptyState, format, sentence, startError, validateContent, validateState } from './logic.js';
 
@@ -116,7 +117,7 @@ export function enhance(root, { content, strings, state }) {
     status.textContent = '';
     paint();
     if (name === 'when') (steps.will.radios.find(radio => !radio.disabled) ?? steps.will.fieldset).focus();
-    else { reveal(result); plan.focus({ preventScroll: true }); }
+    else { reveal(result); focusWhole(plan, `${t(strings.planLabel)}. ${planText.textContent}`); }
   });
   listen(start, 'input', () => {
     record = { ...record, start: start.value };
@@ -150,6 +151,7 @@ export function enhance(root, { content, strings, state }) {
   });
   listen(restart, 'click', () => {
     record = emptyState();
+    clearFocusWhole(root);
     for (const name of NAMES) {
       stepError(name, false);
       for (const radio of steps[name].radios) radio.checked = false;
@@ -172,7 +174,7 @@ export function enhance(root, { content, strings, state }) {
       destroyed = true;
       for (const remove of removals) remove();
       if (fileUrl) URL.revokeObjectURL(fileUrl);
-      clearVague();
+      clearVague(); clearFocusWhole(root);
       for (const name of NAMES) {
         stepError(name, false); steps[name].fieldset.hidden = false;
         for (const radio of steps[name].radios) radio.checked = false;

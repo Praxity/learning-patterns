@@ -120,7 +120,7 @@ The date and time field is the browser's own `datetime-local` input, so its pick
 
 ### Accessibility details
 
-Each list is a radio group. The first group is named "When…". After a moment is accepted, the second group is named with the plan so far, such as "When Sam starts to describe a problem, I will…", and focus moves to its first option, so a screen reader reads the sentence as it grows. When the action is accepted, focus moves to the finished plan, which is read as one sentence. These two focus moves replace a status message.
+Each list is a radio group. The first group is named "When…". After a moment is accepted, the second group is named with the plan so far, such as "When Sam starts to describe a problem, I will…", and focus moves to its first option, so a screen reader reads the sentence as it grows. When the action is accepted, focus moves to the finished plan. It lands on one visually hidden paragraph that holds "Your plan" and the sentence, because VoiceOver reads only the first paragraph of a box of two. That paragraph goes away when focus leaves it. These two focus moves replace a status message.
 
 A vague choice is announced once through the status region as "Too vague", followed by its reason. Focus stays on "Add to my plan". The option is disabled and keeps its mark and reason, and the other options stay open. The mark is an icon and the words "Too vague" in the warning colour. It is feedback on the plan, so the Correct and Incorrect marks are not used.
 

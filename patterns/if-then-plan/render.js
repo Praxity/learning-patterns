@@ -30,7 +30,7 @@ export function render(content, strings, { id, lang }) {
     <div class="lp-actions"><button class="lp-button" type="button" data-lp-add hidden>${h(strings.add)}</button></div>
   </div>
   <div class="lp-section" data-lp-result hidden>
-    <div tabindex="-1" data-lp-plan>
+    <div data-lp-plan>
       <p class="lp-label">${h(strings.planLabel)}</p>
       <p class="lp-stem" data-lp-plan-text></p>
     </div>
