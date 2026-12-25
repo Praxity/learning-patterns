@@ -73,7 +73,7 @@ The fixed demo registry below continues to own the public demo's topic-specific 
 
 Other blocks, missing fields, extra fields and caller-authored questions are refused. The [registry](src/registry.js) owns the allowed blocks. Their server modules own the question wording and authored context. Adapting these questions to another topic requires changing server code and checking the decision model's answers on that topic.
 
-A successful response includes typed `answers`, server-chosen `questions`, `model`, `tokens`, `ms`, `costUsd` and `mock`. The questions are public, not secret. The decision model's answers choose authored feedback. It does not write feedback. [logic/](logic/) contains the original browser-safe decision owners; browser code and evaluation code import the same functions. Those files do not import the question sets. Keep the gates and wording together when tuning a block.
+A successful response includes typed `answers`, server-chosen `questions`, `model`, `tokens`, `ms`, `costUsd` and `mock`. The questions are public, not secret. The decision model's answers choose authored feedback. It does not write feedback. [logic/](logic/) contains browser-safe limits, gates and decision rules. The Worker returns the decision model's answers, and each pattern applies these gates in the browser. Those files do not import the question sets. Keep the gates and wording together when tuning a block.
 
 ## Limits and cost
 
