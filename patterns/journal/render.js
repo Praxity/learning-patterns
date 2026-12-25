@@ -1,4 +1,4 @@
-import { escapeHtml as html } from '../../lib/html.js';
+import { dateText, escapeHtml as html } from '../../lib/html.js';
 import { icons } from '../../lib/icons.js';
 import { validateContent } from './logic.js';
 
@@ -8,7 +8,7 @@ import { validateContent } from './logic.js';
 export function render(content, strings, { id, lang, date = new Date() }) {
   validateContent(content);
   const today = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  const dated = new Intl.DateTimeFormat(lang === 'fr' ? 'fr-CA' : 'en-CA', { dateStyle: 'long' }).format(date);
+  const dated = dateText(new Intl.DateTimeFormat(lang === 'fr' ? 'fr-CA' : 'en-CA', { dateStyle: 'long' }), date);
   return `<section class="lp lp-journal" data-lp-pattern="journal" lang="${html(lang)}">
     <p class="lp-small lp-journal-date">${icons.calendar}<time datetime="${html(today, lang)}" data-lp-date>${html(dated, lang)}</time></p>
     <h2 class="lp-stem" id="${html(`${id}-prompt`)}">${html(content.prompt, lang)}</h2>

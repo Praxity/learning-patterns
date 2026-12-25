@@ -1,3 +1,5 @@
+import { dateText } from '../../lib/html.js';
+
 import { validateTextLengths } from '../../lib/text-limits.js';
 /** @typedef {{ id: string, question: string, answer: string }} Question */
 /** @typedef {{ title: string, questions: Question[] }} Content */
@@ -73,17 +75,17 @@ export function isPastDate(date, today) {
 /** @param {string} date @param {string} lang @returns {string} */
 export function formatDate(date, lang) {
   if (!isDate(date)) throw new Error('Invalid date');
-  return new Intl.DateTimeFormat(lang.toLowerCase().startsWith('fr') ? 'fr-CA' : 'en-CA', {
+  return dateText(new Intl.DateTimeFormat(lang.toLowerCase().startsWith('fr') ? 'fr-CA' : 'en-CA', {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
-  }).format(new Date(`${date}T00:00:00Z`));
+  }), new Date(`${date}T00:00:00Z`));
 }
 
 /** @param {string} date @param {string} lang @returns {string} */
 export function formatShortDate(date, lang) {
   if (!isDate(date)) throw new Error('Invalid date');
-  return new Intl.DateTimeFormat(lang.toLowerCase().startsWith('fr') ? 'fr-CA' : 'en-CA', {
+  return dateText(new Intl.DateTimeFormat(lang.toLowerCase().startsWith('fr') ? 'fr-CA' : 'en-CA', {
     weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'
-  }).format(new Date(`${date}T00:00:00Z`));
+  }), new Date(`${date}T00:00:00Z`));
 }
 
 /** @param {unknown} value @returns {LearnerState | null} */

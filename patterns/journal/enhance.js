@@ -1,6 +1,6 @@
 import { feedback, validateAnswer, validateContent, validateState, savedEntry, ANSWER_LIMIT } from './logic.js';
 import { renderDataNotice, showCapNotice } from '../../lib/notice-ui.js';
-import { escapeHtml as html, frenchTypography } from '../../lib/html.js';
+import { dateText, escapeHtml as html, frenchTypography } from '../../lib/html.js';
 import { icons } from '../../lib/icons.js';
 import { focusAfterLayout } from '../../lib/focus-after-layout.js';
 import { pendingCheck } from '../../lib/pending-check.js';
@@ -40,7 +40,7 @@ export function enhance(root, { content, strings, state, ask }) {
   /** @param {Date} value */
   function showDate(value) {
     date.setAttribute('datetime', `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`);
-    date.textContent = frenchTypography(new Intl.DateTimeFormat(root.lang === 'fr' ? 'fr-CA' : 'en-CA', { dateStyle: 'long' }).format(value), root.lang);
+    date.textContent = frenchTypography(dateText(new Intl.DateTimeFormat(root.lang === 'fr' ? 'fr-CA' : 'en-CA', { dateStyle: 'long' }), value), root.lang);
   }
   showDate(new Date());
   const lifetime = new AbortController();

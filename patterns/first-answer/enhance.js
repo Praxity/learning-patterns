@@ -1,4 +1,4 @@
-import { frenchTypography } from '../../lib/html.js';
+import { dateText, frenchTypography } from '../../lib/html.js';
 import { MAX_LENGTH, emptyState, validateAnswer, validateContent, validateState, withFirstAnswer, withAnswerNow, withChecks } from './logic.js';
 
 /** @type {WeakMap<HTMLElement, { destroy(): void }>} */
@@ -67,7 +67,7 @@ export function enhance(root, { content, strings, state }) {
   if (end && (boxes.length !== content.checks.length || boxes.some((box, index) => box.type !== 'checkbox' || box.value !== content.checks[index].id))) throw new Error('Invalid first-answer checks markup');
   const format = new Intl.DateTimeFormat(root.lang === 'fr' ? 'fr-CA' : root.lang, { dateStyle: 'medium', timeStyle: 'short' });
   /** @param {string} iso */
-  const when = iso => format.format(new Date(iso));
+  const when = iso => dateText(format, new Date(iso));
   let record = emptyState(content);
   let blocked = false;
   let endOpen = stage === 'end';
