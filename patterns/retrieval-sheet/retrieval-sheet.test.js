@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import * as logic from './logic.js';
 import { render } from './render.js';
 import { strings } from './strings.js';
+import { matches } from '../../tests/schema-match.js';
 
 const content = JSON.parse(await readFile(new URL('./examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('./examples/fr.json', import.meta.url)));
@@ -42,21 +43,6 @@ test('server spacing choices have named radios and stay hidden without JavaScrip
   assert.match(markup, /data-lp-custom-date hidden/);
   assert.ok(markup.indexOf('data-lp-tabs') > markup.indexOf('</fieldset>'));
 });
-
-function matches(value, rule) {
-  if (rule.type === 'object') {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-    if (rule.required.some(key => !Object.hasOwn(value, key))) return false;
-    if (Object.keys(value).some(key => !Object.hasOwn(rule.properties, key))) return false;
-    return Object.entries(rule.properties).every(([key, child]) => matches(value[key], child));
-  }
-  if (rule.type === 'array') {
-    if (!Array.isArray(value) || value.length < rule.minItems) return false;
-    if (rule['x-uniqueBy'] && new Set(value.map(item => item?.[rule['x-uniqueBy']])).size !== value.length) return false;
-    return value.every(item => matches(item, rule.items));
-  }
-  return typeof value === 'string' && value.length >= rule.minLength && (!rule.pattern || new RegExp(rule.pattern).test(value));
-}
 
 test('content validator and schema accept both languages and catch planted violations', () => {
   const fixtures = [[content, true], [french, true], [{ ...content, title: ' ' }, true]];
@@ -184,13 +170,6 @@ test('English and French keys and placeholders match and copy contains no em das
   assert.equal(Object.hasOwn(strings.en, 'takeAway'), false);
   for (const key of Object.keys(strings.en)) assert.deepEqual(strings.en[key].match(/\{\w+\}/g), strings.fr[key].match(/\{\w+\}/g));
   assert.doesNotMatch(JSON.stringify([strings, content, french]), /\u2014/);
-});
-
-test('owner audit: scene contains only icon and title', () => {
-  for (const lang of ['en', 'fr']) {
-    const markup = render(content, strings[lang], { id: 'audit', lang });
-    assert.doesNotMatch(markup, /lp-scene-label/);
-  }
 });
 
 test('owner audit: one recall instruction survives printing', () => {

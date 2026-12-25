@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { frenchTypography } from '../../lib/html.js';
 import { strings } from '../../patterns/mark-colleague/strings.js';
+import { observeMessages, openPage } from './pattern-page.js';
 
 const examples = Object.fromEntries(await Promise.all(['en', 'fr'].map(async lang => [lang,
   JSON.parse(await readFile(new URL(`../../patterns/mark-colleague/examples/${lang}.json`, import.meta.url), 'utf8'))
@@ -16,19 +17,7 @@ const check = page => page.locator('[data-lp-check]').first();
 const show = page => page.locator('[data-lp-show]').first();
 const box = (page, id) => page.locator(`[data-lp-pattern] input[value="${id}"]`).first();
 
-async function open(page, lang = 'en') {
-  await page.goto(`/mark-colleague/${lang}.html`);
-  await page.waitForFunction(() => window.lpReady);
-}
-async function observeStatus(page) {
-  await page.evaluate(() => {
-    window.announcements = [];
-    const status = document.querySelector('[role=status]');
-    new MutationObserver(() => {
-      if (status.textContent) window.announcements.push(status.textContent);
-    }).observe(status, { childList: true, characterData: true, subtree: true });
-  });
-}
+const open = (page, lang = 'en') => openPage(page, `/mark-colleague/${lang}.html`);
 async function finish(page, lang, ticked) {
   await field(page).fill(FEEDBACK[lang]);
   await check(page).click();
@@ -40,7 +29,7 @@ async function finish(page, lang, ticked) {
 for (const lang of ['en', 'fr']) {
   test(`keyboard journey: write, tick, add once, then read every issue (${lang})`, async ({ page }) => {
     await open(page, lang);
-    await observeStatus(page);
+    await observeMessages(page);
     const content = examples[lang];
     await expect(page.getByRole('heading', { level: 2 })).toHaveText(t(lang, content.title));
     await expect(page.getByRole('heading', { level: 3 })).toHaveText(content.messages.map(message => t(lang, message.heading)));
@@ -92,7 +81,7 @@ for (const lang of ['en', 'fr']) {
     await expect(show(page)).toBeHidden();
     await expect(check(page)).toBeHidden();
     await expect(page.locator('[data-lp-restart]')).toBeEnabled();
-    expect(await page.evaluate(() => window.announcements)).toEqual([]);
+    expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([]);
     expect(await page.evaluate(() => window.lpSaved)).toEqual({ feedback: `${FEEDBACK[lang]} Offer the credit.`, ticked: ['no_reason', 'no_alternative'], stage: 'done' });
     await page.keyboard.press('Tab');
     await expect(page.locator('[data-lp-restart]')).toBeFocused();
@@ -100,7 +89,7 @@ for (const lang of ['en', 'fr']) {
 
   test(`empty feedback gets a linked error at either check (${lang})`, async ({ page }) => {
     await open(page, lang);
-    await observeStatus(page);
+    await observeMessages(page);
     const error = page.locator('[data-lp-error]');
     await check(page).click();
     await expect(error).toBeVisible();
@@ -119,7 +108,7 @@ for (const lang of ['en', 'fr']) {
     await expect(error).toHaveText(fill(lang, 'empty'));
     await expect(field(page)).toBeFocused();
     await expect(page.locator('[data-lp-result]')).toBeHidden();
-    expect(await page.evaluate(() => window.announcements)).toEqual([]);
+    expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([]);
   });
 
   test(`320px, text spacing, reduced motion and axe at every stage (${lang})`, async ({ page }) => {
@@ -180,7 +169,7 @@ test('the result sentence counts none and all', async ({ page }) => {
 test('start over clears the feedback and the ticks and announces it once', async ({ page }) => {
   await open(page);
   await finish(page, 'en', ['no_reason']);
-  await observeStatus(page);
+  await observeMessages(page);
   await page.locator('[data-lp-restart]').click();
   await expect(page.getByRole('status')).toHaveText(strings.en.cleared);
   await expect(field(page)).toBeFocused();
@@ -192,7 +181,7 @@ test('start over clears the feedback and the ticks and announces it once', async
   await expect(page.locator('[data-lp-restart]')).toBeHidden();
   await expect(page.locator('[data-lp-pattern] input:checked')).toHaveCount(0);
   expect(await page.evaluate(() => window.lpSaved)).toEqual({ feedback: '', ticked: [], stage: 'write' });
-  expect(await page.evaluate(() => window.announcements)).toEqual([strings.en.cleared]);
+  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([strings.en.cleared]);
   await finish(page, 'en', ['vague_next_step']);
   await expect(page.locator('[data-lp-summary]')).toHaveText('Your feedback raised 1 of 3 issues.');
 });

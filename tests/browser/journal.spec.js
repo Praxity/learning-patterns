@@ -2,8 +2,7 @@ import { frenchTypography } from '../../lib/html.js';
 import { CAP_MESSAGES } from '../../lib/data-notice.js';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { readFile, mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { strings } from '../../patterns/journal/strings.js';
 
 const examples = Object.fromEntries(await Promise.all(['en', 'fr'].map(async lang => [lang, JSON.parse(await readFile(new URL(`../../patterns/journal/examples/${lang}.json`, import.meta.url)))])));
@@ -97,7 +96,7 @@ for (const lang of ['en', 'fr']) {
     await expect(page.getByRole('textbox')).not.toHaveAttribute('maxlength');
     await expect(page.getByRole('textbox')).not.toHaveAttribute('placeholder');
     await expect(page.locator('#example-starter')).toHaveText(strings[lang].placeholder);
-    await expect(page.locator('.lp-scene-label, label')).toHaveCount(0);
+    await expect(page.locator('label')).toHaveCount(0);
     const today = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
     await expect(page.locator('[data-lp-date]')).toHaveAttribute('datetime', today);
     await expect(page.locator('[data-lp-notice]')).toContainText(lang === 'fr' ? 'Votre entrée reste dans cet onglet et s’efface quand vous le fermez.' : 'Your entry stays in this tab and clears when you close it.');
@@ -469,26 +468,6 @@ test('without JavaScript the dated writing page, questions and authored support 
     await page.locator('[data-lp-questions] summary').click(); await expect(page.locator('[data-lp-questions] li').last()).toBeVisible();
   }
   await context.close();
-});
-
-test('capture requested English and French states', async ({ page, browserName }) => {
-  test.skip(!process.env.LP_SHOTS || browserName !== 'chromium', 'Screenshots run once in Chromium when requested.');
-  await mkdir(process.env.LP_SHOTS, { recursive: true });
-  const drafts = {
-    en: 'In yesterday’s meeting, a colleague blamed me for a late report. I listened and accepted that I had missed one update.',
-    fr: 'À la réunion d’hier, un collègue m’a reproché un rapport en retard. J’ai écouté et reconnu que j’avais oublié une mise à jour.'
-  };
-  for (const lang of ['en', 'fr']) for (const width of [1280, 390]) for (const stage of ['empty', 'nudge', 'all-there', 'support', 'without-model']) {
-    await page.setViewportSize({ width, height: 1000 });
-    const values = stage === 'support' ? [0, 0, 0, 0, .5] : stage === 'all-there' ? [1, 1, 1, 1, 0] : [1, 1, 0, 0, 0];
-    await open(page, lang, values, stage === 'without-model' ? 'missing' : 'ok');
-    if (stage !== 'empty') {
-      const text = stage === 'support' ? (lang === 'fr' ? 'Je n’arrive plus à faire face et j’ai besoin de soutien.' : 'I cannot cope any more and need support.') : drafts[lang] + (stage === 'all-there' ? (lang === 'fr' ? ' À la rencontre de demain, je proposerai une échéance claire.' : ' At tomorrow’s check-in, I will ask for a clear deadline.') : '');
-      await submit(page, text);
-    }
-    await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: join(process.env.LP_SHOTS, `${lang}-${width}-${stage}.png`), fullPage: true });
-  }
 });
 
 for (const lang of ['en', 'fr']) for (const reason of ['ip_daily', 'budget']) test(`daily cap shows and announces once, keeps focus and a usable fallback (${lang}, ${reason})`, async ({ page }) => {

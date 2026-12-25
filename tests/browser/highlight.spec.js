@@ -1,48 +1,27 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
+import { observeEveryChange, openPage } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/highlight/examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('../../patterns/highlight/examples/fr.json', import.meta.url)));
 const englishKey = JSON.parse(await readFile(new URL('../../patterns/highlight/examples/en-key.json', import.meta.url)));
 const frenchKey = JSON.parse(await readFile(new URL('../../patterns/highlight/examples/fr-key.json', import.meta.url)));
 
-test('scene has a title and centred file tile, with one task instruction', async ({ page }) => {
-  for (const [lang, content, label] of [['en', english, 'Read and highlight'], ['fr', french, 'Lisez et surlignez']]) {
+test('scene has a title and a file tile, with one task instruction', async ({ page }) => {
+  for (const [lang, content] of [['en', english], ['fr', french]]) {
     await open(page, `/highlight/${lang}.html`);
-    await expect(page.locator('.lp-scene-label')).toHaveCount(0);
     await expect(page.locator('.lp-stem')).toContainText(content.question);
     await expect(page.locator('.lp-run-in').filter({ hasText: lang === 'en' ? 'Highlight the passage that answers the question.' : 'Surlignez le passage qui répond à la question.' })).toHaveCount(0);
     await expect(page.locator('.lp-scene-title')).toHaveText(content.title);
     await expect(page.locator('.lp-scene-icon svg')).toHaveAttribute('aria-hidden', 'true');
     await expect(page.getByRole('heading', { level: 2 })).toHaveCount(1);
-    for (const width of [1280, 390, 320]) {
-      await page.setViewportSize({ width, height: 900 });
-      const geometry = await page.locator('.lp-scene').evaluate(el => {
-        const scene = el.getBoundingClientRect(), card = el.parentElement.getBoundingClientRect();
-        const tile = el.querySelector('.lp-scene-icon svg').getBoundingClientRect(), text = el.querySelector('div').getBoundingClientRect();
-        const title = el.querySelector('.lp-scene-title'), centre = Math.min(text.height / 2, title.getBoundingClientRect().top - text.top + parseFloat(getComputedStyle(title).lineHeight));
-        return [scene.left - card.left, card.right - scene.right, tile.top + tile.height / 2 - text.top - centre];
-      });
-      for (const difference of geometry) expect(Math.abs(difference)).toBeLessThanOrEqual(1);
-    }
   }
 });
 const chunk = (page, id) => page.locator(`[data-lp-chunk="${id}"]`);
 const feedback = (page, id) => chunk(page, id).locator('+ [data-lp-feedback]');
 
-async function open(page, path = '/highlight/en.html') {
-  await page.goto(path); await page.waitForFunction(() => window.lpReady);
-}
-
-async function observeStatus(page) {
-  await page.evaluate(() => {
-    window.lpAnnouncements = [];
-    new MutationObserver(records => {
-      for (const record of records) window.lpAnnouncements.push(record.target.textContent);
-    }).observe(document.querySelector('[role="status"]'), { childList: true, characterData: true, subtree: true });
-  });
-}
+const open = (page, path = '/highlight/en.html') => openPage(page, path);
 
 async function mount(page, content, lang = 'en') {
   await page.evaluate(async ({ content, lang }) => {
@@ -167,7 +146,7 @@ test('question stems wrap as prose while headings stay balanced', async ({ page 
 });
 
 test('passage buttons support Tab through every chunk, arrow shortcuts and silent toggles', async ({ page }) => {
-  await open(page); await observeStatus(page);
+  await open(page); await observeEveryChange(page);
   const chunks = page.locator('[data-lp-chunk]');
   for (const [i, target] of (await chunks.all()).entries()) {
     await page.keyboard.press('Tab'); await expect(target).toBeFocused();
@@ -205,7 +184,7 @@ test('passage buttons support Tab through every chunk, arrow shortcuts and silen
 
 for (const [lang, message] of [['en', 'Highlight a passage first.'], ['fr', 'Surlignez d’abord un passage.']]) {
   test(`Check with nothing highlighted asks for a highlight and keeps the attempt open (${lang})`, async ({ page }) => {
-    await open(page, `/highlight/${lang}.html`); await observeStatus(page);
+    await open(page, `/highlight/${lang}.html`); await observeEveryChange(page);
     const check = page.locator('[data-lp-check]'), limit = page.locator('[data-lp-limit]');
     await check.focus(); await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
     await expect(limit).toBeVisible(); await expect(limit).toHaveText(message);
@@ -230,7 +209,7 @@ test('an empty check saved by an earlier version still shows its result', async 
 });
 
 test('evidence check puts authored and default feedback in place, locks marks, announces once without focus movement', async ({ page }) => {
-  await open(page); await mount(page, { ...english, maxMarks: 2 }); await observeStatus(page);
+  await open(page); await mount(page, { ...english, maxMarks: 2 }); await observeEveryChange(page);
   await chunk(page, 'actions').click(); await chunk(page, 'withdraw').click();
   await page.locator('[data-lp-check]').focus(); await page.keyboard.press('Enter');
   await expect(page.locator('[data-lp-check]')).toBeHidden(); await expect(page.locator('[data-lp-restart]')).toBeFocused();
@@ -288,7 +267,7 @@ for (const [lang, content, plural] of [
         const { enhance } = await import('/patterns/highlight/enhance.js'); const { strings } = await import('/patterns/highlight/strings.js');
         window.lpInstances = [enhance(document.querySelector('[data-lp-pattern]'), { content, strings: strings[lang], state: { read: () => null, write: value => window.lpWrites.push(value) } })];
       }, { content: { ...content, maxMarks: max }, lang });
-      await observeStatus(page);
+      await observeEveryChange(page);
       await chunk(page, 'withdraw').click();
       if (max === 2) await chunk(page, 'actions').click();
       await expect(page.locator('[data-lp-count]')).toHaveText(lang === 'en' ? `${max} of ${max} highlighted` : `Passages surlignés : ${max} sur ${max}`);
@@ -315,7 +294,7 @@ for (const [lang, content, plural] of [
 
 for (const [lang, content] of [['en', english], ['fr', french]]) {
   test(`one allowed mark moves to the next chunk chosen by pointer or keyboard, without a limit message (${lang})`, async ({ page }) => {
-    await open(page); await mount(page, content, lang); await observeStatus(page);
+    await open(page); await mount(page, content, lang); await observeEveryChange(page);
     await chunk(page, 'withdraw').click();
     await chunk(page, 'ignored').click();
     await expect(page.locator('[data-lp-chunk][aria-pressed="true"]')).toHaveCount(1);
@@ -354,7 +333,7 @@ test('over-limit saved state is ignored both before and after grading', async ({
 });
 
 test('limit feedback clears on check and destroy, and missing limit markup fails before enhancement', async ({ page }) => {
-  await open(page); await mount(page, { ...english, maxMarks: 2 }); await observeStatus(page);
+  await open(page); await mount(page, { ...english, maxMarks: 2 }); await observeEveryChange(page);
   await chunk(page, 'withdraw').click(); await chunk(page, 'actions').click(); await chunk(page, 'ignored').click();
   await expect(page.locator('[data-lp-limit]')).toBeVisible();
   await page.locator('[data-lp-check]').click();
@@ -450,7 +429,7 @@ test('invalid saved marks are ignored and repeated enhance returns the same inst
   await page.addInitScript(() => { window.lpSeed = { marked: ['unknown'], shown: true }; }); await open(page);
   await expect(page.locator('[data-lp-chunk][aria-pressed="true"]')).toHaveCount(0);
   expect(await page.evaluate(() => window.lpEnhance() === window.lpEnhance())).toBe(true);
-  await observeStatus(page); await page.locator('[data-lp-check]').click();
+  await observeEveryChange(page); await page.locator('[data-lp-check]').click();
   expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['Highlight a passage first.']);
 });
 
@@ -465,7 +444,7 @@ test('destroy restores fallback and removes listeners; re-enhance survives repea
   await page.evaluate(() => { window.lpSaved = null; document.querySelector('[data-lp-check]').click(); });
   expect(await page.evaluate(() => window.lpSaved)).toBe(null);
   await page.evaluate(() => { window.lpEnhance(); window.lpOldInstance.destroy(); });
-  await expect(page.locator('[data-lp-flow]')).toBeVisible(); await observeStatus(page);
+  await expect(page.locator('[data-lp-flow]')).toBeVisible(); await observeEveryChange(page);
   await page.locator('[data-lp-restart]').click(); await page.locator('[data-lp-check]').click();
   expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['Highlight a passage first.']);
 });

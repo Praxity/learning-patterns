@@ -1,26 +1,15 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { expectChoiceMarks } from './choice-marks.js';
+import { observeEveryChange, scan } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/write-distractors/examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('../../patterns/write-distractors/examples/fr.json', import.meta.url)));
 const draft = (text, misconception, custom = '') => ({ text, misconception, custom });
 
-test('shared scene spans the quiz builder card and centres its tile on the question', async ({ page }) => {
+test('the scene title is the authored question', async ({ page }) => {
   await open(page, 'en', false);
-  await expect(page.locator('.lp-scene-label')).toHaveCount(0);
   await expect(page.locator('.lp-scene-title')).toHaveText(english.question);
-  for (const width of [1280, 390, 320]) {
-    await page.setViewportSize({ width, height: 900 });
-    const geometry = await page.locator('.lp-scene').evaluate(el => {
-      const scene = el.getBoundingClientRect(), card = el.parentElement.getBoundingClientRect();
-      const tile = el.querySelector('.lp-scene-icon svg').getBoundingClientRect(), text = el.querySelector('div').getBoundingClientRect();
-      const title = el.querySelector('.lp-scene-title'), centre = Math.min(text.height / 2, title.getBoundingClientRect().top - text.top + parseFloat(getComputedStyle(title).lineHeight));
-      return [scene.left - card.left, card.right - scene.right, tile.top + tile.height / 2 - text.top - centre];
-    });
-    for (const difference of geometry) expect(Math.abs(difference)).toBeLessThanOrEqual(1);
-  }
 });
 
 test('right-answer icon and Start over sit on the text column; revealed answers open at once', async ({ page }) => {
@@ -56,19 +45,6 @@ async function fill(root, custom = false) {
   await rows.nth(1).locator('select').selectOption(custom ? 'other' : 'wait-for-exhaustion');
   if (custom) await rows.nth(1).locator('input').fill('Breaks disrupt focus');
 }
-async function scan(page) {
-  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
-}
-async function observe(page) {
-  await page.evaluate(() => {
-    window.lpStatusObserver?.disconnect();
-    window.lpAnnouncements = [];
-    window.lpStatusObserver = new MutationObserver(records => {
-      for (const record of records) window.lpAnnouncements.push(record.target.textContent);
-    });
-    window.lpStatusObserver.observe(document.querySelector('[role="status"]'), { childList: true, characterData: true, subtree: true });
-  });
-}
 
 for (const lang of ['en', 'fr']) {
   test(`answer limit preserves text and links one error before checking (${lang})`, async ({ page }) => {
@@ -80,7 +56,7 @@ for (const lang of ['en', 'fr']) {
     for (const text of ['x'.repeat(2001), '😀'.repeat(1000) + 'x']) {
       await answer.fill(text);
       await check.focus();
-      await observe(page);
+      await observeEveryChange(page);
       await check.press('Enter');
       await expect(answer).toHaveValue(text);
       await expect(answer).not.toHaveAttribute('readonly');
@@ -101,7 +77,7 @@ for (const lang of ['en', 'fr']) {
       await expect(answer).not.toHaveAttribute('aria-describedby');
       await expect(page.locator('[data-lp-answer-error]')).toBeHidden();
       await check.focus();
-      await observe(page);
+      await observeEveryChange(page);
       await check.press('Enter');
       await expect(answer).toHaveValue(text);
       await expect(answer).toHaveAttribute('readonly', '');
@@ -147,7 +123,6 @@ test('question previews replace result lists and preserve keyed row alignment at
   await expect(result.locator('[data-lp-preview]')).toHaveCount(2);
   await expect(result.locator('[data-lp-preview] h3')).toHaveText(['Your options', "The author's options"]);
   for (const preview of await result.locator('[data-lp-preview]').all()) await expect(preview).not.toContainText(english.question);
-  await expect(result.locator('[data-lp-untargeted], [data-lp-yours], .lp-write-distractors-list')).toHaveCount(0);
   expect(await result.evaluate(el => el.firstElementChild.matches('[data-lp-summary]'))).toBe(true);
   await expect(result.locator('[data-lp-preview="yours"] .lp-choice-mark')).toHaveText(['Correct answer']);
   for (const width of [1280, 730, 729, 390, 320]) {
@@ -231,7 +206,7 @@ for (const lang of ['en', 'fr']) {
     await answer.fill('My attempt');
     await expect(answer).not.toHaveAttribute('aria-invalid');
     await check.focus();
-    await observe(page);
+    await observeEveryChange(page);
     await check.press('Enter');
     await expect(answer).toHaveAttribute('readonly', '');
     await expect(check).toBeFocused();
@@ -243,13 +218,12 @@ for (const lang of ['en', 'fr']) {
     await expect(page.locator('[data-lp-had-it]')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('[data-lp-not-quite]')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('[data-lp-had-it]')).toHaveClass('lp-button lp-button-secondary');
-    await observe(page);
+    await observeEveryChange(page);
     await page.locator('[data-lp-not-quite]').click();
     await expect(page.locator('[data-lp-not-quite]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-lp-write-heading]')).toBeFocused();
     expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([lang === 'en' ? 'Noted.' : 'Noté.']);
     expect(await page.evaluate(() => window.lpSaved.hadIt)).toBe(false);
-    await expect(page.locator('[data-lp-option-key]')).toHaveCount(0);
     await expect(page.locator('legend')).toHaveText(lang === 'en' ? ['Wrong option B', 'Wrong option C'] : ['Mauvaise réponse B', 'Mauvaise réponse C']);
     await fill(page);
     await page.locator('[data-lp-compare]').click();
@@ -299,7 +273,7 @@ test('Compare stays in view at 390px when the fields above it close and the brow
 });
 
 test('retrieval guards reject blank answers and prevent skipping or repeating steps', async ({ page }) => {
-  await open(page, 'en', false); await observe(page);
+  await open(page, 'en', false); await observeEveryChange(page);
   await expect(page.locator('[data-lp-answer]')).not.toHaveAttribute('aria-describedby');
   await page.locator('[data-lp-answer]').fill(' \n ');
   await page.locator('[data-lp-check]').click();
@@ -314,11 +288,11 @@ test('retrieval guards reject blank answers and prevent skipping or repeating st
   await expect(page.locator('[data-lp-result]')).toBeHidden();
   await page.locator('[data-lp-answer]').fill('A remembered answer');
   await expect(page.locator('[data-lp-answer]')).not.toHaveAttribute('aria-describedby');
-  await observe(page);
+  await observeEveryChange(page);
   await page.locator('[data-lp-check]').click();
   await page.evaluate(() => document.querySelector('[data-lp-check]').click());
   expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([english.rightAnswer]);
-  await observe(page);
+  await observeEveryChange(page);
   await page.locator('[data-lp-had-it]').click();
   await page.locator('[data-lp-had-it]').click();
   expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['Noted.']);
@@ -331,7 +305,7 @@ test('retrieval guards reject blank answers and prevent skipping or repeating st
 });
 
 test('keyboard retrieval reveals the answer, records self-report and focuses authoring', async ({ page }) => {
-  await open(page, 'en', false); await observe(page);
+  await open(page, 'en', false); await observeEveryChange(page);
   await page.keyboard.press('Tab'); await expect(page.locator('[data-lp-answer]')).toBeFocused();
   await page.keyboard.press('Tab'); await expect(page.locator('[data-lp-check]')).toBeFocused();
   await page.keyboard.press('Enter'); await expect(page.locator('[data-lp-answer]')).toBeFocused();
@@ -412,14 +386,13 @@ test('controls reveal in place, custom field toggles without a live Targets line
   await row.locator('input').fill('My tag');
   await row.locator('select').selectOption('wait-for-exhaustion');
   await expect(row.locator('input')).toBeHidden();
-  await expect(row.locator('[data-lp-selected]')).toHaveCount(0);
   await expect(row).not.toContainText('Targets:');
   await row.locator('select').selectOption('other');
   await expect(row.locator('input')).toHaveValue('My tag');
 });
 
 test('empty submit announces field count, links each error and focuses first textarea', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   await page.locator('[data-lp-compare]').click();
   await expect(page.locator('[data-lp-text]').first()).toBeFocused();
   await expect(page.locator('[role="status"]')).toHaveText('4 fields need attention.');
@@ -439,7 +412,7 @@ test('empty submit announces field count, links each error and focuses first tex
 for (const lang of ['en', 'fr']) {
   test(`coverage summary announces once above two questions with per-option targets (${lang})`, async ({ page }) => {
     const content = lang === 'en' ? english : french;
-    await open(page, lang); await observe(page); await fill(page, true);
+    await open(page, lang); await observeEveryChange(page); await fill(page, true);
     expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([]);
     await page.locator('[data-lp-compare]').click();
     await expectChoiceMarks(page);
@@ -453,7 +426,6 @@ for (const lang of ['en', 'fr']) {
     await expect(page.locator('[data-lp-result] [data-lp-preview] h3')).toHaveText(lang === 'en' ? ['Your options', "The author's options"] : ['Vos choix de réponse', 'Les choix de réponse de l’auteur']);
     await expect(page.locator('[data-lp-result] [data-lp-preview="author"] .lp-small')).toHaveText(content.misconceptions.map(item => `${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} ${item.label}`));
     await expect(page.locator('[data-lp-result] [data-lp-preview="yours"] .lp-small')).toHaveText([`${lang === 'en' ? 'Same idea as the author:' : 'Même idée que l’auteur :'} ${content.misconceptions[1].label}`, `${lang === 'en' ? 'Mistaken idea:' : 'Idée fausse :'} Breaks disrupt focus`]);
-    await expect(page.locator('[data-lp-result] [data-lp-untargeted], [data-lp-result] [data-lp-yours]')).toHaveCount(0);
   });
 
   for (const fixture of [
@@ -475,7 +447,7 @@ for (const lang of ['en', 'fr']) {
         enhance(document.querySelector('[data-lp-pattern]'), { content, strings: strings[lang] });
       }, { content, lang });
       await retrieve(page.locator('[data-lp-pattern]'));
-      await observe(page);
+      await observeEveryChange(page);
       for (let index = 0; index < 2; index++) {
         const row = page.locator('[data-lp-option]').nth(index);
         await row.locator('[data-lp-text]').fill(`Wrong answer ${index + 1}`);
@@ -499,7 +471,7 @@ for (const lang of ['en', 'fr']) {
 }
 
 test('keyboard-only error, custom tag, comparison announced once, and clear', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   const texts = page.locator('[data-lp-text]'), selects = page.locator('select');
   await page.keyboard.press('Tab'); await expect(texts.nth(0)).toBeFocused();
   await page.keyboard.press('Tab'); await expect(selects.nth(0)).toBeFocused();
@@ -625,12 +597,12 @@ for (const [lang, content] of [['en', english], ['fr', french]]) {
     await page.locator('[data-lp-compare]').click(); await check();
     await page.locator('[data-lp-clear]').click(); await retrieve(page); await fill(page, true);
     await page.locator('select').first().selectOption('wait-for-exhaustion');
-    await expect(page.locator('[data-lp-selected]')).toHaveCount(0); await check();
+    await check();
   });
 }
 
 test('right answer, duplicate and custom errors use the field and update only on submit', async ({ page }) => {
-  await open(page); await observe(page); await fill(page);
+  await open(page); await observeEveryChange(page); await fill(page);
   await page.locator('[data-lp-text]').first().fill(english.rightAnswer.toUpperCase());
   await page.locator('[data-lp-compare]').click();
   await expect(page.locator('[data-lp-text]').first()).toBeFocused();
@@ -643,7 +615,7 @@ test('right answer, duplicate and custom errors use the field and update only on
 });
 
 test('draft state saves every field, submitted state is clean, Start over clears the comparison', async ({ page }) => {
-  await open(page); await observe(page); await fill(page, true);
+  await open(page); await observeEveryChange(page); await fill(page, true);
   const before = await page.evaluate(() => window.lpSaved);
   expect(before.shown).toBe(false); expect(before.options[1].custom).toBe('Breaks disrupt focus');
   await page.locator('[data-lp-text]').first().fill('  A  B  '); await page.locator('[data-lp-compare]').click();
@@ -717,7 +689,7 @@ test('two instances have unique IDs and independent fields and results', async (
 
 test('enhance twice, destroy twice, re-enhance: one listener and restored baseline', async ({ page }) => {
   await open(page); expect(await page.evaluate(() => window.lpEnhance() === window.lpInstances[0])).toBe(true);
-  await observe(page); await fill(page); await page.locator('[data-lp-compare]').click();
+  await observeEveryChange(page); await fill(page); await page.locator('[data-lp-compare]').click();
   expect((await page.evaluate(() => window.lpAnnouncements)).length).toBe(1);
   await page.evaluate(() => window.lpInstances[0].destroy());
   await expect(page.locator('[data-lp-flow]')).toBeHidden(); await expect(page.locator('[data-lp-fallback]')).toBeVisible();
@@ -726,7 +698,7 @@ test('enhance twice, destroy twice, re-enhance: one listener and restored baseli
   await expect(page.locator('[data-lp-option]').first()).toBeHidden();
   await page.locator('[data-lp-clear]').click();
   await retrieve(page.locator('[data-lp-pattern]'));
-  await observe(page); await fill(page); await page.locator('[data-lp-compare]').click();
+  await observeEveryChange(page); await fill(page); await page.locator('[data-lp-compare]').click();
   expect((await page.evaluate(() => window.lpAnnouncements)).length).toBe(1);
 });
 

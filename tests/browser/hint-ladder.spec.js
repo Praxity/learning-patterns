@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { expectChoiceMarks } from './choice-marks.js';
+import { mountPattern, observeEveryChange, openPage, scan } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/hint-ladder/examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('../../patterns/hint-ladder/examples/fr.json', import.meta.url)));
@@ -9,21 +9,9 @@ const TEXT_SPACING = '*{line-height:1.5!important;letter-spacing:.12em!important
 const START = { tries: [], opened: 0, followUp: null };
 const plain = value => value.replace(/\s+/g, ' ').trim();
 
-async function open(page, path = '/hint-ladder/en.html') {
-  await page.goto(path);
-  await page.waitForFunction(() => window.lpReady);
-}
-async function observe(page) {
-  await page.evaluate(() => {
-    window.lpAnnouncements = [];
-    new MutationObserver(records => {
-      for (const record of records) window.lpAnnouncements.push(record.target.textContent);
-    }).observe(document.querySelector('[role="status"]'), { childList: true, characterData: true, subtree: true });
-  });
-}
+const open = (page, path = '/hint-ladder/en.html') => openPage(page, path);
 const announcements = async page => (await page.evaluate(() => window.lpAnnouncements)).map(plain).filter(Boolean);
 const saved = page => page.evaluate(() => window.lpSaved);
-const scan = async page => expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
 const first = root => root.locator('[data-lp-first]');
 const followUp = root => root.locator('[data-lp-follow-up]');
 const row = (section, value) => section.locator(`label:has(input[value="${value}"])`);
@@ -35,20 +23,10 @@ async function check(section, value) {
   await section.locator(`input[value="${value}"]`).check();
   await section.locator('[data-lp-check]').click();
 }
-async function mount(page, content, { lang = 'en', state } = {}) {
-  await open(page, `/hint-ladder/${lang}.html`);
-  await page.evaluate(async ({ content, lang, state }) => {
-    const { render } = await import('/patterns/hint-ladder/render.js');
-    const { enhance } = await import('/patterns/hint-ladder/enhance.js');
-    const { strings } = await import('/patterns/hint-ladder/strings.js');
-    window.lpInstances.forEach(instance => instance.destroy());
-    document.querySelector('main').innerHTML = render(content, strings[lang], { id: 'custom', lang });
-    enhance(document.querySelector('[data-lp-pattern]'), { content, strings: strings[lang], state: state === undefined ? undefined : { read: () => state, write: () => {} } });
-  }, { content, lang, state });
-}
+const mount = (page, content, options) => mountPattern(page, 'hint-ladder', content, options);
 
 test('keyboard journey: error, a wrong try, a hint, the right answer, the question without hints and Start over', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   const one = first(page), two = followUp(page);
   await expect(two).toBeHidden();
   await expect(page.locator('[data-lp-fallback]')).toHaveCount(2);
@@ -158,7 +136,7 @@ for (const [lang, content, labels] of [
   ['fr', french, { check: 'Vérifier ma réponse', hint: n => `Afficher l’indice ${n} sur 2`, hintLabel: n => `Indice ${n} sur 2`, showWorked: 'Afficher la solution détaillée', worked: 'Solution détaillée', gate: 'La solution détaillée s’affiche une fois que vous avez vérifié une réponse.', wrong: 'Incorrect', answer: 'Bonne réponse', next: 'Maintenant, une question sans indice', correct: 'Correct. ', summary: 'Première question : solution détaillée affichée après 1 essai, avec 2 indices. Question sans indice : réussie.', restart: 'Recommencer', cleared: 'Réponses effacées.', choose: 'Choisissez d’abord une réponse.', show: 'Afficher la réponse', reveal: option => `Bonne réponse : ${option}.` }]
 ]) {
   test(`card order, the hint ladder and a worked answer that waits for one try (${lang})`, async ({ page }) => {
-    await open(page, `/hint-ladder/${lang}.html`); await observe(page);
+    await open(page, `/hint-ladder/${lang}.html`); await observeEveryChange(page);
     const root = page.locator('[data-lp-pattern]'), one = first(root), two = followUp(root);
     await expect(root).toHaveAttribute('lang', lang);
     await expect(root.locator('.lp-scene')).toHaveCount(0);
@@ -312,7 +290,7 @@ for (const path of ['/hint-ladder/en.html', '/hint-ladder/fr.html', '/hint-ladde
 }
 
 test('when only the correct option is left, the question ends and the worked answer shows by itself', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   const one = first(page);
   await check(one, 'monday'); await check(one, 'tuesday');
   await expect(followUp(page)).toBeHidden();
@@ -361,7 +339,7 @@ test('a checked wrong option cannot be chosen or counted again', async ({ page }
 });
 
 test('a wrong check puts focus on the check button when the checked option held it', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   const one = first(page), tuesday = one.locator('input[value="tuesday"]');
   await tuesday.focus(); await page.keyboard.press('Space');
   await expect(tuesday).toBeChecked(); await expect(tuesday).toBeFocused();

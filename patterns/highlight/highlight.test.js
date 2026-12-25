@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { validateContent, check, validateState } from './logic.js';
 import { render } from './render.js';
 import { strings } from './strings.js';
+import { matches } from '../../tests/schema-match.js';
 
 const chunks = [
   { id: 'withdraw', text: 'You withdraw.', key: true },
@@ -14,29 +15,6 @@ const chunks = [
 ];
 const example = mode => ({ mode, title: 'A conversation', ...(mode === 'evidence' ? { question: 'How do they feel?' } : {}), paragraphs: [chunks.slice(0, 2), chunks.slice(2)] });
 const schema = JSON.parse(await readFile(new URL('./content.schema.json', import.meta.url)));
-
-function matches(value, rule) {
-  if (Object.hasOwn(rule, 'const') && value !== rule.const) return false;
-  if (rule.enum && !rule.enum.includes(value)) return false;
-  if (rule.type === 'string' && (typeof value !== 'string' || (rule.pattern && !new RegExp(rule.pattern).test(value)))) return false;
-  if (rule.type === 'boolean' && typeof value !== 'boolean') return false;
-  if (rule.type === 'integer' && (!Number.isInteger(value) || value < (rule.minimum ?? -Infinity))) return false;
-  if (rule.type === 'object' && (!value || typeof value !== 'object' || Array.isArray(value))) return false;
-  if (rule.type === 'array') {
-    if (!Array.isArray(value) || value.length < (rule.minItems ?? 0)) return false;
-    if (rule.items && !Array.from(value).every(item => matches(item, rule.items))) return false;
-    if (rule.contains && !Array.from(value).some(item => matches(item, rule.contains))) return false;
-    if (rule['x-uniqueChunkIds']) {
-      const ids = value.flat().map(chunk => chunk.id);
-      if (new Set(ids).size !== ids.length) return false;
-    }
-  }
-  if (rule.required && rule.required.some(key => !Object.hasOwn(value, key))) return false;
-  if (rule.additionalProperties === false && Object.keys(value).some(key => !Object.hasOwn(rule.properties, key))) return false;
-  if (rule.properties && !Object.entries(rule.properties).every(([key, child]) => !Object.hasOwn(value, key) || matches(value[key], child))) return false;
-  if (rule.if && matches(value, rule.if) && !matches(value, rule.then)) return false;
-  return true;
-}
 
 for (const mode of ['key', 'evidence']) {
   test(`${mode}: check returns each outcome in passage order and counts unique marks`, () => {
@@ -121,10 +99,9 @@ test('mark limits default by mode, accept positive overrides and reject excess s
   assert.throws(() => validateContent(inherited), /maxMarks/);
 });
 
-test('render has one task instruction and no decorative scene label in either language', () => {
+test('render has one task instruction in either language', () => {
   for (const lang of ['en', 'fr']) {
     const html = render(example('evidence'), strings[lang], { id: lang, lang });
-    assert.equal(html.includes('lp-scene-label'), false);
     assert.ok(html.includes(frenchTypography(strings[lang].evidenceInstruction.replaceAll('{question}', 'How do they feel?'), lang)));
     assert.ok(html.includes(strings[lang].count.replaceAll('{n}', '0').replaceAll('{max}', '2')));
     assert.match(html, /data-lp-limit hidden/);

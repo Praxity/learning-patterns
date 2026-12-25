@@ -279,7 +279,6 @@ test('done rows lead in criterion order; unsure uses the to-add wording and circ
   ]);
   await expect(page.locator('[data-lp-mark="done"] .lp-icon')).toHaveCount(2);
   await expect(page.locator('[data-lp-mark="todo"] .lp-live-feedback-bullet .lp-icon')).toHaveCount(2);
-  await expect(page.locator('[data-lp-mark="unsure"]')).toHaveCount(0);
   for (const row of await page.locator('[data-lp-items] > li').all()) {
     await expect(row).toHaveCSS('border-style', 'none');
     await expect(row).toHaveCSS('transition-property', 'transform');
@@ -401,7 +400,6 @@ for (const lang of ['en', 'fr']) {
   test(`silent list and one count announcement only when the count changes (${lang})`, async ({ page }) => {
     await open(page, { lang });
     await expect(page.locator('h2')).toHaveText(examples[lang].prompt);
-    await expect(page.locator('[data-lp-hint]')).toHaveCount(0);
     await expect(page.locator('[data-lp-notice]')).toBeVisible();
     await expect(page.locator('[data-lp-challenge]')).toBeHidden();
     await auto(page);
@@ -421,7 +419,6 @@ for (const lang of ['en', 'fr']) {
     await auto(page, 'I will finish the whole plan.');
     const complete = frenchTypography(`${strings[lang].complete} ${strings[lang].summary.replace('{count}', '4').replace('{total}', '4')}`, lang);
     expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([summary, complete]);
-    await expect(page.locator('[data-lp-hint]')).toHaveCount(0);
     await axe(page);
   });
 
@@ -544,7 +541,6 @@ test('no JavaScript keeps prompt, textarea and four native self-checks in both l
     await expect(page.locator('h2')).toHaveText(examples[lang].prompt);
     await expect(page.getByRole('textbox')).toBeVisible();
     await expect(page.getByRole('checkbox')).toHaveCount(4);
-    await expect(page.locator('[data-lp-hint]')).toHaveCount(0);
     for (const item of examples[lang].criteria) await expect(page.getByRole('checkbox', { name: item.done, exact: true })).toBeVisible();
     await page.getByRole('checkbox').first().check();
     await expect(page.getByRole('checkbox').first()).toBeChecked();

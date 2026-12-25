@@ -122,7 +122,6 @@ test('server outline is clean, scene is shared, and Start is absent when require
   assert.ok(output.includes("What you&#39;ll cover"));
   assert.ok(output.includes('Start the questions'));
   assert.ok(output.includes('Answer 3 questions to see which sections you can skip.'));
-  assert.equal(output.includes('data-lp-policy'), false);
   assert.equal(output.includes('To do'), false);
   assert.equal((output.match(/data-lp-panel="question"/g) || []).length, 3);
   const required = render({ ...content, allowTestOut: false }, strings.en, { id: 'required', lang: 'en' });
@@ -166,7 +165,7 @@ test('server counters carry section titles in both languages', () => {
 
 test('server questions have no progress bar', () => {
   for (const [example, ui, lang] of [[content, strings.en, 'en'], [french, strings.fr, 'fr']]) {
-    assert.doesNotMatch(render(example, ui, { id: lang, lang }), /lp-test-out-progress|role="progressbar"/);
+    assert.doesNotMatch(render(example, ui, { id: lang, lang }), /role="progressbar"/);
   }
 });
 
@@ -201,16 +200,8 @@ test('bilingual strings, example identities and schema fields agree', async () =
   assert.deepEqual(schema.properties.questions.items.required, ['id', 'section', 'text', 'options', 'correct', 'explanation']);
 });
 
-test('owner audit: scene contains only icon and title', () => {
-  for (const lang of ['en', 'fr']) {
-    const markup = render(content, strings[lang], { id: 'audit', lang });
-    assert.doesNotMatch(markup, /lp-scene-label/);
-  }
-});
-
-test('owner audit: question carries its context and outline has no credit message', () => {
+test('owner audit: question carries its context and strings have no credit message', () => {
   const markup = render(content, strings.en, { id: 'audit', lang: 'en' });
-  assert.doesNotMatch(markup, /data-lp-credit/);
   assert.doesNotMatch(markup, /<p class="lp-small">Writing an agenda<\/p>/);
   for (const lang of ['en', 'fr']) {
     assert.equal(Object.hasOwn(strings[lang], 'credited'), false);

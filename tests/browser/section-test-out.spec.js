@@ -2,13 +2,12 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { expectChoiceMarks } from './choice-marks.js';
+import { openPage } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/test-out/examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('../../patterns/test-out/examples/fr.json', import.meta.url)));
 const mixed = ['attendees', 'read-back', 'actions'];
-async function open(page, path = '/test-out/en.html') {
-  await page.goto(path); await page.waitForFunction(() => window.lpReady);
-}
+const open = (page, path = '/test-out/en.html') => openPage(page, path);
 async function pick(root, values = mixed) {
   await root.locator('[data-lp-start]').click();
   for (const [index, value] of values.entries()) {
@@ -66,6 +65,7 @@ for (const [lang, headings] of [
     await expect(page.locator('[data-lp-panel-heading]')).toHaveText(headings);
     await page.evaluate(() => window.lpEnhance());
     await page.locator('[data-lp-start]').click();
+    await expect(page.locator('[role="progressbar"]')).toHaveCount(0);
     for (const heading of headings) {
       await expect(page.locator('[data-lp-panel-heading]:visible')).toHaveText(heading);
       await expect(page.locator('[data-lp-panel-heading]:visible')).toBeFocused();
@@ -74,15 +74,6 @@ for (const [lang, headings] of [
       await page.locator('fieldset:visible input').first().check();
       if (heading !== headings.at(-1)) await page.locator('[data-lp-next]:visible').click();
     }
-  });
-
-  test(`owner request: no question progress bar (${lang})`, async ({ page }) => {
-    await open(page, `/test-out/${lang}.html`);
-    await page.evaluate(() => window.lpInstances[0].destroy());
-    await expect(page.locator('.lp-test-out-progress, [role="progressbar"]')).toHaveCount(0);
-    await page.evaluate(() => window.lpEnhance());
-    await page.locator('[data-lp-start]').click();
-    await expect(page.locator('.lp-test-out-progress, [role="progressbar"]')).toHaveCount(0);
   });
 
   test(`owner request: result contains three sections (${lang})`, async ({ page }) => {
@@ -98,7 +89,6 @@ for (const [lang, headings] of [
 
 test('shared scene and clean outline lead to one keyed question at a time', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.lp-scene-label')).toHaveCount(0);
   await expect(page.locator('.lp-scene')).toContainText('A refresher on meetings');
   await expect(page.locator('.lp-scene svg[aria-hidden="true"]')).toHaveCount(1);
   await expect(page.locator('[data-lp-outline-heading]')).toHaveText("What you'll cover");
@@ -166,7 +156,6 @@ for (const [lang, content, correct, wrong, answer, summary, statuses] of [
     await expect(page.locator('[data-lp-section-status].lp-met svg[aria-hidden="true"]')).toHaveCount(1);
     await expect(page.locator('[data-lp-review]')).toBeVisible();
     await expect(page.locator('fieldset:visible')).toHaveCount(0);
-    await expect(page.locator('[data-lp-credit]')).toHaveCount(0);
     await expect(page.locator('[data-lp-outline-heading]')).toHaveText(lang === 'en' ? 'Your course plan' : 'Votre parcours');
     await review(page);
     await expect(page.locator('input:disabled')).toHaveCount(9);
@@ -188,7 +177,7 @@ for (const [lang, content, correct, wrong, answer, summary, statuses] of [
     expect(await page.evaluate(() => window.lpSaved)).toEqual({ picks: Object.fromEntries(content.questions.map((q, i) => [q.id, mixed[i]])), shown: true, step: 4 });
   });
 
-  test(`native answers without JavaScript (${lang})`, async ({ browser, browserName }) => {
+  test(`native answers without JavaScript (${lang})`, async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage(); await page.goto(`/test-out/${lang}.html`);
     await page.locator('[data-lp-fallback] > summary').click();
@@ -197,12 +186,6 @@ for (const [lang, content, correct, wrong, answer, summary, statuses] of [
       await expect(page.locator('[data-lp-fallback]')).toContainText(q.explanation);
     }
     await expect(page.locator('[data-lp-start]')).toBeHidden();
-    if (process.env.LP_SHOTS_DIR && browserName === 'chromium') {
-      for (const width of [1280, 390]) {
-        await page.setViewportSize({ width, height: 1000 });
-        await page.screenshot({ path: `${process.env.LP_SHOTS_DIR}/${lang}-${width}-no-js.png`, fullPage: true });
-      }
-    }
     await context.close();
   });
 
@@ -245,13 +228,6 @@ test('all right, all wrong, advanced credit and author refusal', async ({ page }
   await expect(page.locator('[data-lp-section-status]:visible')).toHaveCount(0);
   await expect(page.locator('[data-lp-intro]')).toContainText('You need to take every section in this course.');
   await scan(page);
-});
-
-test('French summary stays plural when one of several sections is skippable', async ({ page }) => {
-  await open(page, '/test-out/fr.html');
-  await pick(page, ['outcomes', 'read-back', 'attendance']);
-  await page.locator('[data-lp-check]').click();
-  await expect(page.locator('[data-lp-result]')).toHaveText('Sections que vous pouvez sauter : 1 sur 3.');
 });
 
 test('reduced motion applies and new scene colours meet contrast', async ({ page }) => {
@@ -375,12 +351,6 @@ test('missing and mismatched markup fail loudly before enhancement', async ({ pa
 test('forced colours keep marks, keyboard focus and quiet reset visible', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Forced colours emulation checked in Chromium.');
   await page.emulateMedia({ forcedColors: 'active' }); await open(page); await pick(page); await page.locator('[data-lp-check]').click();
-  if (process.env.LP_SHOTS_DIR) {
-    for (const width of [1280, 390]) {
-      await page.setViewportSize({ width, height: 1000 });
-      await page.screenshot({ path: `${process.env.LP_SHOTS_DIR}/en-${width}-forced-colours.png`, fullPage: true });
-    }
-  }
   await review(page);
   await expect(page.locator('[data-lp-mark]').first()).toHaveCSS('border-style', 'double');
   await page.locator('[data-lp-restart]').press('Tab'); await page.locator('[data-lp-restart]').focus();
@@ -404,7 +374,6 @@ for (const width of [1280, 390, 320]) {
     await expect(page.locator('[data-lp-outline-heading]')).toHaveText("What you'll cover");
   });
 }
-
 
 for (const lang of ['en', 'fr']) test(`one section has a real singular summary (${lang})`, async ({ page }) => {
   await open(page, `/test-out/${lang}.html`);

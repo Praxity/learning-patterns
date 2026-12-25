@@ -75,7 +75,7 @@ test('optional authored placeholder is escaped and never becomes the learner ans
 
 test('scene has only the task and the checklist question carries no repeated instruction', () => {
   const markup = render(content, strings.en, { id: 'message', lang: 'en' });
-  assert.doesNotMatch(markup, /lp-scene-label|Your task|Read your answer again/);
+  assert.doesNotMatch(markup, /Your task|Read your answer again/);
   assert.match(markup, /<legend[^>]*>Which parts does your answer include\?<\/legend>/);
   assert.doesNotMatch(markup, /Tick each part|message-hint/);
   assert.match(markup, /<fieldset class="lp-choices">/);

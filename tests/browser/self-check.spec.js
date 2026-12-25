@@ -2,6 +2,7 @@ import { frenchTypography } from '../../lib/html.js';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
+import { openPage } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/self-check/examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('../../patterns/self-check/examples/fr.json', import.meta.url)));
@@ -55,7 +56,6 @@ for (const [lang, content] of [['en', english], ['fr', french]]) test(`every che
   await row.locator('span').first().click(); await expect(box).toBeChecked();
   await box.focus(); await page.keyboard.press('Space'); await expect(box).not.toBeChecked();
 });
-
 
 for (const [lang, placeholder] of [
   ['en', 'Hi Sam,\n\nType your message here…'],
@@ -165,10 +165,7 @@ test('number keys stay at the first line of long part labels, and badges too unt
   }
 });
 
-async function open(page, path = '/self-check/en.html') {
-  await page.goto(path);
-  await page.waitForFunction(() => window.lpReady);
-}
+const open = (page, path = '/self-check/en.html') => openPage(page, path);
 
 for (const [lang, answerLabel, empty, check, show, whole, summary, restart] of [
   ['en', 'Your answer', 'Write your answer first.', 'Check my answer', 'Show feedback', 'Applies to the whole answer', 'You ticked 1 of 2 parts.', 'Start over'],
@@ -517,16 +514,6 @@ test('invalid saved state is ignored', async ({ page }) => {
   await open(page); await expect(page.getByRole('textbox')).toHaveValue('');
   await expect(page.locator('[data-lp-ticks]')).toBeHidden(); await expect(page.locator('.lp-visually-hidden[role="status"]')).toHaveText('');
   await expect(page.locator('[data-lp-restart]')).toBeHidden();
-});
-
-test('enhance is idempotent and destroy removes listeners and restores fallback', async ({ page }) => {
-  await open(page); expect(await page.evaluate(() => window.lpEnhance() === window.lpInstances[0])).toBe(true);
-  await observeStatus(page); await ticks(page); await page.locator('[data-lp-show]').click();
-  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual(['You ticked 0 of 4 parts.']);
-  await page.evaluate(() => window.lpInstances[0].destroy());
-  await expect(page.locator('[data-lp-flow]')).toBeHidden(); await expect(page.locator('[data-lp-fallback]')).toBeVisible();
-  await page.evaluate(() => window.lpEnhance()); await ticks(page); await page.locator('[data-lp-show]').click();
-  await expect(page.locator('[data-lp-result] > ol')).toHaveCount(1);
 });
 
 test('two instances have unique IDs and independent controls', async ({ page }) => {

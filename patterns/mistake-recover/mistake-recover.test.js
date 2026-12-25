@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { decide, progress, recover, start, summarize, validateContent, validateState } from './logic.js';
 import { render } from './render.js';
 import { strings } from './strings.js';
+import { matches } from '../../tests/schema-match.js';
 
 const content = JSON.parse(await readFile(new URL('./examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('./examples/fr.json', import.meta.url)));
@@ -14,29 +15,6 @@ const play = (...moves) => moves.reduce((state, move) => {
   const { stage, item } = progress(content, state);
   return Array.isArray(move) ? recover(content, state, item, move) : stage === 'decide' ? decide(content, state, move) : assert.fail(`no decision at ${stage}`);
 }, start());
-
-function matches(value, rule) {
-  if (rule.$ref) rule = schema.$defs[rule.$ref.split('/').at(-1)];
-  if (Object.hasOwn(rule, 'const')) return value === rule.const;
-  if (rule.type === 'boolean') return typeof value === 'boolean';
-  if (rule.type === 'object') {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-    if (rule.required.some(key => !Object.hasOwn(value, key))) return false;
-    if (Object.keys(value).some(key => !Object.hasOwn(rule.properties, key))) return false;
-    return Object.entries(rule.properties).every(([key, child]) => !Object.hasOwn(value, key) || matches(value[key], child));
-  }
-  if (rule.type === 'array') {
-    if (!Array.isArray(value) || value.length < rule.minItems || value.length > rule.maxItems) return false;
-    if (rule['x-uniqueBy'] && new Set(value.map(item => item?.id)).size !== value.length) return false;
-    if (!value.every(item => matches(item, rule.items))) return false;
-    if (rule['x-oneStoppingStep']) {
-      const stopping = value.filter(step => step.stops);
-      return stopping.length === 1 && stopping[0].correct && value.some(step => step.correct) && value.some(step => !step.correct);
-    }
-    return true;
-  }
-  return typeof value === 'string' && [...value].length >= rule.minLength && [...value].length <= rule.maxLength && (!rule.pattern || new RegExp(rule.pattern, 'u').test(value));
-}
 
 test('the examples share ids, correct steps and stopping steps, and stay short', () => {
   assert.equal(content.title, 'Approve supplier payments');

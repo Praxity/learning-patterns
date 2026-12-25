@@ -1,14 +1,15 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { frenchTypography } from '../../lib/html.js';
 import { expectChoiceMarks } from './choice-marks.js';
+import { mountPattern, observeMessages, overflowing, scan } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/finish-worked-example/examples/en.json', import.meta.url), 'utf8'));
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 const TEXT_SPACING = '.lp, .lp * { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } .lp p { margin-bottom: 2em !important; }';
 const EMPTY = [[null, null, null], [null, null, null], [null, null, null]];
 const AT_CASE_3 = { at: 2, picks: [[null, null, null], [null, null, 1], [null, null, null]] };
+
+const TEXT = 'label, legend, button, dt, dd, p, h2, h3, summary, .lp-choice-mark';
 
 async function open(page, lang = 'en', saved) {
   if (saved) await page.addInitScript(value => { window.lpSeed = value; }, saved);
@@ -18,29 +19,11 @@ async function open(page, lang = 'en', saved) {
 
 async function mount(page, content, { lang = 'en', width = 1280 } = {}) {
   await page.setViewportSize({ width, height: 900 });
-  await open(page, lang);
-  await page.evaluate(async ({ content, lang }) => {
-    const { render } = await import('/patterns/finish-worked-example/render.js');
-    const { strings } = await import('/patterns/finish-worked-example/strings.js');
-    const { enhance } = await import('/patterns/finish-worked-example/enhance.js');
-    window.lpInstances.forEach(instance => instance.destroy());
-    document.querySelector('main').innerHTML = render(content, strings[lang], { id: 'custom', lang });
-    enhance(document.querySelector('[data-lp-pattern]'), { content, strings: strings[lang] });
-  }, { content, lang });
-}
-
-async function observeStatus(page) {
-  await page.evaluate(() => {
-    window.lpAnnouncements = [];
-    const status = document.querySelector('[role="status"]');
-    new MutationObserver(() => { if (status.textContent) window.lpAnnouncements.push(status.textContent); })
-      .observe(status, { childList: true, characterData: true, subtree: true });
-  });
+  await mountPattern(page, 'finish-worked-example', content, { lang });
 }
 
 const panel = (page, c) => page.locator('[data-lp-case]').nth(c);
 const step = (page, c, s) => panel(page, c).locator('[data-lp-step]').nth(s);
-const axe = async page => (await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations;
 
 async function answerStep(page, c, s, option, keyboard = false) {
   const item = step(page, c, s), radios = item.getByRole('radio');
@@ -60,19 +43,8 @@ async function answerStep(page, c, s, option, keyboard = false) {
   await expect(item.locator('[data-lp-feedback]')).toBeFocused();
 }
 
-async function overflowing(page) {
-  return page.evaluate(() => {
-    const clipped = [...document.querySelectorAll('.lp :is(label, legend, button, dt, dd, p, h2, h3, summary, .lp-choice-mark)')].filter(el => {
-      if (!el.getClientRects().length || el.closest('.lp-visually-hidden')) return false;
-      const rect = el.getBoundingClientRect();
-      return rect.left < 0 || rect.right > innerWidth + 1 || el.scrollWidth > el.clientWidth + 2;
-    }).map(el => el.outerHTML.slice(0, 120));
-    return { page: document.documentElement.scrollWidth - innerWidth, clipped };
-  });
-}
-
 test('opens on the fully worked case: nothing to answer, every step labelled, one way on', async ({ page }) => {
-  await open(page); await observeStatus(page);
+  await open(page); await observeMessages(page);
   await expect(page.locator('[data-lp-case]:visible')).toHaveCount(1);
   await expect(page.locator('h2.lp-heading')).toHaveText('Check a supplier invoice before you pay it');
   await expect(panel(page, 0).locator('[data-lp-case-heading]')).toHaveText('Case 1 of 3. All 3 steps are done for you. Read the reason for each one.');
@@ -84,11 +56,11 @@ test('opens on the fully worked case: nothing to answer, every step labelled, on
   await expect(page.locator('details:visible')).toHaveCount(0);
   await expect(page.locator('[role="status"]')).toHaveText('');
   expect(await page.evaluate(() => [document.activeElement === document.body, window.lpSaved])).toEqual([true, undefined]);
-  expect(await axe(page)).toEqual([]);
+  await scan(page);
 });
 
 for (const keyboard of [false, true]) test(`whole journey by ${keyboard ? 'keyboard' : 'pointer'}: a wrong step shows the answer and never blocks`, async ({ page, browserName }) => {
-  await open(page); await observeStatus(page);
+  await open(page); await observeMessages(page);
   const next = panel(page, 0).locator('[data-lp-next]');
   if (keyboard) { await next.focus(); await page.keyboard.press('Enter'); } else await next.click();
 
@@ -111,7 +83,7 @@ for (const keyboard of [false, true]) test(`whole journey by ${keyboard ? 'keybo
     await expect(radio).toHaveAttribute('aria-invalid', 'true');
     await expect(radio).toHaveAttribute('aria-describedby', await error.getAttribute('id'));
   }
-  expect(await axe(page)).toEqual([]);
+  await scan(page);
   expect(await page.evaluate(() => window.lpSaved.picks)).toEqual(EMPTY);
 
   if (keyboard) {
@@ -137,7 +109,7 @@ for (const keyboard of [false, true]) test(`whole journey by ${keyboard ? 'keybo
   await expect(third.locator('input:disabled')).toHaveCount(3);
   await expect(check).toBeHidden();
   await expectChoiceMarks(page);
-  expect(await axe(page)).toEqual([]);
+  await scan(page);
   expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([]);
   expect(await page.evaluate(() => window.lpSaved)).toEqual({ at: 1, picks: [[null, null, null], [null, null, 0], [null, null, null]] });
 
@@ -171,7 +143,7 @@ for (const keyboard of [false, true]) test(`whole journey by ${keyboard ? 'keybo
   await expect(last.locator('input:disabled')).toHaveCount(8);
   expect(await page.evaluate(() => window.lpSaved)).toEqual({ at: 2, picks: [[null, null, null], [null, null, 0], [1, 0, 2]] });
   await expectChoiceMarks(page);
-  expect(await axe(page)).toEqual([]);
+  await scan(page);
 
   if (keyboard) { await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await expect(last.locator('[data-lp-back]')).toBeFocused(); await page.keyboard.press('Enter'); } else await last.locator('[data-lp-back]').click();
   await expect(second.locator('[data-lp-case-heading]')).toBeFocused();
@@ -200,7 +172,7 @@ for (const keyboard of [false, true]) test(`whole journey by ${keyboard ? 'keybo
 });
 
 test('French journey uses French labels, feedback, marks and typography', async ({ page }) => {
-  await open(page, 'fr'); await observeStatus(page);
+  await open(page, 'fr'); await observeMessages(page);
   const fr = text => frenchTypography(text, 'fr');
   await expect(page.locator('[data-lp-pattern]')).toHaveAttribute('lang', 'fr');
   await expect(panel(page, 0).locator('[data-lp-case-heading]')).toHaveText('Cas 1 sur 3. Les 3 étapes sont déjà faites. Lisez la raison de chacune.');
@@ -224,12 +196,12 @@ test('French journey uses French labels, feedback, marks and typography', async 
   await expect(page.locator('[data-lp-feedback]:focus')).toContainText('Vous avez réussi 3 de vos 4 étapes.');
   expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([]);
   await expect(panel(page, 2).getByRole('button')).toHaveText(['Recommencer', 'Cas précédent']);
-  expect(await axe(page)).toEqual([]);
+  await scan(page);
 });
 
 test('saved progress restores silently: marks, the open step and no focus move', async ({ page }) => {
   await open(page, 'en', { at: 2, picks: [[null, null, null], [null, null, 1], [0, null, null]] });
-  await observeStatus(page);
+  await observeMessages(page);
   await expect(page.locator('[data-lp-case]:visible')).toHaveCount(1);
   await expect(panel(page, 2)).toBeVisible();
   await expect(step(page, 2, 0).locator('.lp-choice').nth(0)).toHaveAttribute('data-lp-mark', 'wrong');
@@ -295,7 +267,7 @@ test('without JavaScript every case is readable and each case’s answers open o
       : [frenchTypography('Étape 3 : Payer seulement ce qui est arrivé La facture correspond au bon de commande, donc vous ne la retenez pas. Vous payez 320 $ pour les 8 cartouches arrivées.', 'fr')], { useInnerText: true });
     await page.locator('summary').nth(1).click();
     await expect(page.locator('details').nth(1).locator('li')).toHaveCount(3);
-    expect(await overflowing(page)).toEqual({ page: 0, clipped: [] });
+    expect(await overflowing(page, TEXT)).toEqual({ page: 0, clipped: [] });
   }
   await context.close();
 });
@@ -307,7 +279,7 @@ for (const lang of ['en', 'fr']) for (const textSpacing of [false, true]) {
     if (textSpacing) await page.addStyleTag({ content: TEXT_SPACING });
     for (const [s, option] of [0, 1, 0].entries()) await answerStep(page, 2, s, option);
     await expect(panel(page, 2).locator('[data-lp-result]')).toBeVisible();
-    expect(await overflowing(page)).toEqual({ page: 0, clipped: [] });
+    expect(await overflowing(page, TEXT)).toEqual({ page: 0, clipped: [] });
     const fact = await panel(page, 2).locator('.lp-finish-worked-example-facts > div').first().evaluate(row => {
       const [label, value] = [row.querySelector('dt'), row.querySelector('dd')].map(el => el.getBoundingClientRect());
       return value.top >= label.bottom - 1;
@@ -315,7 +287,7 @@ for (const lang of ['en', 'fr']) for (const textSpacing of [false, true]) {
     expect(fact).toBe(true);
     for (const c of [1, 0]) {
       await panel(page, c + 1).locator('[data-lp-back]').click();
-      expect(await overflowing(page)).toEqual({ page: 0, clipped: [] });
+      expect(await overflowing(page, TEXT)).toEqual({ page: 0, clipped: [] });
     }
   });
 }
@@ -331,12 +303,12 @@ test('the longest allowed content stays inside the card at 320px', async ({ page
     for (const entry of item.steps) entry.reason = fill('reason', 200);
   }
   await mount(page, long, { width: 320 });
-  expect(await overflowing(page)).toEqual({ page: 0, clipped: [] });
+  expect(await overflowing(page, TEXT)).toEqual({ page: 0, clipped: [] });
   await panel(page, 0).locator('[data-lp-next]').click();
   await answerStep(page, 1, 2, 0);
   await panel(page, 1).locator('[data-lp-next]').click();
   for (const s of [0, 1, 2]) await answerStep(page, 2, s, 0);
-  expect(await overflowing(page)).toEqual({ page: 0, clipped: [] });
+  expect(await overflowing(page, TEXT)).toEqual({ page: 0, clipped: [] });
 });
 
 test('at 1280px each fact sits beside its label and the title is the largest text', async ({ page }) => {
@@ -432,7 +404,7 @@ test('forced colours keep the step labels and the marks visible', async ({ page,
   expect(borders.tag).toBe(borders.canvasText);
   expect(borders.marked).toEqual(['double', 'dashed']);
   await expect(panel(page, 2).locator('.lp-finish-worked-example-tag').first()).toHaveText('Your step');
-  expect(await axe(page)).toEqual([]);
+  await scan(page);
 });
 
 test('a case change slides in, and is instant under reduced motion', async ({ page }) => {
@@ -472,7 +444,7 @@ test('enhance is idempotent and destroy restores the no-JavaScript view', async 
   await expect(page.locator('.lp-choice:visible')).toHaveCount(11);
   await expect(page.locator('[role="status"]')).toHaveText('');
   for (const summary of await page.locator('summary').all()) await summary.click();
-  expect(await axe(page)).toEqual([]);
+  await scan(page);
   await page.evaluate(() => { window.lpInstances = [window.lpEnhance()]; });
   await expect(page.locator('[data-lp-case]:visible')).toHaveCount(1);
   await expect(step(page, 1, 2).locator('.lp-choice').nth(1)).toHaveAttribute('data-lp-mark', 'correct');

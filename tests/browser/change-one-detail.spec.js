@@ -1,45 +1,23 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { expectChoiceMarks } from './choice-marks.js';
+import { mountPattern, observeEveryChange, openPage, scan } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/change-one-detail/examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('../../patterns/change-one-detail/examples/fr.json', import.meta.url)));
 const TEXT_SPACING = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
 
-async function open(page, path = '/change-one-detail/en.html') {
-  await page.goto(path);
-  await page.waitForFunction(() => window.lpReady);
-}
-async function observe(page) {
-  await page.evaluate(() => {
-    window.lpAnnouncements = [];
-    new MutationObserver(records => {
-      for (const record of records) window.lpAnnouncements.push(record.target.textContent);
-    }).observe(document.querySelector('[role="status"]'), { childList: true, characterData: true, subtree: true });
-  });
-}
+const open = (page, path = '/change-one-detail/en.html') => openPage(page, path);
 const announcements = page => page.evaluate(() => window.lpAnnouncements);
-const scan = async page => expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
 const round = (root, i) => root.locator('[data-lp-round]').nth(i);
 async function decide(root, i, value) {
   await round(root, i).locator(`input[value="${value}"]`).check();
   await round(root, i).locator('[data-lp-check]').click();
 }
-async function mount(page, content, { lang = 'en', state } = {}) {
-  await open(page, `/change-one-detail/${lang}.html`);
-  await page.evaluate(async ({ content, lang, state }) => {
-    const { render } = await import('/patterns/change-one-detail/render.js');
-    const { enhance } = await import('/patterns/change-one-detail/enhance.js');
-    const { strings } = await import('/patterns/change-one-detail/strings.js');
-    window.lpInstances.forEach(instance => instance.destroy());
-    document.querySelector('main').innerHTML = render(content, strings[lang], { id: 'custom', lang });
-    enhance(document.querySelector('[data-lp-pattern]'), { content, strings: strings[lang], state: state === undefined ? undefined : { read: () => state, write: () => {} } });
-  }, { content, lang, state });
-}
+const mount = (page, content, options) => mountPattern(page, 'change-one-detail', content, options);
 
 test('keyboard journey: error, three locked decisions, the closing message read with the feedback and Start over', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   const rounds = page.locator('[data-lp-round]');
   await expect(rounds).toHaveCount(3);
   await expect(rounds.nth(0)).toBeVisible(); await expect(rounds.nth(1)).toBeHidden(); await expect(rounds.nth(2)).toBeHidden();
@@ -126,7 +104,7 @@ for (const [lang, content, labels] of [
   const typeset = value => lang === 'fr' ? value.replace(/ (?=[:$])/g, ' ').replace(/ (?=[?!;])/g, ' ') : value;
 
   test(`card order, the change shown in place, and an all-correct run (${lang})`, async ({ page }) => {
-    await open(page, `/change-one-detail/${lang}.html`); await observe(page);
+    await open(page, `/change-one-detail/${lang}.html`); await observeEveryChange(page);
     const root = page.locator('[data-lp-pattern]');
     await expect(root).toHaveAttribute('lang', lang);
     await expect(root.locator('.lp-scene')).toHaveCount(0);

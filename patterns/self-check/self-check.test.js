@@ -4,32 +4,10 @@ import { readFile } from 'node:fs/promises';
 import { feedback, validateContent, validateState } from './logic.js';
 import { render } from './render.js';
 import { strings } from './strings.js';
+import { matches } from '../../tests/schema-match.js';
 
 const content = JSON.parse(await readFile(new URL('./examples/en.json', import.meta.url)));
 const schema = JSON.parse(await readFile(new URL('./content.schema.json', import.meta.url)));
-
-function matches(value, rule, root = value) {
-  if (Array.isArray(rule.type)) return rule.type.some(type => matches(value, { ...rule, type }, root));
-  if (rule.type === 'null') return value === null;
-  if (rule.type === 'object') {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-    if (rule.required.some(key => !Object.hasOwn(value, key))) return false;
-    if (rule.additionalProperties === false && Object.keys(value).some(key => !Object.hasOwn(rule.properties, key))) return false;
-    return Object.entries(rule.properties).every(([key, child]) => !Object.hasOwn(value, key) || matches(value[key], child, root));
-  }
-  if (rule.type === 'array') {
-    if (!Array.isArray(value) || value.length < rule.minItems) return false;
-    if (rule['x-uniqueBy'] && new Set(value.map(item => item?.[rule['x-uniqueBy']])).size !== value.length) return false;
-    return value.every(item => matches(item, rule.items, root));
-  }
-  if (rule['x-occursOnceIn'] && typeof value === 'string' && value.length) {
-    const model = root[rule['x-occursOnceIn']];
-    if (typeof model !== 'string') return false;
-    const at = model.indexOf(value);
-    if (at < 0 || model.indexOf(value, at + 1) >= 0) return false;
-  }
-  return typeof value === 'string' && value.length >= (rule.minLength ?? 0) && (!rule.pattern || new RegExp(rule.pattern).test(value));
-}
 
 test('feedback counts unique known ticks and returns labels and missed hints in part order', () => {
   assert.equal(feedback(content, []).count, 0);

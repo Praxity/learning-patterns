@@ -6,6 +6,7 @@ import { scheduleReview, isoDate, validateContent, validateState } from './logic
 import * as logic from './logic.js';
 import { render } from './render.js';
 import { strings } from './strings.js';
+import { matches } from '../../tests/schema-match.js';
 
 const content = JSON.parse(await readFile(new URL('./examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('./examples/fr.json', import.meta.url)));
@@ -58,22 +59,6 @@ test('render includes an escaped article header, localized reading time, silent 
     assert.doesNotMatch(markup, /data-lp-progress[^>]*(?:aria-live|role=)/);
   }
 });
-
-function matches(value, rule) {
-  if (rule.type === 'object') {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
-    if (rule.required.some(key => !Object.hasOwn(value, key))) return false;
-    if (Object.keys(value).some(key => !Object.hasOwn(rule.properties, key))) return false;
-    return Object.entries(rule.properties).every(([key, child]) => matches(value[key], child));
-  }
-  if (rule.type === 'array') {
-    if (!Array.isArray(value) || value.length < rule.minItems) return false;
-    if (rule['x-uniqueBy'] && new Set(value.map(item => item?.[rule['x-uniqueBy']])).size !== value.length) return false;
-    return value.every(item => matches(item, rule.items));
-  }
-  if (rule.type === 'integer') return Number.isInteger(value) && value >= rule.minimum && value <= rule.maximum;
-  return typeof value === 'string' && value.length >= rule.minLength && (!rule.pattern || new RegExp(rule.pattern).test(value));
-}
 
 test('scheduleReview preserves the demo intervals and calendar rollovers at local midnight', () => {
   for (const [date, result, expected] of [
@@ -216,7 +201,7 @@ test('examples contain one stonewalling section while render supports several pa
 test('render includes hidden commitment and labelled answer, native fallback and no card eyebrow', () => {
   for (const lang of ['en', 'fr']) {
     const markup = render(content, strings[lang], { id: 'recall', lang });
-    assert.doesNotMatch(markup, /lp-label|lp-scene-label|Answer in your head first|Répondez d’abord/);
+    assert.doesNotMatch(markup, /lp-label|Answer in your head first|Répondez d’abord/);
     assert.match(markup, /<p class="lp-stem" id="recall-prompt-0">/);
     assert.match(markup, /<button class="lp-button lp-button-secondary"[^>]*data-lp-commit[^>]*hidden>/);
     assert.ok(markup.includes(lang === 'fr' ? 'J’ai ma réponse' : 'I have my answer'));

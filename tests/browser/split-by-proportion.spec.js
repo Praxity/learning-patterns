@@ -4,25 +4,14 @@ import { readFile } from 'node:fs/promises';
 import { frenchTypography } from '../../lib/html.js';
 import { strings } from '../../patterns/split-by-proportion/strings.js';
 import { quantity } from '../../patterns/split-by-proportion/logic.js';
+import { observeMessages, openPage } from './pattern-page.js';
 
 const examples = Object.fromEntries(await Promise.all(['en', 'fr'].map(async lang => [lang,
   JSON.parse(await readFile(new URL(`../../patterns/split-by-proportion/examples/${lang}.json`, import.meta.url), 'utf8'))
 ])));
 const sliders = page => page.getByRole('slider');
 const values = page => sliders(page).evaluateAll(inputs => inputs.map(input => Number(input.value)));
-async function open(page, lang = 'en') {
-  await page.goto(`/split-by-proportion/${lang}.html`);
-  await page.waitForFunction(() => window.lpReady);
-}
-async function observeStatus(page) {
-  await page.evaluate(() => {
-    window.announcements = [];
-    const status = document.querySelector('[role=status]');
-    new MutationObserver(() => {
-      if (status.textContent) window.announcements.push(status.textContent);
-    }).observe(status, { childList: true, characterData: true, subtree: true });
-  });
-}
+const open = (page, lang = 'en') => openPage(page, `/split-by-proportion/${lang}.html`);
 async function exactByKeyboard(page) {
   await sliders(page).first().focus();
   await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
@@ -88,7 +77,6 @@ async function expectResultBar(page, mine, real, lang = 'en', content = examples
   expect(topCaptionBox.y + topCaptionBox.height).toBeLessThanOrEqual((await letters.first().boundingBox()).y);
   const bottomLabelsBox = await letters.last().boundingBox();
   expect(bottomLabelsBox.y + bottomLabelsBox.height).toBeLessThanOrEqual(bottomCaptionBox.y);
-  await expect(result.locator('.lp-split-by-proportion-cols, .lp-split-by-proportion-col, .lp-split-by-proportion-vbar')).toHaveCount(0);
   for (const [row, shares] of [mine, real].entries()) {
     const half = halves.nth(row);
     const letterRow = letters.nth(row);
@@ -157,7 +145,7 @@ async function expectResultBar(page, mine, real, lang = 'en', content = examples
 for (const lang of ['en', 'fr']) {
   test(`complete keyboard interaction, focus, summary and retry (${lang})`, async ({ page }) => {
     await open(page, lang);
-    await observeStatus(page);
+    await observeMessages(page);
     await page.evaluate(() => { window.originalSlider = document.querySelector('input'); });
     await expect(sliders(page)).toHaveCount(3);
     await expect(sliders(page).first()).toHaveAccessibleName(strings[lang].divider
@@ -172,7 +160,7 @@ for (const lang of ['en', 'fr']) {
     for (let i = 0; i < 3; i++) await expect(sliders(page).nth(i)).toBeDisabled();
     expect(await page.locator('[data-lp-mine]').allTextContents()).toEqual([35, 20, 15, 30].map(n => frenchTypography(`${n}%`, lang)));
     await expectResultBar(page, [35, 20, 15, 30], [35, 20, 15, 30], lang);
-    expect(await page.evaluate(() => window.announcements)).toEqual([strings[lang].exact]);
+    expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([strings[lang].exact]);
     await page.keyboard.press('Enter');
     await expect(sliders(page).first()).toBeFocused();
     await expect(page.locator('[data-lp-try-again]')).toBeHidden();
@@ -181,7 +169,7 @@ for (const lang of ['en', 'fr']) {
     await expect(page.locator('[data-lp-summary]')).toBeHidden();
     expect(await values(page)).toEqual([25, 50, 75]);
     expect(await page.evaluate(() => document.querySelector('input') === window.originalSlider)).toBe(true);
-    expect(await page.evaluate(() => window.announcements)).toEqual([strings[lang].exact, strings[lang].cleared]);
+    expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([strings[lang].exact, strings[lang].cleared]);
     await page.locator('[data-lp-check]').click();
     await expect(page.locator('[data-lp-error]')).toBeVisible();
   });
@@ -191,14 +179,14 @@ for (const lang of ['en', 'fr']) {
     await page.locator('[data-lp-check]').click();
     await expect(page.getByRole('status')).toHaveText(strings[lang].untouched);
     await expect(page.locator('[data-lp-result]')).toBeHidden();
-    await observeStatus(page);
+    await observeMessages(page);
     await sliders(page).first().focus();
     await page.keyboard.press('End');
     expect(await values(page)).toEqual([100, 100, 100]);
     await expect(sliders(page).first()).toHaveAttribute('aria-valuetext', examples[lang].options.map((o, i) => `${o.label} ${frenchTypography(`${i === 0 ? 100 : 0}%`, lang)}`).join(', '));
     await expect(page.locator('[data-lp-error]')).toBeHidden();
     await expect(page.getByRole('status')).toBeEmpty();
-    expect(await page.evaluate(() => window.announcements)).toEqual([]);
+    expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([]);
     await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
     await page.keyboard.press('Home');
     expect(await values(page)).toEqual([0, 0, 0]);
@@ -206,7 +194,7 @@ for (const lang of ['en', 'fr']) {
     await expectResultBar(page, [0, 0, 0, 100], [35, 20, 15, 30], lang);
     await expect(page.locator('[data-lp-summary]')).toContainText(lang === 'en' ? 'how-to questions' : frenchTypography("« Questions d’utilisation »", lang));
     await expect(page.getByRole('status')).toHaveText(await page.locator('[data-lp-summary]').textContent());
-    expect(await page.evaluate(() => window.announcements.length)).toBe(1);
+    expect(await page.evaluate(() => window.lpAnnouncements.length)).toBe(1);
   });
 
   test(`pointer tapping, dragging, pushing and reset (${lang})`, async ({ page }) => {

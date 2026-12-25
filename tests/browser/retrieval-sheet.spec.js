@@ -1,30 +1,21 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
+import { observeEveryChange, scan } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/retrieval-sheet/examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('../../patterns/retrieval-sheet/examples/fr.json', import.meta.url)));
 const root = page => page.locator('[data-lp-pattern="retrieval-sheet"]').first();
 const side = (page, value) => root(page).locator(`[data-lp-side="${value}"]`);
 const named = (label, date) => new RegExp(String.raw`^${label}\s?, ${date.replaceAll('.', String.raw`\.`)}$`);
-const scan = async page => expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
 
 async function open(page, path = '/retrieval-sheet/en.html') {
   await page.clock.install({ time: new Date(2026, 9, 6, 23, 45) });
   await page.goto(path); await page.waitForFunction(() => window.lpReady);
 }
-async function observe(page) {
-  await page.evaluate(() => {
-    window.lpAnnouncements = [];
-    new MutationObserver(records => {
-      for (const record of records) window.lpAnnouncements.push(record.target.textContent);
-    }).observe(document.querySelector('[role="status"]'), { childList: true, characterData: true, subtree: true });
-  });
-}
 
 test('spacing group names five choices, updates both dates once and keeps tabs above the sheet', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   const group = root(page).getByRole('group', { name: 'When will you test yourself?' });
   await expect(group.getByRole('radio')).toHaveCount(5);
   for (const [label, short, date, long] of [
@@ -68,7 +59,6 @@ for (const [date, label] of [
 for (const width of [1280, 390]) {
   test(`paper preview has a scene header, writing space and authored content (${width}px)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 }); await open(page);
-    await expect(root(page).locator('.lp-scene-label')).toHaveCount(0);
     await expect(root(page).locator('.lp-scene-title')).toHaveText(english.title);
     await expect(root(page).locator('.lp-scene-icon svg')).toHaveAttribute('aria-hidden', 'true');
     await expect(side(page, 'front')).toBeVisible(); await expect(side(page, 'back')).toBeHidden();
@@ -86,7 +76,7 @@ for (const width of [1280, 390]) {
 }
 
 test('keyboard journey uses automatic tabs with arrows, Home and End and keeps announcements quiet', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   await page.evaluate(() => {
     window.lpTabFocus = [];
     document.querySelector('[data-lp-tabs]').addEventListener('focus', event => {
@@ -135,7 +125,7 @@ test('tab selection and panel switch finish before focus with no later selection
 });
 
 test('date changes update both printed headers, copy state and announce once without moving focus', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   await root(page).getByRole('radio', { name: /^Another date/ }).check();
   const date = root(page).getByLabel('Date', { exact: true });
   await expect(date).not.toHaveAttribute('aria-describedby');
@@ -152,7 +142,7 @@ test('date changes update both printed headers, copy state and announce once wit
 });
 
 test('empty and out-of-range date edits show local errors and keep the last valid state', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   await root(page).getByRole('radio', { name: /^Another date/ }).check();
   const date = root(page).getByLabel('Date', { exact: true });
   await date.fill(''); await date.dispatchEvent('change');
@@ -180,7 +170,7 @@ test('empty and out-of-range date edits show local errors and keep the last vali
 
 for (const [lang, message] of [['en', 'Choose a valid date.'], ['fr', 'Choisissez une date valide.']]) {
   for (const focused of [true, false]) test(`invalid date has one announcement source per invalid transition (${lang}, focused=${focused})`, async ({ page }) => {
-    await open(page, `/retrieval-sheet/${lang}.html`); await observe(page);
+    await open(page, `/retrieval-sheet/${lang}.html`); await observeEveryChange(page);
     await root(page).getByRole('radio', { name: /^(Another date|Une autre date)/ }).check();
     const date = root(page).locator('[data-lp-date]');
     if (focused) await date.focus();
@@ -218,7 +208,7 @@ for (const [lang, labels, another, status] of [
   ['en', [['In 2 days', 'Thu, Oct 8'], ['In 1 week', 'Tue, Oct 13']], 'Another date', 'Test yourself on October 13, 2026.'],
   ['fr', [['Dans 2 jours', 'jeu. 8 oct.'], ['Dans 1 semaine', 'mar. 13 oct.']], 'Une autre date', 'Testez-vous le 13 octobre 2026.']
 ]) test(`radio names separate label and date; Another date and same-date recovery speak the date once (${lang})`, async ({ page }) => {
-  await open(page, `/retrieval-sheet/${lang}.html`); await observe(page);
+  await open(page, `/retrieval-sheet/${lang}.html`); await observeEveryChange(page);
   for (const [label, date] of labels) await expect(root(page).getByRole('radio', { name: named(label, date) })).toHaveCount(1);
   await expect(root(page).locator('[data-lp-choice-date-text]').first()).toHaveText(labels[0][1]);
   await root(page).getByRole('radio', { name: another, exact: true }).check();
@@ -232,7 +222,7 @@ for (const [lang, labels, another, status] of [
 
 for (const [lang, message] of [['en', 'Choose today or a later date.'], ['fr', 'Choisissez la date d’aujourd’hui ou une date ultérieure.']]) {
   test(`a past date shows its own error and keeps the last date; today is allowed (${lang})`, async ({ page }) => {
-    await open(page, `/retrieval-sheet/${lang}.html`); await observe(page);
+    await open(page, `/retrieval-sheet/${lang}.html`); await observeEveryChange(page);
     await root(page).locator('[data-lp-spacing] input[value="custom"]').check();
     const date = root(page).locator('[data-lp-date]'), error = root(page).locator('[data-lp-date-error]');
     await date.fill(''); await date.dispatchEvent('change');
@@ -264,7 +254,7 @@ test('a saved past date still opens without an error and can be kept', async ({ 
 });
 
 test('typing a year digit by digit changes nothing until it has four digits, then speaks once', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   await root(page).getByRole('radio', { name: /^Another date/ }).check();
   const date = root(page).locator('[data-lp-date]');
   await date.focus();
@@ -286,7 +276,7 @@ test('typing a year digit by digit changes nothing until it has four digits, the
 });
 
 test('typing a day digit by digit past an earlier day shows no error until the field is left', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   await root(page).getByRole('radio', { name: /^Another date/ }).check();
   const date = root(page).locator('[data-lp-date]');
   await date.focus();
@@ -324,7 +314,7 @@ test('restores an exact saved date and side without an announcement', async ({ p
 });
 
 test('a preset clears a custom date error, restores printing and keeps focus on its radio', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   await root(page).getByRole('radio', { name: /^Another date/ }).check();
   const date = root(page).getByLabel('Date', { exact: true });
   await date.fill(''); await date.dispatchEvent('change');
@@ -421,7 +411,7 @@ test('two instances have unique ids, independent tabs and dates', async ({ page 
 });
 
 test('printing calls the host print dialog and announces once without moving focus', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   await page.evaluate(() => { window.lpPrintCalls = 0; window.print = () => { window.lpPrintCalls++; }; });
   const button = root(page).getByRole('button', { name: 'Print the sheet' });
   await button.focus(); await button.press('Enter'); await expect(button).toBeFocused();
@@ -499,8 +489,7 @@ for (const lang of ['en', 'fr']) {
 }
 
 test('French date, labels, authored answers and announcement use French', async ({ page }) => {
-  await open(page, '/retrieval-sheet/fr.html'); await observe(page);
-  await expect(root(page).locator('.lp-scene-label')).toHaveCount(0);
+  await open(page, '/retrieval-sheet/fr.html'); await observeEveryChange(page);
   await root(page).getByRole('radio', { name: /^Une autre date/ }).check();
   await root(page).getByLabel('Date', { exact: true }).fill('2028-02-29');
   await root(page).getByLabel('Date', { exact: true }).dispatchEvent('change');
@@ -562,7 +551,6 @@ for (const format of ['A4', 'Letter']) {
     });
   }
 }
-
 
 for (const lang of ['en', 'fr']) for (const format of ['A4', 'Letter']) {
   test(`eight-question cap prints a duplex pair (${lang}, ${format})`, async ({ page, browserName }, info) => {

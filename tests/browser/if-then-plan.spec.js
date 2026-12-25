@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { frenchTypography } from '../../lib/html.js';
 import { strings } from '../../patterns/if-then-plan/strings.js';
+import { observeMessages, openPage } from './pattern-page.js';
 
 const examples = Object.fromEntries(await Promise.all(['en', 'fr'].map(async lang => [lang,
   JSON.parse(await readFile(new URL(`../../patterns/if-then-plan/examples/${lang}.json`, import.meta.url), 'utf8'))
@@ -19,19 +20,7 @@ const option = (page, id) => page.locator(`[data-lp-pattern] input[value="${id}"
 const step = (page, name) => page.locator(`[data-lp-step="${name}"]`).first();
 const add = page => page.locator('[data-lp-add]').first();
 
-async function open(page, lang = 'en') {
-  await page.goto(`/if-then-plan/${lang}.html`);
-  await page.waitForFunction(() => window.lpReady);
-}
-async function observeStatus(page) {
-  await page.evaluate(() => {
-    window.announcements = [];
-    const status = document.querySelector('[role=status]');
-    new MutationObserver(() => {
-      if (status.textContent) window.announcements.push(status.textContent);
-    }).observe(status, { childList: true, characterData: true, subtree: true });
-  });
-}
+const open = (page, lang = 'en') => openPage(page, `/if-then-plan/${lang}.html`);
 async function chooseAndAdd(page, id) {
   await option(page, id).focus();
   await page.keyboard.press('Space');
@@ -51,7 +40,7 @@ async function buildPlan(page) {
 for (const lang of ['en', 'fr']) {
   test(`keyboard journey: a vague moment, then a plan read as one sentence (${lang})`, async ({ page }) => {
     await open(page, lang);
-    await observeStatus(page);
+    await observeMessages(page);
     const vague = examples[lang].when.options[2];
     await expect(step(page, 'when').locator('legend')).toHaveText(t(lang, 'whenStem'));
     await expect(step(page, 'will')).toBeHidden();
@@ -91,7 +80,7 @@ for (const lang of ['en', 'fr']) {
     await expect(add(page)).toBeHidden();
     await expect(page.locator('[data-lp-calendar]')).toBeDisabled();
     await expect(page.getByRole('status')).toBeEmpty();
-    expect(await page.evaluate(() => window.announcements)).toEqual([announced]);
+    expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([announced]);
     await page.keyboard.press('Tab');
     await expect(page.locator('[data-lp-start]')).toBeFocused();
     await expect(whole).toHaveCount(0);
@@ -122,7 +111,7 @@ for (const lang of ['en', 'fr']) {
   test(`the calendar button waits for a future time, then downloads the plan (${lang})`, async ({ page }) => {
     await open(page, lang);
     await buildPlan(page);
-    await observeStatus(page);
+    await observeMessages(page);
     const field = page.locator('[data-lp-start]');
     const button = page.locator('[data-lp-calendar]');
     const problem = page.locator('[data-lp-start-error]');
@@ -157,7 +146,7 @@ for (const lang of ['en', 'fr']) {
     await expect(page.locator('[data-lp-downloaded]')).toBeVisible();
     await expect(page.locator('[data-lp-downloaded]')).toHaveText(t(lang, 'downloaded'));
     await expect(page.getByRole('status')).toHaveText(t(lang, 'downloaded'));
-    expect(await page.evaluate(() => window.announcements)).toEqual([t(lang, 'past'), t(lang, 'downloaded')]);
+    expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([t(lang, 'past'), t(lang, 'downloaded')]);
     await field.fill('2030-11-13T09:00');
     await expect(page.locator('[data-lp-downloaded]')).toBeHidden();
   });
@@ -396,7 +385,6 @@ test('forced colours keep the vague mark, its border and keyboard focus', async 
   await expect(add(page)).toHaveCSS('outline-style', 'solid');
   await expect(add(page)).toHaveCSS('outline-width', '3px');
 });
-
 
 for (const lang of ['en', 'fr']) for (const width of [320, 1280]) {
   test(`each step keeps 12px between its hint and first option (${lang}, ${width}px)`, async ({ page }) => {

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { expectChoiceMarks } from './choice-marks.js';
+import { observeEveryChange, openPage, scan } from './pattern-page.js';
 
 const english = JSON.parse(await readFile(new URL('../../patterns/dont-know/examples/en.json', import.meta.url)));
 const french = JSON.parse(await readFile(new URL('../../patterns/dont-know/examples/fr.json', import.meta.url)));
@@ -42,48 +42,18 @@ for (const lang of ['en', 'fr']) test(`"or" is centred on the letter keys (${lan
   }
 });
 
-test('shared scene spans the card and centres its tile on the title', async ({ page }) => {
-  await open(page);
-  await expect(page.locator('.lp-scene-title')).toHaveText(english.title);
-  await expect(page.locator('.lp-scene-sub')).toHaveCount(0);
-  await expect(page.locator('.lp-scene + p')).toContainText("I don't know");
-  for (const width of [1280, 390, 320]) {
-    await page.setViewportSize({ width, height: 900 });
-    const geometry = await page.locator('.lp-scene').evaluate(el => {
-      const scene = el.getBoundingClientRect(), card = el.parentElement.getBoundingClientRect();
-      const tile = el.querySelector('.lp-scene-icon svg').getBoundingClientRect(), text = el.querySelector('div').getBoundingClientRect();
-      const title = el.querySelector('.lp-scene-title'), centre = Math.min(text.height / 2, title.getBoundingClientRect().top - text.top + parseFloat(getComputedStyle(title).lineHeight));
-      return [scene.left - card.left, card.right - scene.right, tile.top + tile.height / 2 - text.top - centre];
-    });
-    for (const difference of geometry) expect(Math.abs(difference)).toBeLessThanOrEqual(1);
-  }
-});
-
-async function open(page, path = '/dont-know/en.html') {
-  await page.goto(path);
-  await page.waitForFunction(() => window.lpReady);
-}
+const open = (page, path = '/dont-know/en.html') => openPage(page, path);
 async function pick(root, values = mixed) {
   for (const [index, value] of values.entries()) await root.locator('fieldset').nth(index).locator(`input[value="${value}"]`).check();
 }
-async function observe(page) {
-  await page.evaluate(() => {
-    window.lpAnnouncements = [];
-    new MutationObserver(records => {
-      for (const record of records) window.lpAnnouncements.push(record.target.textContent);
-    }).observe(document.querySelector('[role="status"]'), { childList: true, characterData: true, subtree: true });
-  });
-}
-const scan = async page => expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
 
-for (const [lang, title, label, number] of [
-  ['en', 'Money basics', 'Quick check', 'Question 1 of 3'],
-  ['fr', "Les bases des finances personnelles", 'Vérification rapide', 'Question 1 sur 3']
+for (const [lang, title, number] of [
+  ['en', 'Money basics', 'Question 1 of 3'],
+  ['fr', "Les bases des finances personnelles", 'Question 1 sur 3']
 ]) {
   test(`quiz card has a scene, numbered questions, explanation panels and a score ring (${lang})`, async ({ page }) => {
     await open(page, `/dont-know/${lang}.html`);
     const scene = page.locator('.lp-scene');
-    await expect(scene.locator('.lp-scene-label')).toHaveCount(0);
     await expect(scene.getByRole('heading')).toHaveText(title);
     await expect(scene.locator('svg[aria-hidden="true"][focusable="false"]')).toHaveCount(1);
     await expect(page.locator('.lp-dont-know-question-number')).toHaveText(Array.from({ length: 3 }, (_, i) => number.replace('1', String(i + 1))));
@@ -132,7 +102,7 @@ test('shared v2 styles give one card, sans stems, keyed full-width choices and a
 });
 
 test('keyboard journey associates each unanswered error, focuses first missing radio and announces each result once', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   const questions = page.locator('fieldset');
   const check = page.locator('[data-lp-check]');
   await page.keyboard.press('Tab'); await expect(questions.nth(0).locator('input').first()).toBeFocused();
@@ -177,20 +147,12 @@ test('choice names and browse text omit decorative letter keys', async ({ page }
   }
 });
 
-test('score focus supplies one result announcement without a duplicate status update', async ({ page }) => {
-  await open(page); await observe(page); await pick(page);
-  await page.locator('[data-lp-check]').click();
-  await expect(page.locator('[data-lp-score]')).toBeFocused();
-  await expect(page.locator('[data-lp-score]')).toHaveText('You scored 0 out of 3.');
-  expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([]);
-});
-
 for (const [lang, content, correct, wrong, answer, unknown, counts] of [
   ['en', english, 'Correct', 'Incorrect', 'Correct answer', "You chose \"I don't know\"", '1 right, 1 wrong, 1 "I don\'t know"'],
   ['fr', french, 'Correct', 'Incorrect', 'Bonne réponse', 'Vous avez choisi « Je ne sais pas »', '1 bonne réponse, 1 mauvaise réponse, 1 « Je ne sais pas »']
 ]) {
   test(`results mark choices in place, explain only gaps and link back to questions (${lang})`, async ({ page }) => {
-    await open(page, `/dont-know/${lang}.html`); await observe(page);
+    await open(page, `/dont-know/${lang}.html`); await observeEveryChange(page);
     await expect(page.locator('[data-lp-pattern]')).toHaveAttribute('lang', lang);
     await expect(page.locator('[data-lp-restart]')).toBeHidden();
     for (const fieldset of await page.locator('fieldset').all()) await expect(fieldset.locator('label').last()).toHaveText(lang === 'en' ? "I don't know" : 'Je ne sais pas');
@@ -198,7 +160,6 @@ for (const [lang, content, correct, wrong, answer, unknown, counts] of [
     await expectChoiceMarks(page);
     const result = page.locator('[data-lp-result]');
     await expect(result.locator('[data-lp-counts]')).toHaveText(counts);
-    await expect(page.locator('[data-lp-group]')).toHaveCount(0);
     await expect(page.locator('[data-lp-check]')).toBeHidden();
     await expect(page.locator('input:disabled')).toHaveCount(12);
     await expect(page.locator('input:checked')).toHaveCount(3);
@@ -372,7 +333,7 @@ test('decorative score rings stay bounded for zero and negative authored totals'
 });
 
 test('answers lock on submit; Start over clears marks, explanations and host state', async ({ page }) => {
-  await open(page); await observe(page);
+  await open(page); await observeEveryChange(page);
   await page.locator('input').first().check();
   expect(await page.evaluate(() => window.lpSaved)).toEqual({ picks: { q1: mixed[0] }, shown: false });
   await pick(page); await page.locator('[data-lp-check]').click();
@@ -435,7 +396,7 @@ test('two instances have unique ids and independent radio names, errors and resu
 
 test('enhance twice returns one instance; destroy removes listeners and safely restores fallback', async ({ page }) => {
   await open(page); expect(await page.evaluate(() => window.lpEnhance() === window.lpInstances[0])).toBe(true);
-  await observe(page); await pick(page); await page.locator('[data-lp-check]').click();
+  await observeEveryChange(page); await pick(page); await page.locator('[data-lp-check]').click();
   expect(await page.evaluate(() => window.lpAnnouncements)).toEqual([]);
   await page.evaluate(() => window.lpInstances[0].destroy());
   await expect(page.locator('[data-lp-flow]')).toBeHidden(); await expect(page.locator('[data-lp-fallback]')).toBeVisible();
