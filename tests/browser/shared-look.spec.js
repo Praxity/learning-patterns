@@ -46,11 +46,24 @@ async function open(page, path, host = false) {
   if (host) await page.addStyleTag({ content: HOST });
 }
 
-for (const lang of ['en', 'fr']) test(`scene headers hold one title, with the named conversation role exception (${lang})`, async ({ page }) => {
+for (const lang of ['en', 'fr']) test(`scene headers hold one title beside a centred icon, with the named conversation role exception (${lang})`, async ({ page }) => {
   for (const name of ['answer-with-confidence', 'conversation', 'dont-know', 'first-answer', 'highlight', 'retrieval-sheet', 'test-out', 'write-distractors']) {
     await open(page, `/${name}/${lang}.html`);
     await checkHeader(page, name);
-    if (name === 'conversation') await expect(page.locator('.lp-scene-sub')).toHaveText(lang === 'en' ? 'Your colleague' : 'Votre collègue');
+    if (name === 'conversation') {
+      await expect(page.locator('.lp-scene-sub')).toHaveText(lang === 'en' ? 'Your colleague' : 'Votre collègue');
+      continue;
+    }
+    for (const width of [1280, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      const geometry = await page.locator('.lp-scene').evaluate(el => {
+        const scene = el.getBoundingClientRect(), card = el.parentElement.getBoundingClientRect();
+        const tile = el.querySelector('.lp-scene-icon svg').getBoundingClientRect(), text = el.querySelector('div').getBoundingClientRect();
+        const title = el.querySelector('.lp-scene-title'), centre = Math.min(text.height / 2, title.getBoundingClientRect().top - text.top + parseFloat(getComputedStyle(title).lineHeight));
+        return [scene.left - card.left, card.right - scene.right, tile.top + tile.height / 2 - text.top - centre];
+      });
+      for (const difference of geometry) expect(Math.abs(difference), `${name} at ${width}px`).toBeLessThanOrEqual(1);
+    }
   }
 });
 

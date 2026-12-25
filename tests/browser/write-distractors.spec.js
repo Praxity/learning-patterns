@@ -7,20 +7,9 @@ const english = JSON.parse(await readFile(new URL('../../patterns/write-distract
 const french = JSON.parse(await readFile(new URL('../../patterns/write-distractors/examples/fr.json', import.meta.url)));
 const draft = (text, misconception, custom = '') => ({ text, misconception, custom });
 
-test('shared scene spans the quiz builder card and centres its tile on the question', async ({ page }) => {
+test('the scene title is the authored question', async ({ page }) => {
   await open(page, 'en', false);
-  await expect(page.locator('.lp-scene-label')).toHaveCount(0);
   await expect(page.locator('.lp-scene-title')).toHaveText(english.question);
-  for (const width of [1280, 390, 320]) {
-    await page.setViewportSize({ width, height: 900 });
-    const geometry = await page.locator('.lp-scene').evaluate(el => {
-      const scene = el.getBoundingClientRect(), card = el.parentElement.getBoundingClientRect();
-      const tile = el.querySelector('.lp-scene-icon svg').getBoundingClientRect(), text = el.querySelector('div').getBoundingClientRect();
-      const title = el.querySelector('.lp-scene-title'), centre = Math.min(text.height / 2, title.getBoundingClientRect().top - text.top + parseFloat(getComputedStyle(title).lineHeight));
-      return [scene.left - card.left, card.right - scene.right, tile.top + tile.height / 2 - text.top - centre];
-    });
-    for (const difference of geometry) expect(Math.abs(difference)).toBeLessThanOrEqual(1);
-  }
 });
 
 test('right-answer icon and Start over sit on the text column; revealed answers open at once', async ({ page }) => {

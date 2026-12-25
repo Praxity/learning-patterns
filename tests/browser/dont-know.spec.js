@@ -42,23 +42,6 @@ for (const lang of ['en', 'fr']) test(`"or" is centred on the letter keys (${lan
   }
 });
 
-test('shared scene spans the card and centres its tile on the title', async ({ page }) => {
-  await open(page);
-  await expect(page.locator('.lp-scene-title')).toHaveText(english.title);
-  await expect(page.locator('.lp-scene-sub')).toHaveCount(0);
-  await expect(page.locator('.lp-scene + p')).toContainText("I don't know");
-  for (const width of [1280, 390, 320]) {
-    await page.setViewportSize({ width, height: 900 });
-    const geometry = await page.locator('.lp-scene').evaluate(el => {
-      const scene = el.getBoundingClientRect(), card = el.parentElement.getBoundingClientRect();
-      const tile = el.querySelector('.lp-scene-icon svg').getBoundingClientRect(), text = el.querySelector('div').getBoundingClientRect();
-      const title = el.querySelector('.lp-scene-title'), centre = Math.min(text.height / 2, title.getBoundingClientRect().top - text.top + parseFloat(getComputedStyle(title).lineHeight));
-      return [scene.left - card.left, card.right - scene.right, tile.top + tile.height / 2 - text.top - centre];
-    });
-    for (const difference of geometry) expect(Math.abs(difference)).toBeLessThanOrEqual(1);
-  }
-});
-
 async function open(page, path = '/dont-know/en.html') {
   await page.goto(path);
   await page.waitForFunction(() => window.lpReady);

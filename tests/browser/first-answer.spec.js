@@ -6,21 +6,6 @@ const END = '2026-10-07T09:40:00.000Z';
 const checks = { specific: false, behaviour: false, view: false };
 const seed = { first: { text: 'Stop interrupting me.', savedAt: FIRST }, now: { text: 'When you cut in, I lose my thread. What is happening for you?', savedAt: END }, checks: { ...checks, view: true } };
 
-test('shared scene spans the journal card and centres its tile on the prompt', async ({ page }) => {
-  await open(page);
-  await expect(page.locator('.lp-scene-label')).toHaveCount(0);
-  for (const width of [1280, 390, 320]) {
-    await page.setViewportSize({ width, height: 900 });
-    const geometry = await page.locator('.lp-scene').evaluate(el => {
-      const scene = el.getBoundingClientRect(), card = el.parentElement.getBoundingClientRect();
-      const tile = el.querySelector('.lp-scene-icon svg').getBoundingClientRect(), text = el.querySelector('div').getBoundingClientRect();
-      const title = el.querySelector('.lp-scene-title'), centre = Math.min(text.height / 2, title.getBoundingClientRect().top - text.top + parseFloat(getComputedStyle(title).lineHeight));
-      return [scene.left - card.left, card.right - scene.right, tile.top + tile.height / 2 - text.top - centre];
-    });
-    for (const difference of geometry) expect(Math.abs(difference)).toBeLessThanOrEqual(1);
-  }
-});
-
 async function open(page, path = '/first-answer/en.html') {
   await page.goto(path); await page.waitForFunction(() => window.lpReady);
 }

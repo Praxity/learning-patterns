@@ -7,7 +7,7 @@ const french = JSON.parse(await readFile(new URL('../../patterns/highlight/examp
 const englishKey = JSON.parse(await readFile(new URL('../../patterns/highlight/examples/en-key.json', import.meta.url)));
 const frenchKey = JSON.parse(await readFile(new URL('../../patterns/highlight/examples/fr-key.json', import.meta.url)));
 
-test('scene has a title and centred file tile, with one task instruction', async ({ page }) => {
+test('scene has a title and a file tile, with one task instruction', async ({ page }) => {
   for (const [lang, content] of [['en', english], ['fr', french]]) {
     await open(page, `/highlight/${lang}.html`);
     await expect(page.locator('.lp-stem')).toContainText(content.question);
@@ -15,16 +15,6 @@ test('scene has a title and centred file tile, with one task instruction', async
     await expect(page.locator('.lp-scene-title')).toHaveText(content.title);
     await expect(page.locator('.lp-scene-icon svg')).toHaveAttribute('aria-hidden', 'true');
     await expect(page.getByRole('heading', { level: 2 })).toHaveCount(1);
-    for (const width of [1280, 390, 320]) {
-      await page.setViewportSize({ width, height: 900 });
-      const geometry = await page.locator('.lp-scene').evaluate(el => {
-        const scene = el.getBoundingClientRect(), card = el.parentElement.getBoundingClientRect();
-        const tile = el.querySelector('.lp-scene-icon svg').getBoundingClientRect(), text = el.querySelector('div').getBoundingClientRect();
-        const title = el.querySelector('.lp-scene-title'), centre = Math.min(text.height / 2, title.getBoundingClientRect().top - text.top + parseFloat(getComputedStyle(title).lineHeight));
-        return [scene.left - card.left, card.right - scene.right, tile.top + tile.height / 2 - text.top - centre];
-      });
-      for (const difference of geometry) expect(Math.abs(difference)).toBeLessThanOrEqual(1);
-    }
   }
 });
 const chunk = (page, id) => page.locator(`[data-lp-chunk="${id}"]`);
