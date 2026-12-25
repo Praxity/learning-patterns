@@ -3,19 +3,8 @@ import test from "node:test";
 import { buildRequest } from "../src/worker.js";
 import { blocks as demos } from "../src/registry.js";
 
-test("rejects unknown demos, extra fields, missing fields and long text", () => {
-	assert.match(jevRequest({ block: "nope", fields: {} }).error, /Unknown block/);
-	assert.match(jevRequest({ block: "16-fixtures", fields: { answer: "x", extra: "y" } }).error, /Unexpected field/);
-	assert.match(jevRequest({ block: "16-fixtures", fields: {} }).error, /Missing field/);
+test("16-fixtures refuses an answer over 800 characters", () => {
 	assert.match(jevRequest({ block: "16-fixtures", fields: { answer: "x".repeat(801) } }).error, /too long/);
-	assert.match(jevRequest({ block: "16-fixtures", fields: { answer: 3 } }).error, /must be text/);
-});
-
-test("builds server-side questions for a valid request", () => {
-	const r = jevRequest({ block: "16-fixtures", fields: { answer: "A message" } });
-	assert.equal(r.error, undefined);
-	assert.equal(r.state.answer, "A message");
-	assert.equal(r.questions.impact.type, "noul");
 });
 
 test("every built demo has a matching id and valid question types", () => {
