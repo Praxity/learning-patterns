@@ -188,7 +188,7 @@ for (const [lang, content, correct, wrong, answer, summary, statuses] of [
     expect(await page.evaluate(() => window.lpSaved)).toEqual({ picks: Object.fromEntries(content.questions.map((q, i) => [q.id, mixed[i]])), shown: true, step: 4 });
   });
 
-  test(`native answers without JavaScript (${lang})`, async ({ browser, browserName }) => {
+  test(`native answers without JavaScript (${lang})`, async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage(); await page.goto(`/test-out/${lang}.html`);
     await page.locator('[data-lp-fallback] > summary').click();
@@ -197,12 +197,6 @@ for (const [lang, content, correct, wrong, answer, summary, statuses] of [
       await expect(page.locator('[data-lp-fallback]')).toContainText(q.explanation);
     }
     await expect(page.locator('[data-lp-start]')).toBeHidden();
-    if (process.env.LP_SHOTS_DIR && browserName === 'chromium') {
-      for (const width of [1280, 390]) {
-        await page.setViewportSize({ width, height: 1000 });
-        await page.screenshot({ path: `${process.env.LP_SHOTS_DIR}/${lang}-${width}-no-js.png`, fullPage: true });
-      }
-    }
     await context.close();
   });
 
@@ -375,12 +369,6 @@ test('missing and mismatched markup fail loudly before enhancement', async ({ pa
 test('forced colours keep marks, keyboard focus and quiet reset visible', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Forced colours emulation checked in Chromium.');
   await page.emulateMedia({ forcedColors: 'active' }); await open(page); await pick(page); await page.locator('[data-lp-check]').click();
-  if (process.env.LP_SHOTS_DIR) {
-    for (const width of [1280, 390]) {
-      await page.setViewportSize({ width, height: 1000 });
-      await page.screenshot({ path: `${process.env.LP_SHOTS_DIR}/en-${width}-forced-colours.png`, fullPage: true });
-    }
-  }
   await review(page);
   await expect(page.locator('[data-lp-mark]').first()).toHaveCSS('border-style', 'double');
   await page.locator('[data-lp-restart]').press('Tab'); await page.locator('[data-lp-restart]').focus();

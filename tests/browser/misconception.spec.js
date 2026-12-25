@@ -2,8 +2,7 @@ import { frenchTypography } from '../../lib/html.js';
 import { CAP_MESSAGES } from '../../lib/data-notice.js';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { readFile, mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { confidenceGate } from '../../proxy/logic/06-misconceptions.js';
 import { strings } from '../../patterns/misconception/strings.js';
 
@@ -329,22 +328,6 @@ test('without JavaScript both languages have answer, model and working checklist
     await expect(page.locator('[data-lp-model] p')).toHaveText(examples[lang].model);
   }
   await context.close();
-});
-
-test('capture requested English and French states', async ({ page, browserName }) => {
-  test.skip(!process.env.LP_SHOTS || browserName !== 'chromium', 'Screenshots run once in Chromium when requested.');
-  await mkdir(process.env.LP_SHOTS, { recursive: true });
-  for (const lang of ['en', 'fr']) for (const width of [1280, 390]) for (const stage of ['initial', 'key-idea', 'misconception', 'not-sure', 'fallback']) {
-    await page.setViewportSize({ width, height: 1000 });
-    await open(page, lang, stage === 'key-idea' ? 'correct' : 'rereading', stage === 'not-sure' ? 0 : 1, stage === 'fallback' ? 'missing' : 'ok');
-    if (stage !== 'initial') {
-      await page.getByRole('textbox').fill(stage === 'key-idea' ? examples[lang].model : lang === 'en' ? 'Yes. Rereading builds memory.' : 'Oui. Relire renforce la mémoire.');
-      await page.locator('[data-lp-check]').click();
-      await expect(page.locator('[data-lp-model]')).toBeVisible();
-    }
-    await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: join(process.env.LP_SHOTS, `${lang}-${width}-${stage}.png`), fullPage: true });
-  }
 });
 
 for (const lang of ['en', 'fr']) for (const reason of ['ip_daily', 'budget']) test(`daily cap shows and announces once, keeps focus and a usable fallback (${lang}, ${reason})`, async ({ page }) => {

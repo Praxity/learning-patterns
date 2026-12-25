@@ -1,8 +1,6 @@
 import { CAP_MESSAGES } from '../../lib/data-notice.js';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { join } from 'node:path';
-import { mkdir } from 'node:fs/promises';
 import { strings } from '../../patterns/course-lookup/strings.js';
 
 const faq = page => page.locator('[data-lp-kind="faq"]').first();
@@ -382,30 +380,6 @@ test('keyboard, narrow layout, text spacing, forced colours and reduced motion',
   await expect(faq(page).locator('[data-lp-result]')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await axe(page);
-});
-
-test('visual evidence at wide and narrow widths', async ({browser,baseURL},testInfo)=>{
-  const folder=process.env.LP_LOOKUP_EVIDENCE_DIR;
-  test.skip(!folder || testInfo.project.name!=='chromium','Evidence path supplied for Chromium only');
-  await mkdir(folder,{recursive:true});
-  for(const width of [1280,390]){
-    const context=await browser.newContext({baseURL,viewport:{width,height:900}});
-    const page=await context.newPage(); await open(page);
-    await auto(page); await page.clock.resume(); await page.evaluate(()=>document.fonts.ready);
-    await faq(page).screenshot({path:join(folder,`lookup-faq-match-${width}.png`)});
-    await scores(page,{deadline:.5,time:.4,none:.1}); await auto(page,'Course deadline and time');
-    await faq(page).screenshot({path:join(folder,`lookup-faq-two-${width}.png`)});
-    await scores(page,{none:1}); await auto(page,'Can I practise with my team');
-    await faq(page).screenshot({path:join(folder,`lookup-no-match-${width}.png`)});
-    await faq(page).locator('[data-lp-add]').click(); await page.clock.runFor(50);
-    await faq(page).locator('[data-lp-bank]').screenshot({path:join(folder,`lookup-bank-${width}.png`)});
-    await scores(page,{boundaries:.9,none:.1}); await auto(page,'How do I refuse extra work',sections(page));
-    await sections(page).screenshot({path:join(folder,`lookup-section-match-${width}.png`)});
-    await page.evaluate(()=>{window.lpInstances.forEach(instance=>instance.destroy());});
-    await faq(page).locator('summary').first().click();
-    await page.screenshot({path:join(folder,`lookup-fallback-${width}.png`),fullPage:true});
-    await context.close();
-  }
 });
 
 for (const lang of ['en', 'fr']) for (const reason of ['ip_daily', 'budget']) for (const kind of ['faq', 'sections']) test(`daily cap shows and announces once, keeps focus and a usable fallback (${lang}, ${reason}, ${kind})`, async ({ page }) => {

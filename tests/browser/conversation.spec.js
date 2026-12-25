@@ -2,8 +2,7 @@ import { CAP_MESSAGES } from '../../lib/data-notice.js';
 import { frenchTypography } from '../../lib/html.js';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { readFile, mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { BRANCHES, confidenceGate } from '../../proxy/logic/03-contract.js';
 import { strings } from '../../patterns/conversation/strings.js';
 
@@ -462,19 +461,6 @@ test('without JavaScript a static script offers all branches, endings and debrie
     await expect(page.locator('[data-lp-static-end]')).toHaveCount(25);
   }
   await context.close();
-});
-
-test('capture requested states in English and French', async ({ page, browserName }) => {
-  test.skip(!process.env.LP_SHOTS || browserName !== 'chromium', 'Screenshots run once in Chromium when requested.');
-  await mkdir(process.env.LP_SHOTS, { recursive: true });
-  for (const lang of ['en', 'fr']) for (const width of [1280, 390]) for (const stage of ['opening', 'round-one', 'unsure', 'end', 'without-model']) {
-    await page.setViewportSize({ width, height: 1000 });
-    await open(page, lang, stage === 'unsure' ? 'defend' : 'acknowledge', stage === 'unsure' ? 0 : 1, stage === 'without-model' ? 'missing' : 'ok');
-    if (['round-one', 'unsure', 'end'].includes(stage)) await submit(page, examples[lang].examples.opening.acknowledge);
-    if (stage === 'end') await submit(page, examples[lang].examples.acknowledge.acknowledge);
-    await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: join(process.env.LP_SHOTS, `${lang}-${width}-${stage}.png`), fullPage: true });
-  }
 });
 
 for (const lang of ['en', 'fr']) for (const reason of ['ip_daily', 'budget']) test(`daily cap shows and announces once, keeps focus and a usable fallback (${lang}, ${reason})`, async ({ page }) => {

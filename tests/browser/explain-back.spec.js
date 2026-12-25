@@ -3,8 +3,7 @@ import { frenchTypography } from '../../lib/html.js';
 import { strings } from '../../patterns/explain-back/strings.js';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { readFile, mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
 
 const examples = Object.fromEntries(await Promise.all(['en', 'fr'].map(async lang => [lang, JSON.parse(await readFile(new URL(`../../patterns/explain-back/examples/${lang}.json`, import.meta.url)))])));
 
@@ -461,21 +460,6 @@ test('without JavaScript the lesson, answer, checklist and model work in both la
     await expect(page.locator('[data-lp-model] p')).toHaveText(examples[lang].model);
   }
   await context.close();
-});
-
-test('capture requested English and French states', async ({ page, browserName }) => {
-  test.skip(!process.env.LP_SHOTS || browserName !== 'chromium', 'Screenshots run once in Chromium when requested.');
-  await mkdir(process.env.LP_SHOTS, { recursive: true });
-  for (const lang of ['en', 'fr']) for (const width of [1280, 390]) for (const stage of ['initial', 'partial', 'all-found', 'fallback']) {
-    await page.setViewportSize({ width, height: 1000 });
-    await open(page, lang, stage === 'all-found' ? [1, 1, 1] : [1, 1, 0], stage === 'fallback' ? 'missing' : 'ok');
-    if (stage === 'partial' || stage === 'all-found') {
-      await page.getByRole('textbox').fill(stage === 'all-found' ? examples[lang].model : examples[lang].ideas.slice(0, 2).map(idea => idea.label).join(' '));
-      await page.locator('[data-lp-check]').click();
-    }
-    await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({ path: join(process.env.LP_SHOTS, `${lang}-${width}-${stage}.png`), fullPage: true });
-  }
 });
 
 for (const lang of ['en', 'fr']) for (const reason of ['ip_daily', 'budget']) test(`daily cap shows and announces once, keeps focus and a usable fallback (${lang}, ${reason})`, async ({ page }) => {
